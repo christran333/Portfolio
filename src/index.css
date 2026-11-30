@@ -1048,3 +1048,72 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
   .p3d-tools-rule { width: 1px; height: 22px; margin: 0 5px; }
   .p3d-hud { bottom: calc(14px + env(safe-area-inset-bottom)); }
 }
+
+/* ───────── Home: the work as a text list ───────── */
+/* Name, one-line summary, year, in rows under the intro. No thumbnails here; each cover leads its own page */
+.work-lists { padding: 0 var(--gutter) clamp(48px, 8vh, 96px); display: grid; gap: clamp(24px, 3.5vh, 36px); }
+.work-list { min-width: 0; } /* the full page width, edge to edge with the nav */
+.work-list-label { font: 350 15px/1.4 var(--sans); color: var(--muted); margin: 0 0 8px; }
+.work-list ul { list-style: none; margin: 0; padding: 0; }
+.work-list li + li { border-top: 1px solid var(--line); }
+.work-row {
+  display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 4px 24px; align-items: baseline;
+  width: 100%; padding: 14px 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+}
+.work-row-name { white-space: nowrap; font-size: 17px; font-weight: 500; letter-spacing: -.01em; color: var(--fg); }
+.work-row-summary { font-size: 16px; line-height: 1.45; color: var(--text); transition: color .2s; }
+.work-row-when { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+  .work-list ul:hover .work-row:not(:hover) { opacity: .45; }
+  .work-row { transition: opacity .2s; }
+  .work-row:hover .work-row-summary { color: var(--fg); }
+}
+.work-row:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+/* Phones: name and year on one line, the summary under them */
+@media (max-width: 640px) {
+  .work-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .work-row-summary { grid-column: 1 / -1; grid-row: 2; font-size: 15px; }
+}
+
+/* Case study: the cover under the title, full column width, wide (16:9). The square covers lose a strip off the top
+   and bottom (centered), which is background on all of them */
+.cs-cover { margin: 0 0 clamp(8px, 2vh, 24px); overflow: hidden; background: var(--surface); aspect-ratio: 16 / 9; }
+.cs-cover :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Rows that open the company's own site (new tab) carry a small arrow after the name */
+.work-row.is-external .work-row-name::after { content: ' ↗'; color: var(--muted); font-weight: 350; }
+/* Mesa: no page yet, so the row isn't a link and doesn't react to hover */
+.work-row.is-soon { cursor: default; }
+@media (hover: hover) and (pointer: fine) { .work-list ul:hover .work-row.is-soon:not(:hover) { opacity: 1; } }
+
+/* About: experience and education as rows, logo, company / role, years (right) */
+.exp { list-style: none; margin: 0; padding: 0; }
+.exp li.rise { display: block; }
+.exp li + li .exp-row { border-top: 1px solid var(--line); }
+.exp-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.exp-logo { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; overflow: hidden; background: #fff; }
+/* Every logo file is a finished tile (mark trimmed and centered at 62% of the tile, on its own color), so it just fills it */
+.exp-logo img { width: 100%; height: 100%; display: block; }
+/* No white behind image tiles: it bled through the anti-aliased corners as a light rim on dark tiles */
+.exp-logo:has(> img) { background: none; }
+.exp-logo.is-dark { background: #000; color: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.exp-logo svg { width: 62%; height: 62%; }
+.exp-logo-francois { width: 54%; height: 54%; background: #fff; -webkit-mask: url(/francois-labs-mark.png) center / contain no-repeat; mask: url(/francois-labs-mark.png) center / contain no-repeat; }
+.exp-what { flex: 1; min-width: 0; font-size: 17px; line-height: 1.4; }
+.exp-org { font-weight: 500; color: var(--fg); }
+.exp-sep { margin: 0 .5em; color: var(--line); }
+.exp-role { color: var(--text); }
+.exp-when { flex: none; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .exp-row { transition: opacity .2s; }
+  .exp:hover a.exp-row:not(:hover) { opacity: .45; }
+}
+.exp-logo.is-mesa { background: #87453c; color: #fff; } /* Mesa's oxide */
+.exp-logo.is-letter { background: var(--surface); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; line-height: 1; font-weight: 500; }
+.exp-clients .exp-logo.is-letter { font-size: 12.5px; }
+/* Clients under Francois Labs: indented, a little smaller */
+.exp-clients { list-style: none; margin: 0; padding: 0 0 0 36px; }
+.exp-clients .exp-row { border-top: 1px solid var(--line); padding: 10px 0; }
+.exp-clients .exp-logo { width: 20px; height: 20px; border-radius: 5px; }
+.exp-clients .exp-what { font-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .exp:hover a.exp-row:not(:hover) { opacity: .45; } }

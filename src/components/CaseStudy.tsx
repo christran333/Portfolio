@@ -187,6 +187,14 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
         <h1 className="cs-title rise" style={{ animationDelay: '.08s' }}>{study.headline}</h1>
       </header>
 
+      {/* The project's cover, first thing under the title (the home page lists the work as text, so this is where
+          the picture lives) */}
+      <figure className="cs-cover rise" style={{ animationDelay: '.16s' }}>
+        {project.video
+          ? <video style={{ objectPosition: project.coverPos }} src={project.video} poster={project.img} autoPlay muted loop playsInline aria-label={`${project.title} cover`} />
+          : <img src={project.img.includes('framerusercontent.com/images') ? imgAt(project.img, 2000) : project.img} alt={`${project.title} cover`} style={{ objectPosition: project.coverPos }} />}
+      </figure>
+
       {/* Short labels stacked one per line, like a credits list */}
       <dl className="cs-facts">
         <div className="reveal"><dt>Role</dt>{study.role.map(r => <dd key={r}>{r}</dd>)}</div>

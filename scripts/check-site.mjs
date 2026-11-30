@@ -3,7 +3,7 @@
 // Opens the site in headless Chrome and checks:
 //   1. no JavaScript errors on the home page, a case study, About, and Exploration
 //   2. no sideways scrolling at phone, tablet, laptop, and desktop widths
-//   3. on a phone, every work card opens something when tapped (cover and name)
+//   3. on a phone, every project in the home list opens something when tapped
 //   4. the 3D Polaroid loads on a desktop and on a phone
 // Prints a pass/fail line per check and exits 1 if anything failed, so scripts and agents can rely on it.
 import { spawn } from 'node:child_process'
@@ -83,25 +83,20 @@ try {
     }
   }
 
-  // 3. every card opens something when tapped on a phone
+  // 3. every project in the home list opens something when tapped on a phone
   await open('/', 390, 844, true)
-  const cards = await ev(`(async () => {
+  const rows = await ev(`(async () => {
     const out = []
-    for (const t of document.querySelectorAll('.grid .tile')) {
-      t.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 120))
+    for (const r of document.querySelectorAll('.work-row')) {
+      r.scrollIntoView({ block: 'center' }); await new Promise(res => setTimeout(res, 120))
       document.documentElement.classList.remove('is-scrolling')
-      const name = t.querySelector('.tile-name'), cover = t.querySelector('.tile-media')
-      const at = el => { const b = el.getBoundingClientRect(); return document.elementFromPoint(b.left + 10, b.top + b.height / 2) }
-      const opens = el => !!el?.closest('a.tile-cover, button.tile-cover')
-      out.push([name.textContent, opens(at(cover)), opens(at(name))])
+      const b = r.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
+      if (r.classList.contains('is-soon')) continue // no page yet (Mesa)
+      out.push([r.querySelector('.work-row-name').textContent, hit?.closest('.work-row') === r && (r.tagName === 'BUTTON' || !!r.getAttribute('href'))])
     }
     return out })()`)
-  // a card with no page yet (marked "coming soon") is allowed to be inert
-  const inert = await ev(`[...document.querySelectorAll('.grid .tile.is-soon')].map(t => t.querySelector('.tile-name').textContent)`)
-  for (const [name, cover, label] of cards) {
-    const ok = (cover && label) || inert.includes(name)
-    check(`phone tap opens "${name}"`, ok, ok ? '' : `cover ${cover ? 'ok' : 'dead'}, name ${label ? 'ok' : 'dead'}`)
-  }
+  check('home lists the work', rows?.length > 0, `${rows?.length ?? 0} rows`)
+  for (const [name, ok] of rows ?? []) check(`phone tap opens "${name}"`, ok)
 
   // 4b. the 3D Polaroid on a phone too (it works by touch), with its arrows under it and nothing wider than the screen
   await open('/', 390, 844, true)

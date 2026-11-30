@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useReveal } from '../useReveal'
-import { useColumnCount } from '../layout'
-import { imgAt, linkProps, profile, projects, type Project } from '../data'
+import { linkProps, profile, projects, type Project } from '../data'
 import { caseStudies } from '../caseStudies'
 import Peek from './Peek'
 import Polaroid from './Polaroid'
@@ -23,48 +22,22 @@ const can3D = (() => {
   try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false }
 })()
 
-// Home page: full case studies in the big grid, everything else in a compact list that opens a quick view
-const featured = projects.filter(p => p.featured)
-const more = projects.filter(p => !p.featured && !p.hidden)
-const peekable = more.filter(p => !p.soon && caseStudies[p.id])
-
-// Tile cover: a looping muted clip when the project has one (played only while on screen), otherwise the image
-function Cover({ p }: { p: Project }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    const v = ref.current
-    if (!v) return
-    v.muted = true // React doesn't reliably set this, and browsers only autoplay muted video
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause() }, { threshold: 0.2 })
-    io.observe(v)
-    return () => io.disconnect()
-  }, [])
-  return p.video
-    ? <video ref={ref} src={p.video} poster={p.img} muted loop playsInline preload="metadata" aria-label={`${p.title} preview`} />
-    : <img src={imgAt(p.img, 1600)} alt={`${p.title} preview`} loading="lazy" />
-}
-
-// What a cover opens, shown in its bottom bar on hover
-// What kind of work a card is, shown with its date on the line under the cover
-function kindLabel(p: Project) {
-  if (!p.featured) return 'Brand & visual'
-  if (COMPETITION.includes(p.id)) return 'Competition'
-  return 'Case study'
-}
-
-// The work runs full width in two big columns. /?layout=grid shows the old three-column grid
-const SIDE = typeof location === 'undefined' || new URLSearchParams(location.search).get('layout') !== 'grid'
-
-// Design-competition projects get their own group between the product work and the visual work
-const COMPETITION = ['tactile', 'toolkit']
-const GROUPS = [
-  { id: 'product', label: 'Product', aria: 'Product work', items: featured.filter(p => !COMPETITION.includes(p.id)) },
-  { id: 'competition', label: 'Competition', aria: 'Competition work', items: featured.filter(p => COMPETITION.includes(p.id)) },
-  { id: 'visual', label: 'Visual', aria: 'Brand and visual work', items: more },
+// Home page: the work as a short text list in three sections, no thumbnails; each project's cover sits at the top
+// of its own page. Case studies open their page, brand and visual work opens the company's site (or a quick look when
+// there's no site). Hidden projects (school work) stay off the list; their pages still work
+const visible = projects.filter(p => !p.hidden)
+const byId = (id: string) => visible.find(p => p.id === id)!
+// Mesa has nothing to show yet: a row with no link, marked "Coming soon"
+const MESA: Project = { id: 'mesa', title: 'Mesa', tags: [], summary: 'Founding design engineer, building AI software for oil & gas.', when: 'Nov 2026', href: '', soon: true, img: '', aspect: '1 / 1' }
+const DESIGN_ENG = ['toolkit', 'tactile']
+const LISTS = [
+  { id: 'product-design', label: 'Product design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id)) },
+  { id: 'design-engineering', label: 'Design engineering', items: [MESA, ...DESIGN_ENG.map(byId)] },
+  { id: 'brand-visual', label: 'Brand & visual', items: visible.filter(p => !p.featured) },
 ]
-
-const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '')
+// Brand and visual work without a site of its own opens a quick look
+const peekable = LISTS[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id])
+const year = (when?: string) => when?.match(/\d{4}/)?.[0] ?? ''
 
 // Which hero the home page opens with: 'about' = the short intro paragraphs (like the old portfolio),
 // 'tagline' = the big serif headline
@@ -113,7 +86,6 @@ const heroParas = [
 export default function Work() {
   const root = useReveal<HTMLDivElement>()
   const heroBox = useRef<HTMLDivElement>(null)
-  const siteBox = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [previewing, setPreviewing] = useState(false)
   const polaroidCard = useRef<HTMLSpanElement>(null) // the flat Polaroid's card: where the 3D one sits
@@ -154,15 +126,13 @@ export default function Work() {
     if (withHero) { setHandedOver(true); return } // came in together: the flat one was never on screen
     const t = setTimeout(() => setHandedOver(true), 320); return () => clearTimeout(t)
   }, [show3D, withHero])
-  const [site, setSite] = useState<Project | null>(null) // project whose site screenshot is showing
-  const [missing, setMissing] = useState<Set<string>>(new Set()) // screenshots that haven't been made yet
   const [peek, setPeek] = useState<number | null>(null) // index into `peekable` of the open quick view
 
   // Hovering the headline (or a company name) pops up a small window that trails the cursor.
   // Near the right edge it flips to the left of the cursor so it never runs off screen; the site
   // preview sits above the cursor (so the name you're hovering stays visible) unless there's no room.
   useEffect(() => {
-    const boxes = [heroBox.current, siteBox.current].filter((b): b is HTMLDivElement => !!b)
+    const boxes = [heroBox.current].filter((b): b is HTMLDivElement => !!b)
     const target = { x: 0, y: 0 }
     const pos = { x: 0, y: 0 }
     let raf = 0
@@ -182,7 +152,7 @@ export default function Work() {
       target.y = e.clientY
     }
     // Scrolling away closes the floating previews too (the pointer never "leaves" when the page moves instead)
-    const scrolled = () => { setPreviewing(false); setSite(null) }
+    const scrolled = () => setPreviewing(false)
     raf = requestAnimationFrame(loop)
     window.addEventListener('pointermove', move)
     window.addEventListener('scroll', scrolled, { passive: true })
@@ -197,56 +167,28 @@ export default function Work() {
     else v.pause()
   }, [previewing])
 
-  const n = useColumnCount()
-  const showSite = site && !missing.has(site.id)
 
-  const renderCard = (p: Project) => {
-          const at = peekable.indexOf(p) // >= 0: studio work that opens a quick look
-          const quick = at >= 0
-          const opens = quick || (!!p.href && featured.includes(p))
-          // The cover carries a small bar along its bottom: the date, swapped on hover for what the cover
-          // opens ("Case study", "Quick look", ...). The project name sits in the text under the cover
-          const media = (
-            <div className="tile-media">
-              <Cover p={p} />
-            </div>
-          )
-          return (
-            <article key={p.id} className={`tile reveal${opens && !p.soon ? '' : ' is-soon'}`}>
-              {quick
-                ? <button type="button" className="tile-cover" onClick={() => setPeek(at)} aria-haspopup="dialog" aria-label={`${p.title}: quick look`}>{media}</button>
-                : opens
-                  ? <a {...linkProps(p.href)} className="tile-cover" aria-label={`${p.title}: ${p.soon ? 'watch the demo' : 'view case study'}`}>{media}</a>
-                  : <div className="tile-cover">{media}</div>}
-              {/* Under the cover: the name and summary. The cover's link stretches over this text too, so the whole
-                  card opens one thing. "View site" is the only separate target, and hovering it shows the site's screenshot */}
-              <div className="tile-info">
-                <p className="tile-tags">
-                  <span className="tile-head">
-                  <span className="tile-name" role="heading" aria-level={2}>{p.title}</span>
-                  {p.site && (
-                    <>
-                      <span className="tile-meta" aria-hidden> · </span>
-                      <a
-                        className="tile-visit"
-                        href={p.site}
-                        target="_blank"
-                        rel="noreferrer"
-                        onPointerEnter={e => e.pointerType === 'mouse' && setSite(p)}
-                        onPointerLeave={() => setSite(null)}
-                      >
-                        {p.siteLabel ?? 'View site'} <span className="tile-visit-arrow" aria-hidden>↗</span>
-                        <span className="sr-only"> (opens {domain(p.site)})</span>
-                      </a>
-                    </>
-                  )}
-                  </span>
-                  {/* Right side: what kind of work it is, then when */}
-                  <span className="tile-kind">{kindLabel(p)}{p.when && <> · {p.when}</>}</span>
-                </p>
-              </div>
-            </article>
-          )
+  // One line per project: the name, a one-line summary, and the year. The whole row opens it
+  const renderRow = (p: Project) => {
+    const at = peekable.indexOf(p) // >= 0: brand and visual work that opens a quick look
+    const inner = (
+      <>
+        <span className="work-row-name">{p.title}</span>
+        <span className="work-row-summary">{p.summary}</span>
+        <span className="work-row-when">{year(p.when)}</span>
+      </>
+    )
+    // Nothing to open yet
+    if (!p.href) return <li key={p.id}><div className="work-row is-soon"><span className="work-row-name">{p.title}</span><span className="work-row-summary">{p.summary}</span><span className="work-row-when">Coming soon</span></div></li>
+    // Brand and visual work with a live site links straight to it (new tab), no quick look
+    if (!p.featured && p.site) return <li key={p.id}><a {...linkProps(p.site)} className="work-row is-external">{inner}</a></li>
+    return (
+      <li key={p.id}>
+        {at >= 0
+          ? <button type="button" className="work-row" onClick={() => setPeek(at)} aria-haspopup="dialog">{inner}</button>
+          : <a {...linkProps(p.href)} className={`work-row${p.href.startsWith('http') ? ' is-external' : ''}`}>{inner}</a>}
+      </li>
+    )
   }
 
   return (
@@ -316,13 +258,12 @@ export default function Work() {
       </section>
       )}
 
-      {/* The work in three groups (product, competition, then brand and visual), in two big columns. The groups sit
-          flush, so it reads as one grid in that order */}
-      {/* (the work comes in last in the first screen's entrance, after the hero) */}
-      <div className={`work-groups hero-in${SIDE ? ' is-side' : ''}`} style={{ '--i': 6 } as CSSProperties}>
-        {GROUPS.map(g => (
-          <section key={g.id} id={g.id} className="grid is-uniform work-group" aria-label={g.aria} style={{ '--cols': SIDE ? Math.min(n, 2) : n } as CSSProperties}>
-            {g.items.map(renderCard)}
+      {/* The work as a short text list under the intro (it comes in last in the first screen's entrance) */}
+      <div className="work-lists hero-in" style={{ '--i': 6 } as CSSProperties}>
+        {LISTS.map(g => (
+          <section key={g.id} id={g.id} className="work-list" aria-labelledby={`${g.id}-label`}>
+            <h2 id={`${g.id}-label`} className="work-list-label">{g.label}</h2>
+            <ul>{g.items.map(renderRow)}</ul>
           </section>
         ))}
       </div>
@@ -336,21 +277,6 @@ export default function Work() {
         />
       )}
 
-      <div ref={siteBox} className={`float-preview is-site ${showSite ? 'is-open' : ''}`} aria-hidden>
-        <div className="float-preview-frame">
-          <div className="site-bar"><i /><i /><i /><span>{site ? domain(site.site!) : ''}</span></div>
-          {/* Every screenshot is mounted up front so it's already loaded by the time you hover */}
-          {projects.filter(p => p.site).map(p => (
-            <img
-              key={p.id}
-              src={`/sites/${p.id}.jpg`}
-              alt=""
-              className={site?.id === p.id ? 'is-current' : ''}
-              onError={() => setMissing(m => new Set(m).add(p.id))}
-            />
-          ))}
-        </div>
-      </div>
     </div>
   )
 }

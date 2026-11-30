@@ -12,11 +12,16 @@ export const profile = {
     "I love all forms of art, and I’m always making something, even when it isn’t design. I play in a hardcore band called Hearth, design flyers for other bands, screen print shirts, dabble in analog photography, and make short films for @centeredbyvoid. I also love physical media, so I collect a lot of CDs from archive bands.",
     "Outside of making things, I’m big on fitness and the outdoors. I was an All-American collegiate powerlifter: I placed 7th at nationals my sophomore year, and at one point I was the strongest 67.5 kg collegiate powerlifter in the nation. These days I spend more time outside, hiking, bouldering, and cycling.",
   ],
-  // Resume-style timeline on the About page, newest first. `work` lists project ids from `projects` below.
+  // Resume-style rows on the About page, newest first: logo, company / role, years. `logo` is a file in public/logos/
+  // (shown on a white tile), or 'mesa' / 'francois' for the marks drawn in Info.tsx. `clients` lists the companies
+  // worked with there (project ids below), each shown as its own row underneath with the logo from public/logos/<id>.*
   experience: [
-    { when: 'Nov 2026 – Now', role: 'Founding Design Engineer', org: 'Mesa' },
-    { when: 'Fall 2024 – Now', role: 'Product Design Intern', org: 'Francois Labs', href: 'https://www.francoislabs.com/', work: ['scout', 'act-one', 'janus', 'priority', 'oro', 'cosign', 'tennr', 'arist'] },
-    { when: 'Fall 2025', role: 'Product Design Intern', org: 'Backtrack', href: 'https://www.usebacktrack.com' },
+    { when: '2026 – Now', role: 'Founding Design Engineer', org: 'Mesa', href: 'https://x.com/mesaenergyai', logo: 'mesa' },
+    { when: '2024 – Now', role: 'Product Design Intern', org: 'Francois Labs', href: 'https://www.francoislabs.com/', logo: 'francois', clients: ['scout', 'act-one', 'janus', 'priority', 'oro', 'cosign', 'tennr', 'arist'] },
+    { when: '2025', role: 'Product Design Intern', org: 'Backtrack', href: 'https://www.usebacktrack.com', logo: '/logos/backtrack.png' },
+  ],
+  education: [
+    { when: 'Graduating 2027', role: 'Media Arts and Design, Applied Experience Design & Research certificate', org: 'UT Dallas', href: 'https://www.utdallas.edu', logo: '/logos/utd.png' },
   ],
   // Outside of work (no longer shown; the About intro covers it)
   interests: [
@@ -58,11 +63,12 @@ export type Project = {
   img: string // cover image; also the poster frame when there's a video
   video?: string // optional looping muted clip shown in place of the cover
   aspect: string // the cover image's own width / height, so it shows uncropped
+  coverPos?: string // where the wide (16:9) crop at the top of its page sits on the cover (CSS object-position); default centered
   site?: string // the company's own website. Hovering the title shows a screenshot of it from
                // public/sites/<id>.jpg (run `npm run previews` to make those)
   siteLabel?: string // what the hover label says instead of "View site" (e.g. 'View on Devpost')
   featured?: boolean // true: a full case study in the big grid. Otherwise it goes in the "More work" list and opens a quick-view overlay
-  hidden?: boolean // kept (its /work/<id> page still works) but not shown on the home page
+  hidden?: boolean // kept (its /work/<id> page still works) but not shown on the home page (school and competition projects)
 }
 
 const framer = (id: string) => `https://framerusercontent.com/images/${id}.png`
@@ -72,14 +78,14 @@ export const imgAt = (src: string, width: number) => `${src}?scale-down-to=${wid
 
 // Images are hotlinked from the Framer site. Copy them into /public before cancelling Framer.
 export const projects: Project[] = [
-  { id: 'cosign', featured: true, title: 'Cosign', tags: ['Product Design'], summary: "What working with a non-technical founder taught me about selling a design.", when: 'Spring 2025', href: '/work/cosign', img: framer('5pvYzGg5sCSysJdt9R5xFw0zvw'), aspect: '1 / 1', site: 'https://rentwithcosign.com' },
-  { id: 'scout', featured: true, title: 'Scout', tags: ['Product Design'], summary: "AI can find a hundred UX problems. Picking the few that matter is still the job.", when: 'Summer 2026', href: '/work/scout', img: '/work/scout/cover.jpg', aspect: '1 / 1', site: 'https://www.thescoutservices.com' },
-  { id: 'backtrack', featured: true, title: 'Backtrack', tags: ['Product Design'], summary: "Given a fragment of a concept and no hand-holding, here's how I found the direction.", when: 'Fall 2025', href: '/work/backtrack', img: '/work/backtrack/cover.jpg', aspect: '1 / 1', site: 'https://www.usebacktrack.com' },
+  { id: 'cosign', coverPos: 'center 30%', featured: true, title: 'Cosign', tags: ['Product Design'], summary: "What working with a non-technical founder taught me about selling a design.", when: 'Spring 2025', href: '/work/cosign', img: framer('5pvYzGg5sCSysJdt9R5xFw0zvw'), aspect: '1 / 1', site: 'https://rentwithcosign.com' },
+  { id: 'scout', coverPos: 'center 26%', featured: true, title: 'Scout', tags: ['Product Design'], summary: "AI can find a hundred UX problems. Picking the few that matter is still the job.", when: 'Summer 2026', href: '/work/scout', img: '/work/scout/cover.jpg', aspect: '1 / 1', site: 'https://www.thescoutservices.com' },
+  { id: 'backtrack', coverPos: 'center 28%', featured: true, title: 'Backtrack', tags: ['Product Design'], summary: "Given a fragment of a concept and no hand-holding, here's how I found the direction.", when: 'Fall 2025', href: '/work/backtrack', img: '/work/backtrack/cover.jpg', aspect: '1 / 1', site: 'https://www.usebacktrack.com' },
   { id: 'tactile', featured: true, title: 'Tactile', tags: ['Product Design'], summary: "Building fast, failing faster, and still making something thoughtful.", when: 'Spring 2026', href: '/work/tactile', img: '/work/tactile/tactile-cover.webp', aspect: '2800 / 1991', site: 'https://devpost.com/software/tactile-tyoilq', siteLabel: 'View on Devpost' },
   { id: 'toolkit', featured: true, title: 'Toolkit', tags: ['Product Design'], summary: 'An app for collecting the design tools you hear about and building workflows to actually use them, made for the SVSD Design Competition.', when: 'Fall 2026', href: 'https://youtu.be/JbNiQUGHzNo', soon: true, img: '/work/toolkit/poster.jpg', video: '/work/toolkit/thumbnail.mp4', aspect: '1 / 1', site: 'https://svsd-ten.vercel.app', siteLabel: 'View live app' },
-  { id: 'meteormate', featured: true, title: 'MeteorMate', tags: ['Product Design'], summary: "Joining a student design team six months in, and moving it forward without bulldozing it.", when: 'Summer 2025', href: '/work/meteormate', img: framer('7agbU5LMHCSPcfO7YHuy97L5PaQ'), aspect: '1 / 1' },
+  { id: 'meteormate', featured: true, hidden: true, title: 'MeteorMate', tags: ['Product Design'], summary: "Joining a student design team six months in, and moving it forward without bulldozing it.", when: 'Summer 2025', href: '/work/meteormate', img: framer('7agbU5LMHCSPcfO7YHuy97L5PaQ'), aspect: '1 / 1' },
   { id: 'act-one', title: 'Act One Ventures', tags: ['Brand Design'], summary: 'A first-pass rebrand for a venture capital firm backing AI-native founders.', when: 'Summer 2026', href: '/work/act-one', img: '/work/act-one/thumbnail.webp', aspect: '1123 / 920', site: 'https://actoneventures.com' },
-  { id: 'arist', title: 'Arist', tags: ['Visual Design'], summary: 'Scaling the visual system of an AI microlearning platform.', when: 'Spring 2025', href: '/work/arist', img: framer('m2dJpbsJveZCEiAWVrCpBELUX0'), aspect: '1 / 1', site: 'https://arist.co' },
+  { id: 'arist', coverPos: 'center 0%', title: 'Arist', tags: ['Visual Design'], summary: 'Scaling the visual system of an AI microlearning platform.', when: 'Spring 2025', href: '/work/arist', img: framer('m2dJpbsJveZCEiAWVrCpBELUX0'), aspect: '1 / 1', site: 'https://arist.co' },
   { id: 'tennr', title: 'Tennr', tags: ['Visual Design'], summary: 'Refreshing the brand and marketing of a healthcare AI startup.', when: 'Spring 2025', href: '/work/tennr', img: framer('bPD5Y8PqndjPdKUVdovvOTugaw'), aspect: '16 / 9', site: 'https://www.tennr.com' },
   { id: 'janus', title: 'Janus', tags: ['Brand Design'], summary: 'Brand and product marketing for a freight finance platform.', when: 'Summer 2026', href: '/work/janus', img: framer('EkeLjhylkYOjeDEBOhf5IiWJac'), aspect: '16 / 9' },
   { id: 'priority', title: 'Priority', tags: ['Visual Design'], summary: 'Sales sheets for a point-of-sale system, tailored to 13 industries.', when: 'Fall 2025', href: '/work/priority', img: '/work/priority/cover.jpg', aspect: '1 / 1', site: 'https://prioritycommerce.com' },

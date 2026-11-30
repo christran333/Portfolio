@@ -4,46 +4,61 @@ import { distribute, useColumnCount } from '../layout'
 import { linkProps, profile, projects } from '../data'
 import { caseStudies } from '../caseStudies'
 
-type Entry = { when: string; role: string; org: string; href?: string; work?: string[] }
+type Entry = { when: string; role: string; org: string; href?: string; logo: string; clients?: string[] }
 
-const project = (id: string) => projects.find(p => p.id === id)!
-// When a project started: the case study's date, else the one on its tile ("Spring 2025 → Fall 2025" shows as "Spring 2025")
-const projectWhen = (id: string) => (caseStudies[id]?.date ?? project(id).when ?? '').split('→')[0].trim()
-// On the timeline, a project name links to the company's own website (the case studies live on the home page)
-const ProjectName = ({ id }: { id: string }) => {
-  const p = project(id)
-  return p.site ? <a {...linkProps(p.site)}>{p.title}</a> : <span>{p.title}</span>
+// Client logos in public/logos/ (a client without one gets its first letter)
+const CLIENT_LOGO: Record<string, string> = { janus: '/logos/janus.svg', scout: '/logos/scout.png', 'act-one': '/logos/act-one.png', priority: '/logos/priority.png', oro: '/logos/oro.png', cosign: '/logos/cosign.png', arist: '/logos/arist.png', tennr: '/logos/tennr.svg' }
+const yearOf = (id: string) => ((caseStudies[id]?.date ?? projects.find(p => p.id === id)!.when ?? '').match(/\d{4}/) ?? [''])[0]
+
+// The company's mark on a small rounded tile: Mesa and Francois Labs in white on black, the rest as their own icon on white
+function Logo({ logo }: { logo: string }) {
+  if (logo === 'mesa') return (
+    <span className="exp-logo is-mesa" aria-hidden>
+      <svg viewBox="0 0 225 207"><path fill="currentColor" d="M224.219 206.779H174.525V57.7912H116.141L59.2344 206.779H0L78.9788 0H224.219V206.779Z" /><path fill="currentColor" d="M170.818 0H225V206.779H170.818V0Z" /></svg>
+    </span>
+  )
+  if (logo.length === 1) return <span className="exp-logo is-letter" aria-hidden>{logo}</span>
+  if (logo === 'francois') return <span className="exp-logo is-dark" aria-hidden><span className="exp-logo-francois" /></span>
+  return <span className="exp-logo" aria-hidden><img src={logo} alt="" /></span>
 }
 
-// Resume-style list: dates on the left, role and company. A place with `work` lists
-// each project as its own row nested underneath.
-function Timeline({ title, entries, delay }: { title: string; entries: Entry[]; delay: number }) {
+// Resume-style rows: logo, company / role, and the years on the right. The whole row links to the company
+function Rows({ title, entries, delay }: { title: string; entries: Entry[]; delay: number }) {
   return (
     <>
       <h2 className="label rise">{title}</h2>
-      <ol className="timeline">
-        {entries.map((e, i) => (
-          <li key={e.org} className="timeline-entry rise" style={{ animationDelay: `${delay + i * 0.05}s` }}>
-            <div className="timeline-row">
-              <span className="timeline-when">{e.when}</span>
-              <p className="timeline-role">
-                {/* The whole line is the link (no underline), so it dims as one on hover like the project names */}
-                {e.href ? <a {...linkProps(e.href)}>{e.role}, {e.org}</a> : <>{e.role}, {e.org}</>}
-              </p>
-            </div>
-            {e.work && (
-              <ul className="timeline-projects">
-                {e.work.map(id => (
-                  <li key={id} className="timeline-row is-project">
-                    <span className="timeline-when">{projectWhen(id)}</span>
-                    <p className="timeline-project"><ProjectName id={id} /></p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ol>
+      <ul className="exp">
+        {entries.map((e, i) => {
+          const inner = (
+            <>
+              <Logo logo={e.logo} />
+              <span className="exp-what"><span className="exp-org">{e.org}</span><span className="exp-sep" aria-hidden>/</span><span className="exp-role">{e.role}</span></span>
+              <span className="exp-when">{e.when}</span>
+            </>
+          )
+          return (
+            <li key={e.org} className="rise" style={{ animationDelay: `${delay + i * 0.05}s` }}>
+              {e.href ? <a className="exp-row" {...linkProps(e.href)}>{inner}</a> : <div className="exp-row">{inner}</div>}
+              {/* The companies worked with there, indented under it. Each links to its own site when it has one */}
+              {e.clients && (
+                <ul className="exp-clients">
+                  {e.clients.map(id => {
+                    const p = projects.find(q => q.id === id)!
+                    const row = (
+                      <>
+                        <Logo logo={CLIENT_LOGO[id] ?? p.title[0]} />
+                        <span className="exp-what"><span className="exp-org">{p.title}</span><span className="exp-sep" aria-hidden>/</span><span className="exp-role">{p.tags[0]}</span></span>
+                        <span className="exp-when">{yearOf(id)}</span>
+                      </>
+                    )
+                    return <li key={id}>{p.site ? <a className="exp-row" {...linkProps(p.site)}>{row}</a> : <div className="exp-row">{row}</div>}</li>
+                  })}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+      </ul>
     </>
   )
 }
@@ -65,7 +80,8 @@ export default function Info() {
 
         {/* Right column: the resume-style timeline level with the About text, then the lists */}
         <section className="info-col info-experience">
-          <Timeline title="Experience" entries={profile.experience} delay={0.2} />
+          <Rows title="Experience" entries={profile.experience} delay={0.2} />
+          <Rows title="Education" entries={profile.education} delay={0.35} />
 
           <h2 className="label rise">Elsewhere</h2>
           <ul className="info-list">

@@ -16,4 +16,4 @@ Vite + React 19 + TypeScript, deployed by Vercel from `main` to christophertran.
 - Case studies follow Ben's story-first structure (statement section titles, "Did it work?", "What I'd tell another designer").
 
 ## Design system
-See `.claude/agents/design-review.md`: three text styles (headings 500 white, text 350 gray, captions 350 muted), Geist only, square covers with one caption line, no eyebrows or uppercase labels.
+See `.claude/agents/design-review.md`: three text styles (headings 500 white, text 350 gray, captions 350 muted), Geist only; home lists the work as text rows (no thumbnails), and each project page opens with its cover; no eyebrows or uppercase labels.
