@@ -4,7 +4,7 @@ export const profile = {
   name: 'Christopher Tran',
   location: 'Dallas, TX',
   email: 'christophertran2005@gmail.com',
-  resume: 'https://drive.google.com/file/d/1HsIvZXTdCg23kK9ESxY5pnEG8CAijosg/view?usp=sharing',
+  resume: '/Christopher-Tran-Resume.pdf',
   status: 'Open to Summer 2027 internships and full-time roles after I graduate in December 2027.',
   // The About page's intro: the personal side (the home hero covers the work side)
   aboutIntro: [
