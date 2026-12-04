@@ -68,16 +68,11 @@ const CapitalOneLogo = () => (
 // Francois Labs' mark: the white glyph from their logo, cut out of its black square (public/francois-labs-mark.png)
 // and painted in the text's own color, so it sits on the dark page and in the light theme alike
 const FrancoisMark = () => <span className="inline-logo inline-logo-francois" aria-hidden />
-// Mesa's mark as polished copper: one gradient across the whole mark (both shapes share it), oxide to a peach glint and back
+// Mesa's mark, in the text's color. Mesa has no public site yet, so its name is white like the links but isn't one
 const MesaMark = () => (
   <svg className="inline-logo" viewBox="0 0 225 207" aria-hidden>
-    <defs>
-      <linearGradient id="mesa-glow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="225" y2="207">
-        <stop offset="0" stopColor="#8F4139" /><stop offset=".38" stopColor="#C2704F" /><stop offset=".52" stopColor="#F2BF9C" /><stop offset=".66" stopColor="#C2704F" /><stop offset="1" stopColor="#8F4139" />
-      </linearGradient>
-    </defs>
-    <path fill="url(#mesa-glow)" d="M224.219 206.779H174.525V57.7912H116.141L59.2344 206.779H0L78.9788 0H224.219V206.779Z" />
-    <path fill="url(#mesa-glow)" d="M170.818 0H225V206.779H170.818V0Z" />
+    <path fill="currentColor" d="M224.219 206.779H174.525V57.7912H116.141L59.2344 206.779H0L78.9788 0H224.219V206.779Z" />
+    <path fill="currentColor" d="M170.818 0H225V206.779H170.818V0Z" />
   </svg>
 )
 const siteOf = (id: string) => projects.find(p => p.id === id)!.site!
