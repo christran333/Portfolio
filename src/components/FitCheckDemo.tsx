@@ -16,7 +16,7 @@ function useScale(stage: React.RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
     const el = stage.current
     if (!el) return
-    const fit = () => setS(Math.min((el.clientHeight * 0.88) / H, (el.clientWidth * 0.9) / W))
+    const fit = () => setS(Math.min((el.clientHeight - 68) / H, (el.clientWidth * 0.9) / W)) // 68 = the stage's top + bottom padding (the bottom holds the hint)
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(el)
@@ -102,13 +102,13 @@ function useFinger(screen: React.RefObject<HTMLDivElement | null>, scale: number
   }
   const tap = async (t: string, token: { dead: boolean }, act: () => void) => {
     const el = locate(t)
-    await sleep(320, token)
+    await sleep(260, token)
     const sc = screen.current
     if (!el || !sc) { act(); return }
     const k = scaleRef.current
     const a = sc.getBoundingClientRect(), b = el.getBoundingClientRect()
     setF({ x: (b.left - a.left + b.width / 2) / k, y: (b.top - a.top + b.height / 2) / k, down: false, on: true })
-    await sleep(520, token)
+    await sleep(420, token)
     setF(p => ({ ...p, down: true }))
     await sleep(140, token)
     act()
@@ -173,14 +173,14 @@ function Athlete() {
     screen.current?.querySelector('.fc-scroll')?.scrollTo({ top: 0 })
   }
   const { manual, takeOver, replay } = useAutoplay(stage, async t => {
-    await sleep(1400, t)
-    await finger.tap('letsgo', t, () => setView('form'))
     await sleep(900, t)
+    await finger.tap('letsgo', t, () => setView('form'))
+    await sleep(500, t)
     for (const q of QS) {
       await finger.tap(`${q.id}:${JORDAN[q.id]}`, t, () => setAns(a => ({ ...a, [q.id]: JORDAN[q.id] })))
-      await sleep(q.id === 'shoulders' ? 900 : 380, t)
+      await sleep(q.id === 'shoulders' ? 600 : 220, t)
     }
-    await sleep(700, t)
+    await sleep(400, t)
     await finger.tap('submit', t, () => setView('result'))
     finger.hide()
     await sleep(4200, t)
@@ -288,7 +288,9 @@ function Athlete() {
         )}
         {finger.node}
       </Phone>
-      {manual && <button type="button" className="fcd-replay" onClick={() => { reset(); replay() }}>Replay</button>}
+      {manual
+        ? <button type="button" className="fcd-replay" onClick={() => { reset(); replay() }}>Replay</button>
+        : <span className="fcd-hint" aria-hidden>Tap the phone to try it</span>}
     </div>
   )
 }
@@ -424,7 +426,9 @@ function Coach() {
         )}
         {finger.node}
       </Phone>
-      {manual && <button type="button" className="fcd-replay" onClick={() => { reset(); replay() }}>Replay</button>}
+      {manual
+        ? <button type="button" className="fcd-replay" onClick={() => { reset(); replay() }}>Replay</button>
+        : <span className="fcd-hint" aria-hidden>Tap the phone to try it</span>}
     </div>
   )
 }

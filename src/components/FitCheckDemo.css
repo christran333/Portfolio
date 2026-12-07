@@ -2,16 +2,22 @@
    every class prefixed fc- so nothing here touches the portfolio, and nothing in the portfolio touches it. */
 
 .fcd-stage {
-  position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden;
-  display: grid; place-items: center;
+  position: relative; width: 100%; aspect-ratio: 5 / 4; overflow: hidden;
+  display: grid; place-items: center; padding: 16px 0 52px; box-sizing: border-box;
   background: radial-gradient(120% 90% at 50% 0%, #f6f5f3 0%, #ebe9e6 100%);
 }
-@media (max-width: 640px) { .fcd-stage { aspect-ratio: 4 / 5; } }
+@media (max-width: 640px) { .fcd-stage { aspect-ratio: 3 / 4; } }
 .fcd-replay {
-  position: absolute; right: 14px; bottom: 14px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px;
+  position: absolute; left: 50%; translate: -50% 0; bottom: 12px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px;
   background: rgb(20 20 20 / 85%); color: #fff; font: 500 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer;
 }
 .fcd-replay:hover { background: #141414; }
+.fcd-hint {
+  position: absolute; left: 50%; translate: -50% 0; bottom: 12px; white-space: nowrap; height: 32px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center;
+  background: rgb(255 255 255 / 80%); color: #3a3a3a; font: 500 13px/1 system-ui, -apple-system, sans-serif; pointer-events: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%); animation: fcd-hint-in .5s 1.2s both;
+}
+@keyframes fcd-hint-in { from { opacity: 0; transform: translateY(6px) } }
 
 .fc-fit { position: relative; flex: none; }
 .fc-phone {

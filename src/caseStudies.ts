@@ -450,7 +450,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     date: 'Fall 2026',
     type: 'ATCM 4341 · UT Dallas',
     hero: `${F}result-coach.jpg`,
-    headline: 'Getting team uniform sizes right the first time',
+    headline: 'Helping BSN Sports get team uniform sizes right the first time',
     overview: [
       "Every custom team order runs through two people. The athlete gets a text asking for a size they can't try on, from a brand that fits differently, on a jersey that can't be returned. The coach collects 30 to 70 items and copies them into the vendor's template by hand.",
       "With BSN Sports, our team designed Fit Check: a mobile website that opens from a text, helps athletes pick a size they trust, and gives coaches one roster for the whole team order. No app, download, account or password.",
@@ -502,7 +502,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'For athletes',
         blocks: [
           { kind: 'p', text: "It starts with a text from the coach, not an app download. The link opens one screen with five taps: usual size, brand, how tops fit, and height. Large, labeled buttons, nothing to type." },
-          { kind: 'demo', which: 'athlete', caption: 'The text from the coach, five taps, and a size with the reason. Rebuilt from the product\u2019s code: tap in to try it.' },
+          { kind: 'demo', which: 'athlete', caption: 'The text from the coach, five taps, and a size with the reason. Rebuilt from the product\u2019s code.' },
           { kind: 'p', text: "Instead of a match score, Fit Check gives a size and the reason in plain words. Between sizes, it sizes up, because custom jerseys can't be returned. A text back confirms it went through, and players under 13 get a shorter growth check built from last season's height." },
         ],
       },
@@ -513,7 +513,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           { kind: 'p', text: "Coaches import the roster from last season's BSN order, a photo of a roster, a spreadsheet, or by hand. Progress shows at a glance, and \u201cNotify\u201d texts only the players who are missing." },
           { kind: 'image', src: `${F}ui-coach.jpg`, caption: 'Add the roster, then see who is in, who is waiting, and who needs a look' },
           { kind: 'p', text: "\u201cNeeds a look\u201d flags answers that disagree with the size an athlete picked, so the coach can sort it out before the order locks. Status is never shown by color alone." },
-          { kind: 'demo', which: 'coach', caption: 'Jordan asks for S, but the answers point to M, so the coach sees it before ordering. Tap in to try it.' },
+          { kind: 'demo', which: 'coach', caption: 'Jordan asks for S, but the answers point to M, so the coach sees it before ordering.' },
         ],
       },
       {
