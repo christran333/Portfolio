@@ -3,6 +3,7 @@ import { useReveal } from '../useReveal'
 import { imgAt, profile, projects } from '../data'
 import type { Block, CaseStudy as Study } from '../caseStudies'
 import Zoom from './Zoom'
+import FitCheckDemo from './FitCheckDemo'
 
 // Framer serves jpg/png at any size; anything else (like video) is used as-is
 const sized = (src: string, w: number) => (src.includes('/images/') ? imgAt(src, w) : src)
@@ -117,6 +118,13 @@ function BlockView({ b }: { b: Block }) {
         </figure>
       )
     case 'video': return <Media src={b.src} caption={b.caption} video />
+    case 'demo':
+      return (
+        <figure className="cs-media cs-demo reveal">
+          <FitCheckDemo which={b.which} />
+          {b.caption && <figcaption>{b.caption}</figcaption>}
+        </figure>
+      )
     case 'table':
       return (
         <div className="cs-table reveal">

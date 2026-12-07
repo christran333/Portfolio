@@ -11,6 +11,7 @@ const A = '/work/act-one/'
 const S = '/work/scout/'
 const T = '/work/tactile/'
 const P = '/work/priority/'
+const F = '/work/fit-check/'
 
 export type Card = { title: string; body?: string; points?: string[] }
 
@@ -26,6 +27,7 @@ export type Block =
   | { kind: 'feature'; title: string; text: string; src: string; video?: boolean } // a big shot beside a short title and text
   | { kind: 'video'; src: string; caption?: string }
   | { kind: 'table'; head: string[]; rows: string[][] }
+  | { kind: 'demo'; which: 'athlete' | 'coach'; caption?: string } // a live, animated rebuild of product screens (FitCheckDemo)
 
 // `title` can be a full statement ("Volume isn't value"); `nav` is the short label for the side nav.
 // When `nav` is set the title renders as a sentence-case heading instead of a small label.
@@ -441,6 +443,115 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
   },
 
+  'fit-check': {
+    role: ['Designer & Developer', 'Class project with BSN Sports'],
+    team: ['Seulgi Kim', 'Dung Nguyen'],
+    scope: ['Research', 'Usability testing', 'Working prototype'],
+    date: 'Fall 2026',
+    type: 'ATCM 4341 · UT Dallas',
+    hero: `${F}result-coach.jpg`,
+    headline: 'Getting team uniform sizes right the first time',
+    overview: [
+      "Every custom team order runs through two people. The athlete gets a text asking for a size they can't try on, from a brand that fits differently, on a jersey that can't be returned. The coach collects 30 to 70 items and copies them into the vendor's template by hand.",
+      "With BSN Sports, our team designed Fit Check: a mobile website that opens from a text, helps athletes pick a size they trust, and gives coaches one roster for the whole team order. No app, download, account or password.",
+      "I built all of it in code: the working product, and the presentation site we gave the final pitch from.",
+    ],
+    sections: [
+      {
+        title: 'One order, six tools, and a coach holding it together',
+        nav: 'Six tools',
+        blocks: [
+          { kind: 'p', text: "Today one team order is spread across a form, a group chat, a size chart or ChatGPT, a spreadsheet, the vendor's template and the vendor's portal. The coach is the only thing connecting them, and every handoff is a chance for an error." },
+          { kind: 'image', src: `${F}six-tools.jpg`, caption: 'The six tools behind one team order today' },
+        ],
+      },
+      {
+        title: 'Both sides hit their low point at sizing',
+        nav: 'Research',
+        blocks: [
+          { kind: 'p', text: "We interviewed club organizers (powerlifting, soccer), athletes (soccer, volleyball, lifting) and parents of youth athletes at UTD, then turned the interviews into empathy maps and two journey maps." },
+          { kind: 'lead', text: "“You don't know if something runs smaller or bigger, especially if it's something that needs to be fitted.”" },
+          { kind: 'p', text: "Athletes bottom out at figuring out their size: is this vendor's sizing the same as what I normally wear? Coaches bottom out at resolving that doubt, and they fall back on ChatGPT because nothing links a body to a vendor's sizes. One organizer told us, “If I was really not sure, I… would run through ChatGPT.” Athlete doubt turns into follow-up work for the coach." },
+          { kind: 'image', src: `${F}journey.jpg`, caption: 'Our two journey maps: the athlete and the coach both dip at sizing' },
+          { kind: 'image', src: `${F}research.jpg`, caption: 'What we heard, and what each finding asked of the design' },
+          { kind: 'lead', text: 'How might we help players choose sizes with confidence, while giving organizers a reliable way to verify team orders?' },
+        ],
+      },
+      {
+        title: 'Our V2 did everything, so testing cut it down',
+        nav: 'Four pivots',
+        blocks: [
+          { kind: 'p', text: "We went from sketches to lo-fi wireframes, two rounds of usability testing, and a hi-fi build. V2 covered everything: 22 screens, an 8-step order setup and 4 ways to check fit. It was too long, and testing changed the design four times." },
+          { kind: 'image', src: `${F}rounds.jpg`, caption: 'Each round of testing changed the design' },
+          { kind: 'image', src: `${F}v2.jpg`, caption: 'V2: 22 screens, an 8-step order setup and 4 ways to check fit' },
+          {
+            kind: 'table',
+            head: ['Pivot', 'What testing showed', 'What we changed'],
+            rows: [
+              ['Camera → reference', 'Privacy, feasibility and accuracy doubts about body scanning', 'Start from a size and brand people already own'],
+              ['Score → reasoning', "Anything under 100% felt inaccurate; a “72% match” hurt trust", 'A size and the reasons in plain words, no percentage'],
+              ['Generic → tailored', "Nobody does lay-flat measurements, and most people aren't on a desktop", "Mobile-first questions tailored to the person, built on last season's data"],
+              ['Desktop setup → needs a look', 'Uploading and managing a roster on desktop was too confusing', "A phone roster that leads with who needs a look"],
+            ],
+          },
+          { kind: 'image', src: `${F}pivot-camera.jpg`, caption: 'The first pivot: from scanning your body to starting from a shirt you already own' },
+        ],
+      },
+      {
+        title: 'Five taps, a size, and the reason',
+        nav: 'For athletes',
+        blocks: [
+          { kind: 'p', text: "It starts with a text from the coach, not an app download. The link opens one screen with five taps: usual size, brand, how tops fit, and height. Large, labeled buttons, nothing to type." },
+          { kind: 'demo', which: 'athlete', caption: 'The text from the coach, five taps, and a size with the reason. Rebuilt from the product\u2019s code: tap in to try it.' },
+          { kind: 'p', text: "Instead of a match score, Fit Check gives a size and the reason in plain words. Between sizes, it sizes up, because custom jerseys can't be returned. A text back confirms it went through, and players under 13 get a shorter growth check built from last season's height." },
+        ],
+      },
+      {
+        title: 'Coaches only chase who needs it',
+        nav: 'For coaches',
+        blocks: [
+          { kind: 'p', text: "Coaches import the roster from last season's BSN order, a photo of a roster, a spreadsheet, or by hand. Progress shows at a glance, and \u201cNotify\u201d texts only the players who are missing." },
+          { kind: 'image', src: `${F}ui-coach.jpg`, caption: 'Add the roster, then see who is in, who is waiting, and who needs a look' },
+          { kind: 'p', text: "\u201cNeeds a look\u201d flags answers that disagree with the size an athlete picked, so the coach can sort it out before the order locks. Status is never shown by color alone." },
+          { kind: 'demo', which: 'coach', caption: 'Jordan asks for S, but the answers point to M, so the coach sees it before ordering. Tap in to try it.' },
+        ],
+      },
+      {
+        title: 'Each season builds on the last',
+        nav: 'Next season',
+        blocks: [
+          { kind: 'p', text: 'Every player keeps a record: age, last size, height and last order. Each link then asks only what it needs.' },
+          { kind: 'image', src: `${F}ui-seasons.jpg`, caption: 'A returning player, the parent of a 10-year-old, and a new player each get a different link' },
+          {
+            kind: 'table',
+            head: ['Player', 'Their link asks', 'Taps'],
+            rows: [
+              ['Returning adult', '“Same as last year?”', '1'],
+              ['Under 13', 'Growth check from last height', '4'],
+              ['Growing teen', 'Growth and fit check', '5'],
+              ['New player', 'Full fit check', '5'],
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Did it work?',
+        nav: 'Did it work?',
+        blocks: [
+          { kind: 'p', text: "It hasn't run a real team order yet. What we have is two rounds of usability testing, and the four pivots they forced. Next, we'd test a full team order from setup to delivery, measure exchanges and reorders against today's process, and bring in vendor size charts so the reasoning can name the brand's own cut." },
+          { kind: 'p', text: 'Retail fit tools help one shopper at a time. Fit Check is built for the whole team.' },
+          { kind: 'link', href: 'https://bsn-fit.vercel.app', label: 'See the presentation and prototype' },
+        ],
+      },
+      {
+        title: "What I'd tell another designer",
+        nav: 'What I learned',
+        blocks: [
+          { kind: 'lead', text: "Don't skimp on research, even when the final UI is simple. Condensing the whole flow to five taps while keeping all the depth of the research is the hard part." },
+        ],
+      },
+    ],
+  },
   tactile: {
     role: ['Lead Designer'],
     team: ['Front-end & design teammate', '2 back-end engineers'],

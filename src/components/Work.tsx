@@ -29,7 +29,7 @@ const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
 // Mesa has nothing to show yet: a row with no link, marked "Coming soon"
 const MESA: Project = { id: 'mesa', title: 'Mesa', tags: [], summary: 'Founding design engineer, building AI software for oil & gas.', when: 'Nov 2026', href: '', soon: true, img: '', aspect: '1 / 1' }
-const DESIGN_ENG = ['toolkit', 'tactile']
+const DESIGN_ENG = ['fit-check', 'toolkit', 'tactile']
 const LISTS = [
   { id: 'product-design', label: 'Product design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id)) },
   { id: 'design-engineering', label: 'Design engineering', items: [MESA, ...DESIGN_ENG.map(byId)] },
