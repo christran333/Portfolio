@@ -459,8 +459,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     scope: ['Brand story', 'Logo', 'Colour and type', 'Guidelines'],
     date: 'Nov 2026',
     type: 'Rebrand of a document software startup for oil and gas',
-    hero: '',
-    coverDemo: 'layers',
+    hero: '/work/mesa-brand/lockup-photo.jpg',
     headline: 'Most AI brands sell magic. I built Mesa\'s brand around proof',
     overview: [
       "I joined Mesa in November 2026 as its first designer. It had a placeholder brand in white and blue that the founders weren't happy with, and a product built on a stock design system. Within a week the logo and the colour were locked, and the brand was on its way into the product.",
@@ -492,7 +491,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'Two layers',
         blocks: [
           { kind: 'p', text: "The founders liked parts of both, and so did I. By 18 November the brief was one brand with two layers. Light leads: the sun beam, golden-hour photography, grain and white space, for marketing, hero moments and empty states. Survey supports: contour and leader lines in thin Oxide, for product screens, citations and data." },
-          { kind: 'p', text: "The mission needed both. \"See every acre clearly\" is the feeling. \"Know where every number came from\" is the proof. The figure at the top of this page draws the two layers from the guidelines; switch between them." },
+          { kind: 'p', text: "The mission needed both. \"See every acre clearly\" is the feeling. \"Know where every number came from\" is the proof. Below, the two layers drawn from the guidelines, over the same land." },
+          { kind: 'stage', demo: 'layers', caption: 'The feeling, the proof, and both together. Pick a layer to hold it.' },
           { kind: 'list', title: 'The rules that keep them from fighting', items: [
             'One sun beam per view, at most.',
             'Survey line work stays thin and quiet next to the light.',
