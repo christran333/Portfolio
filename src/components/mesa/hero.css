@@ -1,0 +1,57 @@
+/* Port of the landing page's turning headline (Mesa-Landing-Page page.css .lp-turn), on a white plate like the page */
+.hd .ss-stage { position: relative; border-radius: 14px; background: #fff; overflow: hidden; }
+.hd-plate { display: flex; flex-direction: column; gap: 18px; padding: clamp(28px, 7vw, 64px) clamp(22px, 6vw, 60px); }
+.hd-h1 {
+  display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+  font: 450 clamp(26px, 4.2vw, 44px)/1.08 var(--ss-font); letter-spacing: -0.03em; color: #2e1512;
+}
+.hd-h1 > span { display: block; }
+.hd-sub { margin: 0; max-width: 46ch; font-size: clamp(14px, 1.6vw, 16px); line-height: 1.5; color: #8a7672; }
+
+.hd-turn { position: relative; display: inline-block; vertical-align: bottom; height: 1.2em; margin-bottom: -0.1em; transition: width 480ms var(--m-ease); }
+.hd-word { position: absolute; left: 0; bottom: 0.1em; line-height: 1.05; white-space: nowrap; }
+.hd-word > span { display: inline-block; opacity: 0; translate: 0 0.3em; filter: blur(4px); }
+.hd-word[data-state='in'] > span {
+  opacity: 1; translate: 0 0; filter: none;
+  transition: opacity 480ms var(--m-ease), translate 480ms var(--m-ease), filter 480ms var(--m-ease);
+  transition-delay: calc(160ms + var(--i) * 34ms);
+}
+.hd-word[data-state='out'] > span {
+  opacity: 0; translate: 0 -0.3em; filter: blur(4px);
+  transition: opacity 240ms var(--m-ease), translate 240ms var(--m-ease), filter 240ms var(--m-ease);
+  transition-delay: calc(var(--i) * 14ms);
+}
+.hd-turn::after, .hd-line { content: ''; position: absolute; left: 0; right: 0; bottom: -0.09em; height: 3px; border-radius: 2px; }
+.hd-turn::after { background: #ece6e3; }
+.hd-line {
+  z-index: 1; transform-origin: left;
+  background: linear-gradient(90deg, #c2704f, #ebb393, #c2704f) 0 0 / 200% 100% repeat-x;
+  animation: hd-draw 600ms var(--m-ease) 120ms both, hd-flow 2.4s linear infinite;
+}
+.hd-line[data-calm] { animation: none; }
+@keyframes hd-flow { to { background-position: -200% 0; } }
+@keyframes hd-draw { from { scale: 0 1; } to { scale: 1 1; } }
+@media (prefers-reduced-motion: reduce) { .hd-word > span, .hd-turn { transition: none !important; } }
+
+/* The form, from page.css .lp-access[data-big]: the inner corners are worked out from the outer three numbers */
+.hd-access { display: flex; flex-direction: column; gap: 10px; max-width: 460px; margin-top: 6px; }
+.hd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hd-box {
+  --r: 10px; --pad: 4px; --line: 1px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--pad); padding: var(--pad);
+  border: var(--line) solid var(--m-line); border-radius: var(--r); background: var(--m-stone-1);
+  transition: border-color var(--m-fast) var(--m-ease), box-shadow var(--m-fast) var(--m-ease);
+}
+.hd-box:focus-within { border-color: var(--m-oxide); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-oxide) 14%, transparent); }
+.hd-box > * { border-radius: calc(var(--r) - var(--line) - var(--pad)); }
+.hd-box input { min-width: 0; height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--m-text); font: 400 15px var(--ss-font); outline: none; }
+.hd-box input::placeholder { color: var(--m-placeholder); }
+.hd-box button { height: 40px; padding: 0 16px; border: 0; background: var(--m-oxide); color: #fff; font: 500 15px var(--ss-font); cursor: pointer;
+  transition: background-color var(--m-fast) var(--m-ease), scale 150ms var(--m-ease); }
+.hd-box button:hover { background: #76352F; }
+.hd-box button:active { scale: .97; transition-duration: 60ms; }
+.hd-note { margin: 0; font-size: 13.5px; line-height: 1.45; color: #8a7672; }
+@media (max-width: 480px) {
+  .hd-box { grid-template-columns: 1fr; }
+  .hd-box button { height: 40px; }
+}

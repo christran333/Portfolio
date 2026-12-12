@@ -1,0 +1,86 @@
+/* The process figure: one card, six states. data-step on the plate decides the look; every change is a transition. */
+.pr { display: flex; flex-direction: column; gap: 14px; }
+.pr .ss-stage { position: relative; overflow: hidden; border-radius: 14px; }
+.pr-plate { display: grid; place-items: center; min-height: 400px; padding: 36px 20px; background: var(--m-ground); transition: background-color 600ms var(--m-ease); }
+.pr-orbs { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--m-ease);
+  background: radial-gradient(30% 45% at 30% 40%, #f4b9a8, transparent 70%), radial-gradient(32% 50% at 70% 62%, #b9c4f4, transparent 70%), radial-gradient(22% 34% at 58% 22%, #f5dc8a, transparent 70%); }
+
+.pr-card {
+  position: relative; width: min(500px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; border-radius: 10px;
+  background: var(--m-white); border: 1px solid var(--m-line); box-shadow: var(--m-shadow-card); color: var(--m-text);
+  transition: background-color 600ms var(--m-ease), border-color 600ms var(--m-ease), box-shadow 600ms var(--m-ease), color 600ms var(--m-ease);
+}
+.pr-read { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--m-muted); }
+.pr-logo { width: 11px; height: 11px; background: currentColor; clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
+.pr-caret { margin-left: 2px; transition: rotate var(--m-base) var(--m-ease); }
+.pr-lead { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+.pr-p { margin: 0; font-size: 14px; line-height: 1.7; }
+.pr-mark { padding: 1px 2px; border-radius: 3px; background: transparent; color: inherit; transition: background-color 400ms var(--m-ease), box-shadow 400ms var(--m-ease); }
+.pr-num { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 4px; border-radius: 50%; background: var(--m-sun); color: var(--m-text); font-size: 9.5px; font-weight: 600; vertical-align: 1px; line-height: 1; opacity: 0; scale: .6; transition: opacity var(--m-base) var(--m-ease), scale var(--m-base) var(--m-ease); }
+.pr-value { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--m-line); border-bottom: 1px solid var(--m-line); font-size: 12.5px; color: var(--m-label); transition: border-color 600ms var(--m-ease); }
+.pr-digits { font: 500 13px ui-monospace, 'SF Mono', Menlo, monospace; color: var(--m-text); }
+.pr-source { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.pr-pdf { display: inline-grid; place-items: center; height: 15px; padding: 0 3px; border-radius: 3px; background: var(--m-pdf); color: #fff; font-size: 7.5px; font-weight: 700; transition: background-color 600ms var(--m-ease); }
+.pr-page { margin-left: auto; display: grid; color: var(--m-muted); }
+.pr-page > span { grid-area: 1 / 1; justify-self: end; transition: opacity var(--m-base) var(--m-ease), translate var(--m-base) var(--m-ease); }
+.pr-page3 { opacity: 0; translate: 0 6px; }
+.pr-proof { display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: -12px; transition: grid-template-rows var(--m-slow) var(--m-ease), opacity var(--m-slow) var(--m-ease), margin var(--m-slow) var(--m-ease); }
+.pr-proof > div { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.pr-proof-label { font-size: 11.5px; color: var(--m-muted); }
+.pr-proof p { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--m-stone-1); font-size: 12px; line-height: 1.6; color: var(--m-label); }
+.pr-proof mark { padding: 1px 2px; border-radius: 3px; background: var(--m-highlight); box-shadow: 0 0 0 1.5px var(--m-sun); color: var(--m-text); }
+.pr-proof .pr-num { opacity: 1; scale: 1; margin: 0 4px 0 0; }
+
+/* The words and their sketch: in step 1 every line is a grey bar of its own width */
+.pr-t { transition: color 500ms var(--m-ease), background-color 500ms var(--m-ease), border-radius 500ms var(--m-ease); border-radius: 0; }
+
+/* 1. Sketch */
+.pr-plate[data-step='0'] { background: #f7f7f8; }
+.pr-plate[data-step='0'] .pr-card { background: transparent; border: 1.5px dashed #c7c7cc; box-shadow: none; }
+.pr-plate[data-step='0'] .pr-t, .pr-plate[data-step='0'] .pr-digits { color: transparent; background: #e4e4e7; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pr-plate[data-step='0'] :is(.pr-logo, .pr-caret, .pr-pdf, .pr-page) { opacity: .0; }
+.pr-plate[data-step='0'] .pr-value { border-color: #e4e4e7; }
+
+/* 2. Glass */
+.pr-plate[data-step='1'] .pr-orbs { opacity: 1; }
+.pr-plate[data-step='1'] .pr-card { background: rgb(255 255 255 / 40%); border-color: rgb(255 255 255 / 70%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 34px rgb(0 0 0 / 9%); }
+.pr-plate[data-step='1'] .pr-value { border-color: rgb(255 255 255 / 70%); }
+
+/* 3. Sand */
+.pr-plate[data-step='2'] { background: #F5EFE7; }
+.pr-plate[data-step='2'] .pr-card { background: #EDE5DA; border-color: #E0D4C4; box-shadow: none; color: #2E1512; }
+.pr-plate[data-step='2'] :is(.pr-read, .pr-value, .pr-page) { color: #8a7672; }
+.pr-plate[data-step='2'] .pr-value { border-color: #E0D4C4; }
+.pr-plate[data-step='2'] .pr-digits { color: #2E1512; }
+
+/* 5 and 6. One typeface, even digits, Page 3 */
+.pr-plate:is([data-step='4'], [data-step='5']) .pr-digits { font-family: var(--ss-font); font-variant-numeric: tabular-nums; }
+.pr-plate:is([data-step='4'], [data-step='5']) .pr-p3 { opacity: 0; translate: 0 -6px; }
+.pr-plate:is([data-step='4'], [data-step='5']) .pr-page3 { opacity: 1; translate: 0 0; }
+
+/* 6. Proof */
+.pr-plate[data-step='5'] .pr-mark { background: var(--m-highlight); box-shadow: 0 0 0 1.5px var(--m-sun); }
+.pr-mark .pr-num { width: 0; margin-left: 0; transition: opacity var(--m-base) var(--m-ease), scale var(--m-base) var(--m-ease), width var(--m-base) var(--m-ease), margin var(--m-base) var(--m-ease); }
+.pr-plate[data-step='5'] .pr-mark .pr-num { opacity: 1; scale: 1; width: 15px; margin-left: 4px; }
+.pr-plate[data-step='5'] .pr-caret { rotate: 90deg; }
+.pr-plate[data-step='5'] .pr-proof { grid-template-rows: 1fr; opacity: 1; margin-top: 0; }
+
+/* The steps: numbered, the current one bright, the done ones checked off */
+.pr-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pr-steps button { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 14px var(--sans); cursor: pointer; transition: color .2s, background-color .2s; }
+.pr-steps button:hover { color: var(--fg); }
+.pr-steps button[aria-current] { background: #1f1f22; color: var(--fg); }
+.pr-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #3a3a3e; font-size: 11px; font-variant-numeric: tabular-nums; transition: background-color .2s, border-color .2s, color .2s; }
+.pr-steps button[data-done] .pr-dot { border-color: #55555b; color: var(--fg); }
+.pr-steps button[aria-current] .pr-dot { background: #f5c518; border-color: #f5c518; color: #111; }
+.pr-replay { margin-left: auto; }
+.pr-replay button { border: 1px solid var(--line); padding: 0 12px; }
+.pr-say { position: relative; display: grid; margin: 0; min-height: 3.2em; font: 15px/1.6 var(--sans); color: var(--muted); max-width: 62ch; }
+.pr-say > span { grid-area: 1 / 1; opacity: 0; translate: 0 4px; transition: opacity .25s, translate .35s var(--ease); }
+.pr-say > span[data-on] { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) { .pr *, .pr-plate { transition: none !important; } }
+@media (max-width: 620px) {
+  .pr-plate { min-height: 0; padding: 28px 14px; }
+  .pr-card { padding: 16px; gap: 10px; }
+  .pr-steps button { padding-right: 10px; gap: 6px; }
+}

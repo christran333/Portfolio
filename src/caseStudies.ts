@@ -32,7 +32,7 @@ export type Block =
   | { kind: 'code'; file: string; code: string; caption?: string } // a real excerpt from a codebase, highlighted
   | { kind: 'todo'; text: string } // a gap only Christopher can fill; shows as a dashed box so it can't ship unnoticed
 
-export type StageDemo = 'answer' | 'reject' | 'guard' | 'corners' | 'motion'
+export type StageDemo = 'answer' | 'upload' | 'brand' | 'process' | 'hero' | 'guard' | 'corners' | 'motion' | 'micro'
 
 // `title` can be a full statement ("Volume isn't value"); `nav` is the short label for the side nav.
 // When `nav` is set the title renders as a sentence-case heading instead of a small label.
@@ -481,12 +481,21 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
       },
       {
+        title: 'A problem with a file shows up where you are already looking',
+        nav: 'Uploads',
+        blocks: [
+          { kind: 'p', text: "Nobody can ask a question until their documents are in. On 10 December I reworked uploads: drop files anywhere in the window, watch a progress bar you can actually see, pause the reading and pick it back up. And when a file fails, you hear about it in the chat, not in a card off to the side." },
+          { kind: 'stage', demo: 'upload' },
+          { kind: 'p', text: "The day before, I cleaned up the frame around all of it and sent it to staging: a grey ground, one page header for Library, Outputs and Inbox, every tab's title at the same height, Mesa's own dropdowns, sidebar states you can see, names that fade out instead of ending in \"...\", and a small square Stop button." },
+        ],
+      },
+      {
         title: 'I compared brand directions in the real page, not in a deck',
         nav: 'Two directions',
         blocks: [
           { kind: 'p', text: "I came in with two directions for the rebrand, each written up as its own design system. Instead of presenting them, I had both applied to the landing page and ran them side by side on my machine, with sliders for colour and type so I could adjust them live." },
           { kind: 'p', text: "About a week later the core of the brand was settled: Oxide as the one warm colour, a single typeface, the logo, and light and dark modes. I asked the question that set the tone for all of it: \"I really want to make this follow the story of Mesa, and be super transparent and premium. Is this giving this off?\"" },
-          { kind: 'image', src: '/work/mesa/figma-tokens-light.jpg', caption: "The tokens as Figma variables, with the same names as the code" },
+          { kind: 'stage', demo: 'brand' },
           { kind: 'todo', text: 'Which direction won, what made you sure, and what the founders said when they first saw it.' },
         ],
       },
@@ -494,9 +503,20 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: 'Most of the job was saying no',
         nav: 'Saying no',
         blocks: [
-          { kind: 'p', text: "Working this way, a new version of anything takes minutes. So the work stops being about making options and becomes about rejecting them. These are real calls from the month, drawn with Mesa's tokens. Switch between what I tried and what stayed." },
-          { kind: 'stage', demo: 'reject', caption: 'Tried, then kept. The quotes are what I said at the time.' },
+          { kind: 'p', text: "Working this way, a new version of anything takes minutes. So the work stops being about making options and becomes about rejecting them. Here is one answer card taken through the calls in the order I made them, a week or two apart. Each step changes one thing. Pick any step." },
+          { kind: 'stage', demo: 'process', caption: 'One card, six calls. The quotes are what I said at the time.' },
           { kind: 'todo', text: 'One rejection you went back and forth on, and what settled it.' },
+        ],
+      },
+      {
+        title: 'The landing page shows the product instead of describing it',
+        nav: 'Landing page',
+        blocks: [
+          { kind: 'p', text: "I started the landing page with research and low-fidelity wireframes, then built it in its own codebase. My first call was to put the founders near the top, \"so people see it's made by humans\". After an advisor call, I pushed it to show more of what the product actually does: workspaces, connecting a library, real tasks." },
+          { kind: 'stage', demo: 'hero', caption: "The hero's last words turn over letter by letter, and an Oxide line sweeps under each one as it lands. Ported from the page's own code." },
+          { kind: 'p', text: "The feature section started as a bento grid. I replaced it with a card for each feature, each one drawing the real product live, and a page behind every card. I had scroll animations on most sections, checked what the pages I admire actually do, and cut mine down to one." },
+          { kind: 'image', src: '/work/mesa/landing-features.jpg', caption: 'Feature cards, each a small live drawing of the product' },
+          { kind: 'p', text: "When a founder said the page looked empty on a big monitor, I matched its widths and scaling to Stripe and Ramp on large screens rather than guessing." },
         ],
       },
       {
@@ -512,6 +532,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'The guard',
         blocks: [
           { kind: 'p', text: "I rebuilt the system in four parts: one document that says the rules in plain words, one file that holds every value, a test that fails when new code breaks a rule, and a Figma file with the same values, so design and code can't drift apart." },
+          { kind: 'image', src: '/work/mesa/figma-tokens-light.jpg', caption: "The tokens as Figma variables, with the same names as the code" },
           { kind: 'p', text: "The guard has ten rules. Below, the real ones run in your browser. Edit the line and watch which rules it breaks." },
           { kind: 'stage', demo: 'guard', caption: "The design guard's own patterns, copied from designGuard.test.ts and run live" },
           { kind: 'code', file: 'apps/web/tests/designGuard.test.ts', code: `  {
@@ -542,6 +563,25 @@ export const caseStudies: Record<string, CaseStudy> = {
         blocks: [
           { kind: 'p', text: "A system is mostly small decisions nobody should have to make twice. Two of mine. Nested corners are concentric: a rounded thing inside another takes the outer radius minus the border minus the inset, so the corners look even. Never less than half the outer radius, and once the inset is twice the outer radius it goes back to its own. I picked the rule up from a video and wrote it into both repos. Drag the inset." },
           { kind: 'stage', demo: 'corners', caption: 'A 10 px card around a 6 px control, drawn at four times size. Mesa has three corners: 3, 6 and 10 px.' },
+          { kind: 'code', file: 'Mesa-Landing-Page/src/page/page.css', code: `/* Nested corners: a shape inside a rounded box takes the box's radius less the gap between their edges, so the two
+   curves share one centre and the band between them stays the same width round the corner. Here that is
+   10 - 1 (border) - 4 (padding) = 5 px. It is worked out from the same three numbers, so changing one keeps it true. */
+.lp-access[data-big] .lp-access-box {
+  --box-r: var(--r-k);
+  --box-pad: 4px;
+  --box-line: 1px;
+  --box-inner-r: calc(var(--box-r) - var(--box-line) - var(--box-pad));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--box-pad);
+  padding: var(--box-pad);
+  border: var(--box-line) solid var(--line);
+  border-radius: var(--box-r);
+  background: var(--stone-1);
+}
+.lp-access[data-big] .lp-access-box > * {
+  border-radius: var(--box-inner-r);
+}`, caption: "The rule in the landing page's email field, worked out from the same three numbers" },
           { kind: 'p', text: "And motion has one curve and three speeds: fast for hover and press, base for menus and chips, slow for panels and pages. Exits run at three quarters of the time. Anything else fails the guard." },
           { kind: 'stage', demo: 'motion', caption: 'The same curve at 120, 200 and 320 ms' },
           { kind: 'code', file: 'apps/web/src/styles/tokens.css', code: `  /* Motion: one curve, three speeds (docs/design/MESA-DESIGN.md §7, Chris 2026-12-11). Exits run at three quarters
@@ -550,6 +590,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   --mesa-t-fast: 120ms;  /* hover, press, colour, small toggles */
   --mesa-t-base: 200ms;  /* menus, popovers, chips, list items arriving */
   --mesa-t-slow: 320ms;  /* panels, sheets, pages */` },
+          { kind: 'p', text: "One curve and three speeds add up to a short list of moves the whole product shares, each written once in the design document. These are those moves, at their real values. Press, hover and open them." },
+          { kind: 'stage', demo: 'micro', caption: 'The micro-interactions from the design document, each labelled with its spec' },
         ],
       },
       {
