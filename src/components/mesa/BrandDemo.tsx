@@ -136,7 +136,7 @@ export default function BrandDemo() {
             </span>
             <span className="br-num-label">Hale lease, royalty decimal</span>
             <span className="br-num">0.02500000</span>
-            <span className="br-small">No mono type, numbers included. Even-width digits instead.</span>
+            <span className="br-small">Inter for every screen and all reading. ABC Areal, licensed, for big headlines only. No mono type, numbers included.</span>
           </div>
           <label className="br-card br-composer" data-focus={scripted || undefined}>
             <textarea rows={2} value={text} placeholder="Ask about Section 15" onFocus={takeOver}

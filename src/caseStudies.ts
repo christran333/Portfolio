@@ -32,7 +32,7 @@ export type Block =
   | { kind: 'code'; file: string; code: string; caption?: string } // a real excerpt from a codebase, highlighted
   | { kind: 'todo'; text: string } // a gap only Christopher can fill; shows as a dashed box so it can't ship unnoticed
 
-export type StageDemo = 'answer' | 'upload' | 'brand' | 'process' | 'hero' | 'guard' | 'corners' | 'motion' | 'micro'
+export type StageDemo = 'answer' | 'upload' | 'brand' | 'process' | 'hero' | 'guard' | 'corners' | 'motion' | 'micro' | 'layers' | 'palette'
 
 // `title` can be a full statement ("Volume isn't value"); `nav` is the short label for the side nav.
 // When `nav` is set the title renders as a sentence-case heading instead of a small label.
@@ -449,6 +449,131 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
   },
 
+
+  // Draft on the case-study-lab branch. Sourced from ~/Portfolio/mesa-work-log/research/ (meetings.md, slack.md,
+  // figma.md): Chris's own words are quoted; teammates are paraphrased, never quoted, until they agree. Images come
+  // from the "Rebranding Mesa" Figma file. Collin has to OK this before it reaches main.
+  'mesa-brand': {
+    role: ['Founding Design Engineer', 'Mesa'],
+    team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
+    scope: ['Brand story', 'Logo', 'Colour and type', 'Guidelines'],
+    date: 'Nov 2026',
+    type: 'Rebrand of a document software startup for oil and gas',
+    hero: '',
+    coverDemo: 'layers',
+    headline: 'Most AI brands sell magic. I built Mesa\'s brand around proof',
+    overview: [
+      "I joined Mesa in November 2026 as its first designer. It had a placeholder brand in white and blue that the founders weren't happy with, and a product built on a stock design system. Within a week the logo and the colour were locked, and the brand was on its way into the product.",
+      "I ran it the way I'd run it for a client: the story first, then directions, then the logo, colour and type, then guidelines. The difference is that I stayed, so this page ends where the brand met the real product and had to change.",
+    ],
+    sections: [
+      {
+        title: 'I asked the founders what Mesa should feel like before drawing anything',
+        nav: 'The brief',
+        blocks: [
+          { kind: 'image', src: '/work/mesa-brand/before.jpg', caption: "Mesa the week I started: Mesa blue and a mountain mark, loaded into the brand lab I built to compare directions" },
+          { kind: 'p', text: "I wrote an intake form and had both founders fill it in. Their answers pulled two ways: one wanted Mesa to feel premium and state of the art, the other trustworthy, plain-spoken and calm. I didn't pick a side. I wrote a voice that holds both: confident, trustworthy, plain-spoken, premium, calm, dependable, thorough, clear-sighted and transparent." },
+          { kind: 'p', text: "Transparent was the one that mattered. Land teams already have tools that take documents in and hand answers back with no way to check them. At our brand review on 13 November I called it \"the winning pitch\": Mesa is \"completely transparent like you see everything.\"" },
+          { kind: 'p', text: "The story came from the name. A mesa is flat on top and steep on its sides, and from the top you can see the whole landscape at once. That's what Mesa gives a land team buried in leases, deeds and division orders: one view, where every number can be traced to the page it came from." },
+        ],
+      },
+      {
+        title: 'Three directions, and I dropped the first one myself',
+        nav: 'Directions',
+        blocks: [
+          { kind: 'p', text: "On 12 November I shared three directions. Direction zero was a desert horizon, and I dropped it before anyone else could. It was too generic: every company already called Mesa reaches for a mountain." },
+          { kind: 'image', src: '/work/mesa-brand/other-mesas.jpg', caption: 'Other companies called Mesa, from my research board. Nearly every one is a mountain.' },
+          { kind: 'p', text: "The other two were strong and opposite. Terrain and Horizon Light sold the feeling: standing on the mesa in the last hour of sun, everything below visible, nothing hidden. Survey & Topography sold the proof: the same land as a surveyor sees it, in lines, layers and coordinates. Contour lines were already on Mesa's old site as decoration; this direction gave them a job." },
+          { kind: 'lead', text: "\"Most AI brands sell magic. Survey sells proof, with the visual language of the people who've always been trusted to measure land.\"" },
+        ],
+      },
+      {
+        title: "I didn't choose. Light became the feeling and survey became the proof",
+        nav: 'Two layers',
+        blocks: [
+          { kind: 'p', text: "The founders liked parts of both, and so did I. By 18 November the brief was one brand with two layers. Light leads: the sun beam, golden-hour photography, grain and white space, for marketing, hero moments and empty states. Survey supports: contour and leader lines in thin Oxide, for product screens, citations and data." },
+          { kind: 'p', text: "The mission needed both. \"See every acre clearly\" is the feeling. \"Know where every number came from\" is the proof. The figure at the top of this page draws the two layers from the guidelines; switch between them." },
+          { kind: 'list', title: 'The rules that keep them from fighting', items: [
+            'One sun beam per view, at most.',
+            'Survey line work stays thin and quiet next to the light.',
+            'White, Mesa Oxide and the type are shared by both.',
+          ] },
+        ],
+      },
+      {
+        title: 'Five logos in black, then one tall block',
+        nav: 'Logo',
+        blocks: [
+          { kind: 'p', text: "I drew five concepts in black: a mesa throwing off the sun's rays, a crown-like mark with a serif wordmark, a slanted block, an outline arch and a split sun-star. Three made it into the guidelines." },
+          { kind: 'gallery', columns: 3, images: ['/work/mesa-brand/logo-1.jpg', '/work/mesa-brand/logo-2.jpg', '/work/mesa-brand/logo-3.jpg', '/work/mesa-brand/logo-4.jpg', '/work/mesa-brand/logo-5.jpg'], caption: 'The five concepts from my exploration deck' },
+          { kind: 'p', text: "The sun marks had the most character, and I ruled them out myself. By our review on 18 November the blocky sun \"reminds me too much of Claude\", and the serif made the crown look like Claude again. The slanted block was the one Collin and I had each picked on our own: taller, more sleek, a mesa cut down to its flat top and its steep side. We locked it that day." },
+          { kind: 'image', src: '/work/mesa-brand/merch.jpg', caption: 'The block on merch mockups, shown at the 18 November review' },
+        ],
+      },
+      {
+        title: 'Oxide, the colour of the ground Mesa is about',
+        nav: 'Oxide',
+        blocks: [
+          { kind: 'p', text: "Colour took three rounds. On 13 November it was amber and copper. On 16 November I was working with what I called a weird crimson brown. By 18 November it was Oxide, #8F4139. I named it for what it is, closer to brick or iron oxide than to a true crimson, because an accurate name helps anyone reading the system, AI coding agents included. And I knew why it worked: \"it really fits well in oil and gas because it reminds me of like the dirt.\"" },
+          { kind: 'p', text: "White comes first. I cut a warm paper colour that day because it looked too similar to Claude, and kept Oxide for the things that act, so the interface stays calm and the one thing to do is obvious." },
+          { kind: 'image', src: '/work/mesa-brand/palette-nov.jpg', caption: 'Land and light, the November palette. "White first. Oxide acts. The light stays in the beam."' },
+        ],
+      },
+      {
+        title: 'Three typefaces with one job each, then two',
+        nav: 'Type',
+        blocks: [
+          { kind: 'p', text: "The guidelines gave each face one job. ABC Areal speaks for the brand, Inter does the reading and the work, and Geist Mono carried every number that has to be exact." },
+          { kind: 'image', src: '/work/mesa-brand/type-three.jpg', caption: 'Type, from the November guidelines' },
+          { kind: 'p', text: "Then the type met the product. A screen full of mono numbers next to Inter looked wrong, and on 7 December I cut mono from Mesa entirely: \"the mono numbers are so ugly.\" Exact values now use Inter with even-width digits. Two faces, and no third." },
+        ],
+      },
+      {
+        title: 'I stopped polishing guidelines and put the brand to work',
+        nav: 'Applying it',
+        blocks: [
+          { kind: 'p', text: "Halfway through the guidelines I caught myself: \"I'm looking at the application too much.\" So on 18 November I went straight to a wireframe of the landing page and started applying the brand where it would actually be tested." },
+          { kind: 'p', text: "The first public pieces went up the same week: the new mark on Mesa's LinkedIn page and a new account on X, with a cover built from the light layer." },
+          { kind: 'image', src: '/work/mesa-brand/linkedin-cover.jpg', caption: "Mesa's LinkedIn cover. The photography is generated, then graded with grain." },
+          { kind: 'p', text: "Light came first everywhere. The main interface and the landing page stay white, and Mesa's Dark is an option inside the product. Here is the brand as the product runs it today." },
+          { kind: 'stage', demo: 'brand', caption: 'The brand in the product, light and dark. Copy a colour, or type in the box.' },
+        ],
+      },
+      {
+        title: 'The brand lost its warmth to the product, but kept its colour',
+        nav: 'What changed',
+        blocks: [
+          { kind: 'p', text: "The product tested the brand harder than any review. The warm sand greys looked right in a deck and wrong on a screen full of cards. In early December I wrote: \"i lowkey hate this like sand color for cards and stuff feels tacky.\" On 8 December I swapped them for neutral greys." },
+          { kind: 'p', text: "The contour lines came off the landing page on 7 December, and the terrain behind the pilot page went the same week. Oxide never moved." },
+          { kind: 'stage', demo: 'palette', caption: "November is the landing page's own code before 8 December; 12 December is the design system's tokens" },
+        ],
+      },
+      {
+        title: 'Did it work?',
+        blocks: [
+          { kind: 'p', text: "The mark and Oxide went public on Mesa's LinkedIn on 18 November and on X the next day, and they haven't changed since. The same colours, written as tokens, now run the product and the landing page. Neither has launched yet, so there's no outside reaction to measure." },
+          { kind: 'table', head: ['What', 'When'], rows: [
+            ['Three directions shared', '12 November'],
+            ['Brand review with the founders', '13 November'],
+            ['Logo and Oxide locked', '18 November'],
+            ['New mark live on LinkedIn', '18 November'],
+            ['Mono out', '7 December'],
+            ['Sand out, neutral greys in', '8 December'],
+          ] },
+          { kind: 'todo', text: "Your start date. Slack shows 11 November, the offer letter is dated 4 November, and Mesa's 6 November site already lists you." },
+          { kind: 'todo', text: "The founders' reactions, if they're OK being quoted. Collin wrote in #general on 19 November that the Oxide was growing on him and that it gave off \"ai lab vibes\"; Daniel called Oxide \"nice dirt\" on 18 November. Ask both before this goes to main." },
+        ],
+      },
+      {
+        title: "What I'd tell another designer",
+        blocks: [
+          { kind: 'todo', text: "Yours to write. A line from the 13 November review may be it, if it's yours (the meeting notes can't tell your voice from Collin's there): for tech logos, you need the story in place first, so when you make something abstract you can tie it back to the brand." },
+          { kind: 'link', href: '/work/mesa', label: 'Read what happened when the brand met the product' },
+          { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Mesa on X' },
+        ],
+      },
+    ],
+  },
   // Draft on the case-study-lab branch. Built from ~/Portfolio/mesa-work-log/mesa-work-log.md (sourced from Chris's own
   // messages and both repos' commits). Every 'todo' block is a gap only Chris can fill. Before this ships: Collin has to
   // OK what can be shown (the product and the landing page haven't launched), and Mesa still links to its X.
@@ -462,7 +587,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     coverDemo: 'answer',
     headline: "AI kept bringing back design decisions I'd already killed, so I made the system check itself",
     overview: [
-      "Mesa is a startup building document software for oil and gas land teams. I'm its first design hire and its only designer. Between mid-November and mid-December 2026 I rebranded the company, redesigned the product's front end and built the landing page, all in code.",
+      "Mesa is a startup building document software for oil and gas land teams. I joined in November 2026 as its first design hire and its only designer. In the weeks that followed I rebranded the company (that story has its own page), redesigned the product's front end and built the landing page, all in code.",
       "I directed AI tools that typed most of that code. I made the design calls, reviewed every change running on my own machine, and threw a lot of it away. That speed came with a problem I didn't see coming: the tools kept reaching for rules I had already retired.",
     ],
     sections: [
@@ -470,7 +595,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: 'The answer comes first, and the proof is one click behind it',
         nav: 'Proof first',
         blocks: [
-          { kind: 'p', text: "Land work has real stakes. Misread one decimal on a royalty and someone loses money, so nobody trusts a number they can't trace. After our team meeting on 23 November, the product had one job to nail: answer the question first, and keep the document behind every claim one click away." },
+          { kind: 'p', text: "Land work has real stakes. Misread one decimal on a royalty and someone loses money, so nobody trusts a number they can't trace. At our team meeting on 23 November we agreed the product had one job to nail: answer the question, and keep the document behind every claim one click away." },
+          { kind: 'p', text: "The founders brought the core of it. Collin wanted the cited lines lit up in a panel beside the chat, and Daniel wanted the answer itself in bold on the first line. My part was how the proof sits around that: folded under the answer, open by default at first so people learn to trust it, and plain enough that, in my words from that meeting, a 50-year-old can use this. I also pushed to treat Mesa as a tool for a whole organisation: connect your folders first, then ask." },
           { kind: 'p', text: "That's the demo at the top of this page, rebuilt from Mesa's own design tokens and sample data. Each highlighted claim opens the lease at the page it came from, with the same words lit. A big question can rest on 20 or more documents, so the proof sits behind the answer instead of in front of it." },
           { kind: 'list', title: 'Rules I set while building it', items: [
             '"Just need important information up front, then caret to show all the extra": the answer first, the proof folded under it.',
@@ -490,16 +616,6 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
       },
       {
-        title: 'I compared brand directions in the real page, not in a deck',
-        nav: 'Two directions',
-        blocks: [
-          { kind: 'p', text: "I came in with two directions for the rebrand, each written up as its own design system. Instead of presenting them, I had both applied to the landing page and ran them side by side on my machine, with sliders for colour and type so I could adjust them live." },
-          { kind: 'p', text: "About a week later the core of the brand was settled: Oxide as the one warm colour, a single typeface, the logo, and light and dark modes. I asked the question that set the tone for all of it: \"I really want to make this follow the story of Mesa, and be super transparent and premium. Is this giving this off?\"" },
-          { kind: 'stage', demo: 'brand' },
-          { kind: 'todo', text: 'Which direction won, what made you sure, and what the founders said when they first saw it.' },
-        ],
-      },
-      {
         title: 'Most of the job was saying no',
         nav: 'Saying no',
         blocks: [
@@ -514,6 +630,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         blocks: [
           { kind: 'p', text: "I started the landing page with research and low-fidelity wireframes, then built it in its own codebase. My first call was to put the founders near the top, \"so people see it's made by humans\". After an advisor call, I pushed it to show more of what the product actually does: workspaces, connecting a library, real tasks." },
           { kind: 'stage', demo: 'hero', caption: "The hero's last words turn over letter by letter, and an Oxide line sweeps under each one as it lands. Ported from the page's own code." },
+          { kind: 'p', text: "Some of the calls went against me. On 30 November I argued in our marketing channel that Mesa should be sold as software, not as AI, and that stuck. A week later I wanted a catchier hero headline, and Collin made the case for a plain one that says what Mesa does today. He was right, and I said so: we were reframing to the stage we're actually at." },
           { kind: 'p', text: "The feature section started as a bento grid. I replaced it with a card for each feature, each one drawing the real product live, and a page behind every card. I had scroll animations on most sections, checked what the pages I admire actually do, and cut mine down to one." },
           { kind: 'image', src: '/work/mesa/landing-features.jpg', caption: 'Feature cards, each a small live drawing of the product' },
           { kind: 'p', text: "When a founder said the page looked empty on a big monitor, I matched its widths and scaling to Stripe and Ramp on large screens rather than guessing." },
@@ -628,6 +745,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: "What I'd tell another designer",
         blocks: [
           { kind: 'todo', text: "Yours to write. A place to start: AI will build whatever you describe, including the things you already decided against. Put your decisions where a test can read them." },
+          { kind: 'link', href: '/work/mesa-brand', label: 'Read how the brand came together' },
           { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
         ],
       },

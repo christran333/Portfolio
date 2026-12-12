@@ -46,12 +46,12 @@
 .pr-plate[data-step='1'] .pr-card { background: rgb(255 255 255 / 40%); border-color: rgb(255 255 255 / 70%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 34px rgb(0 0 0 / 9%); }
 .pr-plate[data-step='1'] .pr-value { border-color: rgb(255 255 255 / 70%); }
 
-/* 3. Sand */
-.pr-plate[data-step='2'] { background: #F5EFE7; }
-.pr-plate[data-step='2'] .pr-card { background: #EDE5DA; border-color: #E0D4C4; box-shadow: none; color: #2E1512; }
-.pr-plate[data-step='2'] :is(.pr-read, .pr-value, .pr-page) { color: #8a7672; }
-.pr-plate[data-step='2'] .pr-value { border-color: #E0D4C4; }
-.pr-plate[data-step='2'] .pr-digits { color: #2E1512; }
+/* 3. Sand: the landing page's warm greys until 8 Dec (Mesa-Landing-Page a8cfb56^, page.css) */
+.pr-plate[data-step='2'] { background: #e9e5e1; }
+.pr-plate[data-step='2'] .pr-card { background: #faf8f6; border-color: #e6e0da; box-shadow: none; color: #2e1512; }
+.pr-plate[data-step='2'] :is(.pr-read, .pr-value, .pr-page) { color: #63534e; }
+.pr-plate[data-step='2'] .pr-value { border-color: #e6e0da; }
+.pr-plate[data-step='2'] .pr-digits { color: #2e1512; }
 
 /* 5 and 6. One typeface, even digits, Page 3 */
 .pr-plate:is([data-step='4'], [data-step='5']) .pr-digits { font-family: var(--ss-font); font-variant-numeric: tabular-nums; }

@@ -29,10 +29,12 @@ const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
 // case-study-lab: Mesa has a case study draft (it was a "Coming soon" row with no link on main)
 const DESIGN_ENG = ['mesa', 'fit-check', 'toolkit', 'tactile']
+// Mesa's rebrand is a full case study, so it leads the brand list but opens its own page
+const BRAND_CASES = ['mesa-brand']
 const LISTS = [
-  { id: 'product-design', label: 'Product design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id)) },
+  { id: 'product-design', label: 'Product design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id)) },
   { id: 'design-engineering', label: 'Design engineering', items: DESIGN_ENG.map(byId) },
-  { id: 'brand-visual', label: 'Brand & visual', items: visible.filter(p => !p.featured) },
+  { id: 'brand-visual', label: 'Brand & visual', items: [...BRAND_CASES.map(byId), ...visible.filter(p => !p.featured)] },
 ]
 // Brand and visual work without a site of its own opens a quick look
 const peekable = LISTS[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id])
