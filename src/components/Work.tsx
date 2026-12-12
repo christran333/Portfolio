@@ -27,12 +27,11 @@ const can3D = (() => {
 // there's no site). Hidden projects (school work) stay off the list; their pages still work
 const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
-// Mesa has nothing to show yet: a row with no link, marked "Coming soon"
-const MESA: Project = { id: 'mesa', title: 'Mesa', tags: [], summary: 'Founding design engineer, building AI software for oil & gas.', when: 'Nov 2026', href: '', soon: true, img: '', aspect: '1 / 1' }
-const DESIGN_ENG = ['fit-check', 'toolkit', 'tactile']
+// case-study-lab: Mesa has a case study draft (it was a "Coming soon" row with no link on main)
+const DESIGN_ENG = ['mesa', 'fit-check', 'toolkit', 'tactile']
 const LISTS = [
   { id: 'product-design', label: 'Product design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id)) },
-  { id: 'design-engineering', label: 'Design engineering', items: [MESA, ...DESIGN_ENG.map(byId)] },
+  { id: 'design-engineering', label: 'Design engineering', items: DESIGN_ENG.map(byId) },
   { id: 'brand-visual', label: 'Brand & visual', items: visible.filter(p => !p.featured) },
 ]
 // Brand and visual work without a site of its own opens a quick look

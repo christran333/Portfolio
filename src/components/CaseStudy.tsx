@@ -4,6 +4,8 @@ import { imgAt, profile, projects } from '../data'
 import type { Block, CaseStudy as Study } from '../caseStudies'
 import Zoom from './Zoom'
 import FitCheckDemo from './FitCheckDemo'
+import StageView from './mesa'
+import CodeBlock from './CodeBlock'
 
 // Framer serves jpg/png at any size; anything else (like video) is used as-is
 const sized = (src: string, w: number) => (src.includes('/images/') ? imgAt(src, w) : src)
@@ -125,6 +127,22 @@ function BlockView({ b }: { b: Block }) {
           {b.caption && <figcaption>{b.caption}</figcaption>}
         </figure>
       )
+    case 'stage':
+      return (
+        <figure className="cs-media cs-stage reveal">
+          <StageView demo={b.demo} />
+          {b.caption && <figcaption>{b.caption}</figcaption>}
+        </figure>
+      )
+    case 'code':
+      return (
+        <figure className="cs-media cs-code reveal">
+          <CodeBlock file={b.file} code={b.code} />
+          {b.caption && <figcaption>{b.caption}</figcaption>}
+        </figure>
+      )
+    case 'todo':
+      return <p className="cs-todo reveal"><b>To fill in:</b> {b.text}</p>
     case 'table':
       return (
         <div className="cs-table reveal">
@@ -197,8 +215,8 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
 
       {/* The project's cover, first thing under the title (the home page lists the work as text, so this is where
           the picture lives) */}
-      <figure className="cs-cover rise" style={{ animationDelay: '.16s' }}>
-        {project.video
+      <figure className={`cs-cover rise${study.coverDemo ? ' is-demo' : ''}`} style={{ animationDelay: '.16s' }}>
+        {study.coverDemo ? <StageView demo={study.coverDemo} /> : project.video
           ? <video style={{ objectPosition: project.coverPos }} src={project.video} poster={project.img} autoPlay muted loop playsInline aria-label={`${project.title} cover`} />
           : <img src={project.img.includes('framerusercontent.com/images') ? imgAt(project.img, 2000) : project.img} alt={`${project.title} cover`} style={{ objectPosition: project.coverPos }} />}
       </figure>

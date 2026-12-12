@@ -1,0 +1,102 @@
+/* The answer demo. Mesa's real values come from look.css (--m-*); sizes are the stage's design pixels. */
+.ma .ss-stage { background: var(--m-ground); }
+
+/* One gutter left and right, off the bottom: the answer's own window, not a screenshot in a box */
+.ma-win { position: absolute; top: 36px; left: 40px; width: 800px; height: 500px; }
+.ma .ss-stage[data-layout='compact'] .ma-win { top: 24px; left: 16px; width: 326px; height: 520px; }
+
+/* Sidebar: Mesa's grey ground, the org, nav as placeholders, the open space */
+.ma-side { display: flex; flex-direction: column; gap: 18px; padding: 40px 12px 0; height: 100%; background: var(--m-ground); }
+.ma-org { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--m-text); }
+.ma-org-mark { width: 14px; height: 14px; border-radius: 3px; background: var(--m-oxide); }
+.ma-nav { display: flex; flex-direction: column; gap: 4px; }
+.ma-nav-row { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; border-radius: 6px; font-size: 12px; color: var(--m-text); }
+.ma-nav-row.is-on { background: rgb(17 17 19 / 10%); font-weight: 500; }
+.ma-sub { padding-left: 30px; height: 22px; }
+.ma-space-dot { width: 12px; height: 12px; border-radius: 3px; background: #3E4FBF; flex: none; }
+.ma-spaces .ss-text { white-space: nowrap; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); } /* Mesa fades long names instead of cutting them */
+
+/* Main: the thread on the left, the "In this chat" rail on the right (filler) */
+.ma-main { position: relative; height: 100%; background: var(--m-white); }
+.ma-thread { position: absolute; top: 26px; left: 26px; width: 300px; display: flex; flex-direction: column; gap: 12px; }
+.ma .ss-stage[data-layout='compact'] .ma-thread { left: 20px; right: 20px; width: auto; top: 22px; }
+.ma-main::after { /* the rail's edge */
+  content: ''; position: absolute; top: 0; bottom: 0; left: 352px; width: 1px; background: var(--m-line);
+}
+.ma .ss-stage[data-layout='compact'] .ma-main::after { display: none; }
+
+.ma-q { align-self: flex-end; max-width: 86%; padding: 8px 12px; border-radius: 10px; background: var(--m-stone-1); }
+.ma-q .ss-text { white-space: normal; font-size: 12.5px; line-height: 1.45; color: var(--m-text); }
+.ma-read { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 12px; color: var(--m-muted); }
+.ma-logo { width: 11px; height: 11px; background: var(--m-text); clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
+.ma-lead { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.45; color: var(--m-text); }
+.ma-p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--m-text); }
+
+/* A cited claim: the words on Mesa's sun highlight, its number beside them. The open one gets the ring. */
+.ma-mark {
+  display: inline; padding: 1px 2px; margin: 0; border: 0; border-radius: 3px; background: var(--m-highlight);
+  font: inherit; color: inherit; cursor: pointer; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  box-shadow: 0 0 0 0 var(--m-sun); transition: box-shadow var(--m-fast) var(--m-ease), background-color var(--m-fast) var(--m-ease);
+}
+.ma-mark[data-hover], .ma-mark:hover { background: color-mix(in srgb, var(--m-sun) 36%, transparent); }
+.ma-mark[data-active] { box-shadow: 0 0 0 1.5px var(--m-sun); }
+.ma-mark-words { }
+.ma-num {
+  display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 4px; border-radius: 50%;
+  background: var(--m-stone-2); color: var(--m-label); font-size: 9.5px; font-weight: 600; vertical-align: 1px; line-height: 1;
+  transition: background-color var(--m-fast) var(--m-ease), color var(--m-fast) var(--m-ease);
+}
+.ma-mark[data-active] .ma-num { background: var(--m-sun); color: var(--m-text); }
+.ma-sources { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--m-muted); }
+.ma-sources .ma-pdf:last-of-type { margin-right: 4px; }
+.ma-pdf { display: inline-grid; place-items: center; height: 14px; padding: 0 3px; border-radius: 3px; background: var(--m-pdf); color: #fff; font-size: 7.5px; font-weight: 700; letter-spacing: .02em; }
+
+.ma-composer {
+  position: absolute; left: 26px; width: 300px; bottom: 56px; height: 40px; display: flex; align-items: center; padding: 0 12px;
+  border-radius: 10px; background: var(--m-white);
+  box-shadow: 0 0 0 1px var(--m-line-strong), 0 1px 2px rgb(0 0 0 / 4%), 0 6px 16px -8px rgb(0 0 0 / 10%); /* --mesa-shadow-composer */
+}
+.ma .ss-stage[data-layout='compact'] .ma-composer { left: 20px; right: 20px; width: auto; bottom: 42px; }
+
+/* The lease: slides in over the rail, at the cited page, the same words lit */
+.ma-doc {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 272px; display: flex; flex-direction: column;
+  background: var(--m-stone-1); border-left: 1px solid var(--m-line);
+  translate: 100% 0; transition: translate var(--m-slow) var(--m-ease);
+}
+.ma-doc[data-open] { translate: 0 0; }
+/* On a phone the lease rises as a sheet over the lower half, so the claim stays in view above it */
+.ma .ss-stage[data-layout='compact'] .ma-doc { top: 238px; width: 100%; border-left: 0; border-radius: 10px 10px 0 0; box-shadow: 0 -8px 28px rgb(0 0 0 / 14%); translate: 0 110%; overflow: hidden; }
+.ma .ss-stage[data-layout='compact'] .ma-doc[data-open] { translate: 0 0; }
+.ma .ss-stage[data-layout='compact'] .ma-q { display: none; }
+.ma-doc-head { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 14px; background: var(--m-white); border-bottom: 1px solid var(--m-line); font-size: 12px; font-weight: 500; color: var(--m-text); }
+.ma-doc-name { flex: 1; white-space: nowrap; overflow: hidden; }
+.ma-close { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--m-muted); font: 16px/1 var(--ss-font); cursor: pointer; transition: background-color var(--m-fast) var(--m-ease); }
+.ma-close[data-hover], .ma-close:hover { background: var(--m-stone-2); color: var(--m-text); }
+.ma-doc-scroll { flex: 1; overflow: hidden; padding: 12px 12px 0; }
+.ma-pages { display: flex; flex-direction: column; gap: 12px; transition: translate 520ms var(--m-ease); }
+.ma-page { height: 190px; display: flex; flex-direction: column; gap: 6px; }
+.ma-page-label { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--m-muted); }
+.ma-page-label em { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 3px; background: color-mix(in srgb, var(--m-sun) 30%, transparent); color: #854D0E; }
+.ma-sheet { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 6px; background: var(--m-white); box-shadow: var(--m-shadow-card); overflow: hidden; }
+.ma-bars { display: flex; flex-direction: column; gap: 7px; }
+.ma-para { margin: 0; font-size: 11px; line-height: 1.6; color: var(--m-label); }
+.ma-para mark {
+  padding: 1px 2px; border-radius: 3px; background: transparent; color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  transition: background-color 400ms var(--m-ease), box-shadow 400ms var(--m-ease);
+}
+.ma-para mark[data-lit] { background: var(--m-highlight); box-shadow: 0 0 0 1.5px var(--m-sun); color: var(--m-text); }
+.ma-para .ma-num { width: 13px; height: 13px; margin: 0 4px 0 0; font-size: 8.5px; background: var(--m-sun); color: var(--m-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ma-doc, .ma-pages, .ma-para mark { transition: none; }
+}
+
+/* The "In this chat" rail, under the lease when it opens */
+.ma-rail { position: absolute; top: 0; left: 353px; right: 0; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; }
+.ma-rail-h { font-size: 12.5px; font-weight: 600; color: var(--m-text); margin-bottom: 4px; }
+.ma-rail-label { margin-top: 6px; font-size: 11.5px; color: var(--m-muted); }
+.ma-rail-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--m-text); white-space: nowrap; }
+.ma-rail-row > span:nth-child(2) { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
+.ma-rail-row em { margin-left: auto; font-style: normal; font-size: 11.5px; color: var(--m-muted); }
+.ma-doc { z-index: 1; }

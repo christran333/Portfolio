@@ -1,0 +1,71 @@
+/* Mesa's look for the Stageshow kit: the values are copied from Mesa's own tokens.css (apps/web/src/styles/tokens.css,
+   December 2026), so the demos use the product's real greys, Oxide, corners, shadows and motion. */
+@import '@fontsource-variable/inter';
+
+.mesa-look .ss-stage {
+  --ss-canvas: #ECECED;           /* --mesa-ground */
+  --ss-well: #ECECED;
+  --ss-surface: #FFFFFF;          /* --mesa-surface */
+  --ss-chrome: #ECECED;           /* the sidebar sits on the ground */
+  --ss-raised: #FFFFFF;
+  --ss-fill: #F4F4F5;             /* --mesa-stone-1 */
+  --ss-line: #E4E4E7;             /* --mesa-line */
+  --ss-line-faint: #F4F4F5;
+  --ss-text-strong: #111113;      /* --mesa-text */
+  --ss-text: #63636B;             /* --mesa-text-muted */
+  --ss-text-faint: #8E8E93;       /* --mesa-text-placeholder */
+  --ss-icon: #63636B;
+  --ss-icon-faint: #C7C7CC;
+  --ss-accent: #8F4139;           /* --mesa-oxide */
+  --ss-accent-soft: #F8EEEC;      /* --mesa-oxide-subtle */
+  --ss-accent-text: #8F4139;
+  --ss-ink-1: rgb(17 17 19 / 5%);
+  --ss-ink-2: rgb(17 17 19 / 7%);
+  --ss-ink-3: rgb(17 17 19 / 9%);
+  --ss-ink-4: rgb(17 17 19 / 11%);
+  --ss-ink-5: rgb(17 17 19 / 16%);
+  --ss-font: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --ss-mono: 'Inter Variable', 'Inter', system-ui, sans-serif; /* Mesa has no mono face */
+  --ss-radius-sm: 3px;            /* --mesa-radius-small */
+  --ss-radius-md: 6px;            /* --mesa-radius-control */
+  --ss-radius-lg: 10px;           /* --mesa-radius-container */
+  --ss-shadow-card: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 20px -8px rgb(0 0 0 / 9%);
+  --ss-shadow-float: 0 4px 12px rgb(0 0 0 / 8%), 0 16px 36px rgb(0 0 0 / 12%);   /* --mesa-shadow-pop */
+  --ss-shadow-window: 0 30px 60px -20px rgb(0 0 0 / 22%), 0 12px 24px -12px rgb(0 0 0 / 12%);
+
+  /* Mesa's own, used by the demo CSS */
+  --m-ground: #ECECED;
+  --m-white: #FFFFFF;
+  --m-stone-1: #F4F4F5;
+  --m-stone-2: #E9E9EC;
+  --m-line: #E4E4E7;
+  --m-line-strong: #D4D4D8;
+  --m-text: #111113;
+  --m-label: #3F3F46;
+  --m-muted: #63636B;
+  --m-placeholder: #8E8E93;
+  --m-oxide: #8F4139;
+  --m-sun: #F5C518;
+  --m-highlight: color-mix(in srgb, #F5C518 24%, transparent);
+  --m-pdf: #C81E2B;
+  --m-ease: cubic-bezier(0.15, 0.35, 0.05, 1);
+  --m-fast: 120ms;
+  --m-base: 200ms;
+  --m-slow: 320ms;
+  --m-shadow-card: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 20px -8px rgb(0 0 0 / 9%);
+  --m-shadow-pop: 0 4px 12px rgb(0 0 0 / 8%), 0 16px 36px rgb(0 0 0 / 12%);
+  font-family: var(--ss-font);
+  font-feature-settings: 'tnum' 0, 'cv11' 1;
+}
+
+/* The frame every Mesa demo sits in on the page, with its Replay / tap hint below it */
+.mesa-demo { position: relative; }
+.mesa-demo .ss-fit { margin: 0 auto; }
+.mesa-demo .ss-stage { border-radius: 14px; overflow: hidden; }
+.mesa-demo-bar { display: flex; justify-content: center; gap: 8px; min-height: 30px; margin-top: 10px; }
+.mesa-demo-bar button {
+  height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent;
+  color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, border-color .2s;
+}
+.mesa-demo-bar button:hover { color: var(--fg); border-color: var(--muted); }
+.mesa-demo-bar .hint { align-self: center; font: 13px var(--sans); color: var(--muted); }

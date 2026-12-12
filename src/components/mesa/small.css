@@ -1,0 +1,48 @@
+/* The corners and motion figures: a Mesa plate, with the portfolio's own controls under it */
+.cn, .mo { display: flex; flex-direction: column; gap: 12px; }
+.cn .ss-stage, .mo .ss-stage { position: relative; border-radius: 14px; background: var(--m-ground); overflow: hidden; }
+
+.cn-plate { display: grid; place-items: center; height: 340px; }
+.cn-card {
+  position: relative; box-sizing: border-box; width: min(440px, 86%); height: 240px; display: flex;
+  background: var(--m-white); border: 2px solid var(--m-line-strong); box-shadow: var(--m-shadow-card);
+  transition: padding var(--m-slow) var(--m-ease), border-radius var(--m-slow) var(--m-ease);
+}
+.cn-inner {
+  flex: 1; display: grid; place-items: center; background: var(--m-stone-2); box-shadow: inset 0 0 0 2px var(--m-line-strong);
+  transition: border-radius var(--m-slow) var(--m-ease);
+}
+.cn-inner span, .cn-tag { font-size: 13px; font-weight: 500; color: var(--m-label); font-variant-numeric: tabular-nums; }
+.cn-tag { position: absolute; top: -26px; left: 0; color: var(--m-muted); font-weight: 400; }
+
+.cn-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font: 14px var(--sans); color: var(--muted); }
+.cn-slider { display: flex; align-items: center; gap: 12px; }
+.cn-slider b { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; display: inline-block; min-width: 3.4em; }
+.cn-slider input { width: 160px; accent-color: #f5c518; }
+.cn-toggle { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 999px; }
+.cn-toggle button, .mo-play { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, background-color .2s; }
+.cn-toggle button[aria-pressed='true'] { background: #222225; color: var(--fg); }
+.mo-play { border: 1px solid var(--line); }
+.mo-play:hover { color: var(--fg); }
+.cn-why { margin: 0; flex-basis: 100%; font-variant-numeric: tabular-nums; }
+
+.mo-plate { display: grid; grid-template-columns: 1fr 200px; gap: 28px; align-items: center; padding: 28px; }
+@media (max-width: 640px) { .mo-plate { grid-template-columns: 1fr; } }
+.mo-rows { display: flex; flex-direction: column; gap: 18px; }
+.mo-row { display: flex; flex-direction: column; gap: 8px; }
+.mo-label { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: var(--m-muted); }
+.mo-label b { font-weight: 600; color: var(--m-text); }
+.mo-track { position: relative; height: 36px; border-radius: 10px; background: var(--m-stone-2); }
+.mo-chip { position: absolute; top: 4px; left: 4px; width: 56px; height: 28px; border-radius: 6px; background: var(--m-oxide); box-shadow: 0 1px 2px rgb(0 0 0 / 12%); }
+.mo-track { container-type: inline-size; }
+.mo-plate[data-on] .mo-chip { translate: calc(100cqw - 64px) 0; }
+
+.mo-curve { position: relative; margin: 0; width: 200px; justify-self: center; }
+.mo-box { position: relative; width: 200px; height: 200px; }
+.mo-curve svg { display: block; width: 200px; height: 200px; overflow: visible; }
+.mo-diag { fill: none; stroke: var(--m-line-strong); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.mo-path { fill: none; stroke: var(--m-oxide); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.mo-dot { position: absolute; left: calc(6 / 112 * 200px - 5px); bottom: calc(6 / 112 * 200px - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--m-text); }
+.mo-plate[data-on] .mo-dot { left: calc(106 / 112 * 200px - 5px); bottom: calc(106 / 112 * 200px - 5px); }
+.mo-curve figcaption { margin-top: 10px; font-size: 12px; color: var(--m-muted); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .mo-chip, .mo-dot, .cn-card, .cn-inner { transition: none !important; } }

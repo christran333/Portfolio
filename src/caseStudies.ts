@@ -28,6 +28,11 @@ export type Block =
   | { kind: 'video'; src: string; caption?: string }
   | { kind: 'table'; head: string[]; rows: string[][] }
   | { kind: 'demo'; which: 'athlete' | 'coach'; caption?: string } // a live, animated rebuild of product screens (FitCheckDemo)
+  | { kind: 'stage'; demo: StageDemo; caption?: string } // a live Stageshow demo (components/mesa), loaded only on its page
+  | { kind: 'code'; file: string; code: string; caption?: string } // a real excerpt from a codebase, highlighted
+  | { kind: 'todo'; text: string } // a gap only Christopher can fill; shows as a dashed box so it can't ship unnoticed
+
+export type StageDemo = 'answer' | 'reject' | 'guard' | 'corners' | 'motion'
 
 // `title` can be a full statement ("Volume isn't value"); `nav` is the short label for the side nav.
 // When `nav` is set the title renders as a sentence-case heading instead of a small label.
@@ -43,6 +48,7 @@ export type CaseStudy = {
   type: string
   headline: string
   hero: string
+  coverDemo?: StageDemo // a live demo instead of the cover image at the top of the page
   highlights?: { value: string; label: string }[]
   overview: string[]
   sections: Section[]
@@ -443,6 +449,148 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
   },
 
+  // Draft on the case-study-lab branch. Built from ~/Portfolio/mesa-work-log/mesa-work-log.md (sourced from Chris's own
+  // messages and both repos' commits). Every 'todo' block is a gap only Chris can fill. Before this ships: Collin has to
+  // OK what can be shown (the product and the landing page haven't launched), and Mesa still links to its X.
+  mesa: {
+    role: ['Founding Design Engineer', 'Mesa'],
+    team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
+    scope: ['Rebrand', 'Product front end', 'Landing page', 'Design system'],
+    date: 'Nov 2026 → Present',
+    type: 'Document software for oil and gas land teams',
+    hero: '',
+    coverDemo: 'answer',
+    headline: "AI kept bringing back design decisions I'd already killed, so I made the system check itself",
+    overview: [
+      "Mesa is a startup building document software for oil and gas land teams. I'm its first design hire and its only designer. Between mid-November and mid-December 2026 I rebranded the company, redesigned the product's front end and built the landing page, all in code.",
+      "I directed AI tools that typed most of that code. I made the design calls, reviewed every change running on my own machine, and threw a lot of it away. That speed came with a problem I didn't see coming: the tools kept reaching for rules I had already retired.",
+    ],
+    sections: [
+      {
+        title: 'The answer comes first, and the proof is one click behind it',
+        nav: 'Proof first',
+        blocks: [
+          { kind: 'p', text: "Land work has real stakes. Misread one decimal on a royalty and someone loses money, so nobody trusts a number they can't trace. After our team meeting on 23 November, the product had one job to nail: answer the question first, and keep the document behind every claim one click away." },
+          { kind: 'p', text: "That's the demo at the top of this page, rebuilt from Mesa's own design tokens and sample data. Each highlighted claim opens the lease at the page it came from, with the same words lit. A big question can rest on 20 or more documents, so the proof sits behind the answer instead of in front of it." },
+          { kind: 'list', title: 'Rules I set while building it', items: [
+            '"Just need important information up front, then caret to show all the extra": the answer first, the proof folded under it.',
+            'A clickable card is one thing. Hover notes that appeared in different places came out, and the whole card became the action.',
+            '"Page 1", never "p.1". No shorthand anywhere.',
+          ] },
+          { kind: 'todo', text: 'What has launched, and what Collin is OK showing here. The demo shows the core workflow, which is still on staging.' },
+        ],
+      },
+      {
+        title: 'I compared brand directions in the real page, not in a deck',
+        nav: 'Two directions',
+        blocks: [
+          { kind: 'p', text: "I came in with two directions for the rebrand, each written up as its own design system. Instead of presenting them, I had both applied to the landing page and ran them side by side on my machine, with sliders for colour and type so I could adjust them live." },
+          { kind: 'p', text: "About a week later the core of the brand was settled: Oxide as the one warm colour, a single typeface, the logo, and light and dark modes. I asked the question that set the tone for all of it: \"I really want to make this follow the story of Mesa, and be super transparent and premium. Is this giving this off?\"" },
+          { kind: 'image', src: '/work/mesa/figma-tokens-light.jpg', caption: "The tokens as Figma variables, with the same names as the code" },
+          { kind: 'todo', text: 'Which direction won, what made you sure, and what the founders said when they first saw it.' },
+        ],
+      },
+      {
+        title: 'Most of the job was saying no',
+        nav: 'Saying no',
+        blocks: [
+          { kind: 'p', text: "Working this way, a new version of anything takes minutes. So the work stops being about making options and becomes about rejecting them. These are real calls from the month, drawn with Mesa's tokens. Switch between what I tried and what stayed." },
+          { kind: 'stage', demo: 'reject', caption: 'Tried, then kept. The quotes are what I said at the time.' },
+          { kind: 'todo', text: 'One rejection you went back and forth on, and what settled it.' },
+        ],
+      },
+      {
+        title: 'The old rules kept coming back',
+        nav: 'Drift',
+        blocks: [
+          { kind: 'p', text: "By December the design lived in three documents, a few old brand folders and my head. The colours had changed, the mono typeface was gone, the corners had changed. But the old files were still around, and AI tools read everything they can find. I'd ask for a new screen and get a retired colour or an old corner back." },
+          { kind: 'lead', text: "I asked a simple question: is one markdown file strong enough to hold a design system? It wasn't." },
+        ],
+      },
+      {
+        title: 'So I made the rules something a test can fail',
+        nav: 'The guard',
+        blocks: [
+          { kind: 'p', text: "I rebuilt the system in four parts: one document that says the rules in plain words, one file that holds every value, a test that fails when new code breaks a rule, and a Figma file with the same values, so design and code can't drift apart." },
+          { kind: 'p', text: "The guard has ten rules. Below, the real ones run in your browser. Edit the line and watch which rules it breaks." },
+          { kind: 'stage', demo: 'guard', caption: "The design guard's own patterns, copied from designGuard.test.ts and run live" },
+          { kind: 'code', file: 'apps/web/tests/designGuard.test.ts', code: `  {
+    id: "raw-colour",
+    rule: "Writes a colour by hand (hex, rgb(), hsl()). Use a token from tokens.css.",
+    find: (text) => all(text, /(?<![\\w&%-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\\w-])|\\b(?:rgba?|hsla?)\\(/g),
+  },`, caption: 'One of the ten rules. Each is a plain sentence a person can read, and a pattern a test can run.' },
+          { kind: 'p', text: "Code that already broke a rule is counted in a baseline, and the baseline only goes down. The rule for people and AI alike: never raise a number to make the test pass." },
+          { kind: 'code', file: 'apps/web/tests/designGuard.test.ts', code: `  for (const rule of RULES) {
+    it(\`no new: \${rule.id}\`, () => {
+      const allowed = baseline[rule.id] ?? {};
+      const over: string[] = [];
+      for (const [file, hits] of found.get(rule.id)!) {
+        const limit = allowed[file] ?? 0;
+        if (hits.length > limit) {
+          over.push(\`\${file}: \${hits.length} (allowed \${limit}) e.g. \${[...new Set(hits)].slice(0, 4).join(" | ")}\`);
+        }
+      }
+      expect(over, \`\${rule.rule}\\n\`).toEqual([]);
+    });
+  }`, caption: 'A file may never go above its count, so old code is left alone and new code follows the system' },
+          { kind: 'p', text: "Then I pointed every instruction at the new document, marked the old ones as replaced, and cleared the old copies and folders off my machine. If it isn't there, nothing can pull from it." },
+        ],
+      },
+      {
+        title: 'Small rules, written down once',
+        nav: 'Small rules',
+        blocks: [
+          { kind: 'p', text: "A system is mostly small decisions nobody should have to make twice. Two of mine. Nested corners are concentric: a rounded thing inside another takes the outer radius minus the border minus the inset, so the corners look even. Never less than half the outer radius, and once the inset is twice the outer radius it goes back to its own. I picked the rule up from a video and wrote it into both repos. Drag the inset." },
+          { kind: 'stage', demo: 'corners', caption: 'A 10 px card around a 6 px control, drawn at four times size. Mesa has three corners: 3, 6 and 10 px.' },
+          { kind: 'p', text: "And motion has one curve and three speeds: fast for hover and press, base for menus and chips, slow for panels and pages. Exits run at three quarters of the time. Anything else fails the guard." },
+          { kind: 'stage', demo: 'motion', caption: 'The same curve at 120, 200 and 320 ms' },
+          { kind: 'code', file: 'apps/web/src/styles/tokens.css', code: `  /* Motion: one curve, three speeds (docs/design/MESA-DESIGN.md §7, Chris 2026-12-11). Exits run at three quarters
+     of the entry time. In class names: duration-120 / duration-200 / duration-320 with ease-mesa. */
+  --mesa-ease: cubic-bezier(0.15, 0.35, 0.05, 1);
+  --mesa-t-fast: 120ms;  /* hover, press, colour, small toggles */
+  --mesa-t-base: 200ms;  /* menus, popovers, chips, list items arriving */
+  --mesa-t-slow: 320ms;  /* panels, sheets, pages */` },
+        ],
+      },
+      {
+        title: 'Then I tried to break it',
+        nav: 'Breaking it',
+        blocks: [
+          { kind: 'p', text: "To see if the system held, I had one throwaway page built in the product and another on the landing page, using only the shared parts. Both passed every check without adding a single exception." },
+          { kind: 'p', text: "It also showed me what's missing. There's no shared table, summary card or page header yet, so those still get built by hand each time." },
+        ],
+      },
+      {
+        title: 'I learned the engineering by doing the work',
+        nav: 'Learning',
+        blocks: [
+          { kind: 'p', text: "A week in, I admitted I was scared to even be called a design engineer. I didn't know the fundamentals. So I asked to be taught from the work I'd done that day: a token is how code keeps a corner or a colour consistent, flexbox is auto layout, and a test can check whether a screen follows the system." },
+          { kind: 'p', text: "Three weeks later I was the one asking for the test." },
+          { kind: 'todo', text: 'The moment it clicked for you, in your own words.' },
+        ],
+      },
+      {
+        title: 'Did it work?',
+        blocks: [
+          { kind: 'p', text: "The system is in the team's main development branch, and the redesign is on our test site. The landing page hasn't launched, so there are no numbers from real visitors yet." },
+          { kind: 'table', head: ['What', 'Count'], rows: [
+            ['Commits across the product and the landing page, in a month', 'About 350'],
+            ['Rules in the design guard', '10'],
+            ['Web tests passing on 11 December', '439'],
+            ['Sample screens under screenshot and accessibility checks', '12'],
+          ] },
+          { kind: 'todo', text: 'What the founders said.' },
+        ],
+      },
+      {
+        title: "What I'd tell another designer",
+        blocks: [
+          { kind: 'todo', text: "Yours to write. A place to start: AI will build whatever you describe, including the things you already decided against. Put your decisions where a test can read them." },
+          { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
+        ],
+      },
+    ],
+  },
   'fit-check': {
     role: ['Designer & Developer', 'Class project with BSN Sports'],
     team: ['Seulgi Kim', 'Dung Nguyen'],

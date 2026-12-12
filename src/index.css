@@ -1117,3 +1117,21 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 .exp-clients .exp-logo { width: 20px; height: 20px; border-radius: 5px; }
 .exp-clients .exp-what { font-size: 16px; }
 @media (hover: hover) and (pointer: fine) { .exp:hover a.exp-row:not(:hover) { opacity: .45; } }
+
+/* ---- Case study lab: live demos, code and gaps to fill (Mesa) ---- */
+.cs-cover.is-demo { aspect-ratio: auto; overflow: visible; background: none; }
+.stage-hold { width: 100%; border-radius: 14px; background: var(--surface); }
+.code { border: 1px solid var(--line); border-radius: 14px; background: #0d0d0e; overflow: hidden; }
+.code-head { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 0 8px 0 16px; border-bottom: 1px solid #1f1f22; font: 13px var(--sans); color: var(--muted); }
+.code-head button { height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, background-color .2s; }
+.code-head button:hover { color: var(--fg); background: #1c1c1f; }
+.code pre { margin: 0; padding: 16px; overflow-x: auto; font: 13px/1.65 ui-monospace, 'SF Mono', Menlo, monospace; color: #d4d4d8; tab-size: 2; }
+.code .tk-c { color: #6b6b73; }
+.code .tk-s { color: #a5d6a7; }
+.code .tk-r { color: #fbbf77; }
+.code .tk-v { color: #f0a59b; }
+.code .tk-k { color: #c4b5fd; }
+.code .tk-n { color: #fde68a; }
+.code .tk-f { color: #93c5fd; }
+.cs-todo { margin: 0; padding: 14px 16px; border: 1px dashed #6b5a1e; border-radius: 10px; font-size: 15px; line-height: 1.55; color: #e7d38f; max-width: 62ch; }
+.cs-todo b { font-weight: 500; }

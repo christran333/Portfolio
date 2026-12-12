@@ -1,0 +1,27 @@
+/* The guard demo is the portfolio's own code surface (dark), not a Mesa screen */
+.gd { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #0d0d0e; font-family: var(--sans); }
+.gd-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-chip { height: 30px; padding: 0 12px; border: 1px solid #2a2a2d; border-radius: 999px; background: transparent; color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, border-color .2s, background-color .2s; }
+.gd-chip:hover { color: var(--fg); border-color: #3a3a3e; }
+.gd-chip[aria-selected='true'] { color: var(--fg); background: #1c1c1f; border-color: #3a3a3e; }
+.gd-editor { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; background: #161618; border: 1px solid #232326; }
+.gd-file { font-size: 12px; color: var(--muted); }
+.gd-editor textarea {
+  width: 100%; resize: none; border: 0; outline: 0; background: transparent; color: #e9e9ec;
+  font: 14px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; caret-color: #f5c518;
+}
+.gd-run { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 2px; font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, monospace; }
+.gd-sum { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.gd-cmd { color: var(--muted); }
+.gd-cmd::before { content: '$ '; color: #5a5a60; }
+.gd-good { color: #4ade80; }
+.gd-bad { color: #f87171; }
+.gd-dim { color: #6c6c72; }
+.gd-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+.gd-list li { display: grid; grid-template-columns: 16px auto; column-gap: 6px; align-items: baseline; color: #8a8a90; transition: color .2s; }
+.gd-list li[data-fail] { grid-column: 1 / -1; color: #fca5a5; }
+.gd-mark { color: #4ade80; }
+.gd-list li[data-fail] .gd-mark { color: #f87171; }
+.gd-why { grid-column: 2; font-family: var(--sans); font-size: 13px; color: var(--muted); }
+.gd-why code { margin-left: 6px; color: #fde68a; font: 12.5px ui-monospace, 'SF Mono', Menlo, monospace; }
+@media (max-width: 640px) { .gd-list { grid-template-columns: 1fr; } }
