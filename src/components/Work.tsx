@@ -2,69 +2,38 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSP
 import { useReveal } from '../useReveal'
 import { linkProps, profile, projects, type Project } from '../data'
 import { caseStudies } from '../caseStudies'
+import { FieldCover } from './FieldNotes'
 import Peek from './Peek'
 import Polaroid from './Polaroid'
 // The 3D Polaroid loads wherever there's WebGL and motion is allowed, phones and tablets included (it works by touch);
 // everyone else keeps the flat one.
 // It's a separate download, fetched after the page is up, so it never slows the first paint
 const Polaroid3D = lazy(() => import('./Polaroid3D'))
-// How long the home page's entrance may wait for the 3D Polaroid, and how long the first-visit countdown runs
-const HERO_WAIT = 3000, COUNT_LEN = 3 * 460
-// The countdown plays once per browser session, on the first visit only, and never with reduced motion
-// (sessionStorage can be blocked: then it just doesn't play)
-function countdownDue() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  try { if (sessionStorage.getItem('intro-seen')) return false; sessionStorage.setItem('intro-seen', '1'); return true } catch { return false }
-}
 const can3D = (() => {
   if (typeof window === 'undefined') return false
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false }
 })()
 
-// Home page: the work as a short text list in three sections, no thumbnails; each project's cover sits at the top
-// of its own page. Case studies open their page, brand and visual work opens the company's site (or a quick look when
-// there's no site). Hidden projects (school work) stay off the list; their pages still work
 const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
-// Mesa has nothing to show yet: a row with no link, marked "Coming soon"
-const MESA: Project = { id: 'mesa', title: 'Mesa', tags: [], summary: 'Founding design engineer, building AI software for oil & gas.', when: 'Nov 2026', href: '', soon: true, img: '', aspect: '1 / 1' }
+const prints: Record<string, string> = {
+  cosign: 'dashboard-overview.jpg', scout: 'thumbnail.webp', backtrack: 'cover.jpg',
+  'fit-check': 'result-coach.jpg', toolkit: 'poster.jpg', tactile: 'cover.jpg',
+}
 const DESIGN_ENG = ['fit-check', 'toolkit', 'tactile']
 const LISTS = [
   { id: 'product-design', label: 'Product design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id)) },
-  { id: 'design-engineering', label: 'Design engineering', items: [MESA, ...DESIGN_ENG.map(byId)] },
+  { id: 'design-engineering', label: 'Design engineering', items: DESIGN_ENG.map(byId) },
   { id: 'brand-visual', label: 'Brand & visual', items: visible.filter(p => !p.featured) },
 ]
 // Brand and visual work without a site of its own opens a quick look
 const peekable = LISTS[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id])
 const year = (when?: string) => when?.match(/\d{4}/)?.[0] ?? ''
 
-// Which hero the home page opens with: 'about' = the short intro paragraphs (like the old portfolio),
-// 'tagline' = the big serif headline
-const HERO: 'about' | 'tagline' = 'about'
-
 // Underlined inline link for the hero paragraphs (external links open in a new tab)
 const L = ({ href, children }: { href: string; children: React.ReactNode }) => <a className="underline" {...linkProps(href)}>{children}</a>
 
-// Small brand marks at the start of a link in the hero copy, sized to the text.
-// Each sits in a nowrap span with the link's first word so it never ends up alone at the end of a line
-const FigmaMark = () => (
-  <svg className="inline-logo" viewBox="0 0 38 57" aria-hidden>
-    <path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" fill="#1ABCFE" />
-    <path d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" fill="#0ACF83" />
-    <path d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" fill="#FF7262" />
-    <path d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" fill="#F24E1E" />
-    <path d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" fill="#A259FF" />
-  </svg>
-)
-// Capital One's newer circle mark (traced from the official artwork; no public vector exists).
-// Same height as the Figma mark so the two sit evenly in the sentence.
-const CapitalOneLogo = () => (
-  <svg className="inline-logo" viewBox="155 33 390 348" aria-hidden>
-    <path d="M236.8 121.5A157 157 0 1 1 211.6 201.5" fill="none" stroke="#cc2427" strokeWidth="31" strokeLinecap="round" />
-    <path fill="#cc2427" d="M174 137L255 134C292 126 352 125 421 140C450 147 463 164 463 180C462 196 441 222 409 250C380 274 333 306 292 327L270 316C300 290 332 254 330 222C328 197 300 171 252 166L174 165A14 14 0 0 1 174 137Z" />
-  </svg>
-)
 // Francois Labs' mark: the white glyph from their logo, cut out of its black square (public/francois-labs-mark.png)
 // and painted in the text's own color, so it sits on the dark page and in the light theme alike
 const FrancoisMark = () => <span className="inline-logo inline-logo-francois" aria-hidden />
@@ -75,105 +44,32 @@ const MesaMark = () => (
     <path fill="currentColor" d="M170.818 0H225V206.779H170.818V0Z" />
   </svg>
 )
-const siteOf = (id: string) => projects.find(p => p.id === id)!.site!
-
-// The intro paragraphs, with links (only shown here; the About page no longer repeats them)
 const heroParas = [
-  <>Right now I'm the founding design engineer at <L href="https://x.com/mesaenergyai"><span className="nowrap"><MesaMark />Mesa</span></L>, building AI software for a super interesting corner of tech: oil &amp; gas. I own design, brand, and product, and I ship it in code. I also still do client work at <L href="https://www.francoislabs.com/"><span className="nowrap"><FrancoisMark />Francois</span> Labs</L>, a design studio for startups, where I've worked across <L href={siteOf('cosign')}>fintech</L>, <L href={siteOf('arist')}>AI</L>, <L href={siteOf('tennr')}>healthcare</L>, <L href="/work/scout">B2B</L>, and more.</>,
-  <>I'm studying Media Arts and Design at UT Dallas with a certificate in Applied Experience Design &amp; Research. I'm also a <L href="https://www.instagram.com/figmacampusleaders/"><span className="nowrap"><FigmaMark />Figma</span> Campus Leader</L> and a <L href="https://bass.utdallas.edu/news/capital-one-expands-student-opportunities-with-new-scholarship/"><span className="nowrap"><CapitalOneLogo />2x Capital One</span> Design &amp; Research Scholar</L>.</>,
+  <>I'm the founding design engineer at <L href="/work/mesa"><MesaMark />Mesa</L>, building AI software for oil and gas. I also design for startups at <L href="https://www.francoislabs.com/"><FrancoisMark />Francois Labs</L>.</>,
 ]
 
 export default function Work() {
   const root = useReveal<HTMLDivElement>()
-  const heroBox = useRef<HTMLDivElement>(null)
-  const video = useRef<HTMLVideoElement>(null)
-  const [previewing, setPreviewing] = useState(false)
   const polaroidCard = useRef<HTMLSpanElement>(null) // the flat Polaroid's card: where the 3D one sits
-  // The first screen comes in as one sequence (.hero-in), and it waits for the 3D Polaroid so the print and its
-  // arrows come in with everything else instead of popping in later. On a first visit a 3 2 1 countdown covers the
-  // wait. It starts when the fonts are in, the 3D print has drawn, and the countdown is over, but never later than
-  // HERO_WAIT after the page opened. If the 3D print is slower than that, the flat photo comes in with the hero and
-  // the 3D print fades in on top of it once both are done, then the flat one steps aside
   const [ready3D, setReady3D] = useState(false) // the 3D print has drawn its first frame
   const [entered, setEntered] = useState(false) // the flat photo's entrance has finished
-  const [go, setGo] = useState(() => document.documentElement.classList.contains('hero-go')) // the entrance has started
-  const [withHero, setWithHero] = useState(false) // the 3D print was ready in time to come in with the hero
-  const [counting] = useState(() => !go && countdownDue()) // show the countdown
-  const [fontsOk, setFontsOk] = useState(false), [counted, setCounted] = useState(!counting), [late, setLate] = useState(false)
-  useEffect(() => {
-    if (go) return
-    const ok = () => setFontsOk(true)
-    Promise.all([document.fonts?.load('500 48px Geist'), document.fonts?.load('350 18px Geist')]).then(ok, ok)
-    const t1 = setTimeout(ok, 1500)
-    const t2 = counting ? setTimeout(() => setCounted(true), COUNT_LEN) : undefined
-    const t3 = setTimeout(() => setLate(true), HERO_WAIT)
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3) }
-  }, [go, counting])
-  // Only worth waiting for when the photo is on the first screen. On a phone it sits below the text, the 3D print
-  // doesn't draw until it's scrolled near, and the hero would sit waiting for nothing
-  const [wait3D, setWait3D] = useState(can3D)
-  useLayoutEffect(() => { const r = polaroidCard.current?.getBoundingClientRect(); if (r && r.top > innerHeight) setWait3D(false) }, [])
-  useEffect(() => {
-    if (go || !((fontsOk && counted && (ready3D || !wait3D)) || late)) return
-    setWithHero(can3D && ready3D)
+  useLayoutEffect(() => {
     document.documentElement.classList.add('hero-go')
-    setGo(true)
-  }, [go, fontsOk, counted, ready3D, wait3D, late])
-  const show3D = ready3D && (withHero || entered)
+  }, [])
+  const show3D = ready3D && entered
   const [handedOver, setHandedOver] = useState(false)
   useEffect(() => {
     if (!show3D) return
-    if (withHero) { setHandedOver(true); return } // came in together: the flat one was never on screen
     const t = setTimeout(() => setHandedOver(true), 320); return () => clearTimeout(t)
-  }, [show3D, withHero])
+  }, [show3D])
   const [peek, setPeek] = useState<number | null>(null) // index into `peekable` of the open quick view
-
-  // Hovering the headline (or a company name) pops up a small window that trails the cursor.
-  // Near the right edge it flips to the left of the cursor so it never runs off screen; the site
-  // preview sits above the cursor (so the name you're hovering stays visible) unless there's no room.
-  useEffect(() => {
-    const boxes = [heroBox.current].filter((b): b is HTMLDivElement => !!b)
-    const target = { x: 0, y: 0 }
-    const pos = { x: 0, y: 0 }
-    let raf = 0
-    const loop = () => {
-      pos.x += (target.x - pos.x) * 0.16
-      pos.y += (target.y - pos.y) * 0.16
-      boxes.forEach(box => {
-        box.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`
-        box.classList.toggle('is-flipped', pos.x + box.offsetWidth + 48 > innerWidth)
-        box.classList.toggle('is-below', pos.y - box.offsetHeight - 100 < 0) // too close to the top to fit above
-      })
-      raf = requestAnimationFrame(loop)
-    }
-    const move = (e: PointerEvent) => {
-      if (!boxes.some(b => b.classList.contains('is-open'))) { pos.x = e.clientX; pos.y = e.clientY }
-      target.x = e.clientX
-      target.y = e.clientY
-    }
-    // Scrolling away closes the floating previews too (the pointer never "leaves" when the page moves instead)
-    const scrolled = () => setPreviewing(false)
-    raf = requestAnimationFrame(loop)
-    window.addEventListener('pointermove', move)
-    window.addEventListener('scroll', scrolled, { passive: true })
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); window.removeEventListener('scroll', scrolled) }
-  }, [])
-
-  useEffect(() => {
-    const v = video.current
-    if (!v) return // the film preview only lives in the tagline hero
-    v.muted = true // React doesn't reliably set this, and browsers only autoplay muted video
-    if (previewing) v.play().catch(() => {})
-    else v.pause()
-  }, [previewing])
-
 
   // One line per project: the name, a one-line summary, and the year. The whole row opens it
   const renderRow = (p: Project) => {
     const at = peekable.indexOf(p) // >= 0: brand and visual work that opens a quick look
     const inner = (
       <>
-        <span className="work-row-name">{p.title}</span>
+        <span className="work-row-name">{prints[p.id] && <img loading="lazy" alt="" src={`/work/${p.id}/${prints[p.id]}`} />}{p.title}</span>
         <span className="work-row-summary">{p.summary}</span>
         <span className="work-row-when">{year(p.when)}</span>
       </>
@@ -193,23 +89,18 @@ export default function Work() {
 
   return (
     <div ref={root}>
-      {counting && (
-        <div className={`intro-count${go ? ' is-done' : ''}`} aria-hidden>
-          {['3', '2', '1'].map((n, i) => <span key={n} style={{ '--n': i } as CSSProperties}>{n}</span>)}
-        </div>
-      )}
-      {HERO === 'about' ? (
         <section className="intro intro-about">
           <div className="intro-text">
           <h1 className="intro-lead intro-hello">
-            <span className="hero-in" style={{ '--i': 1 } as CSSProperties}>Hey, I'm Christopher.</span>
-            <span className="intro-hello-sub hero-in" style={{ '--i': 2 } as CSSProperties}>A product designer who builds what he designs.</span>
+            <span className="hero-in" style={{ '--i': 1 } as CSSProperties}>I'm Christopher Tran.</span>
+            <span className="intro-hello-sub hero-in" style={{ '--i': 2 } as CSSProperties}>I design and build software.</span>
           </h1>
           {heroParas.map((para, i) => (
             <p key={i} className="intro-para hero-in" style={{ '--i': 3 + i } as CSSProperties}>{para}</p>
           ))}
           <p className="intro-para intro-status hero-in" style={{ '--i': 3 + heroParas.length } as CSSProperties}>
             <span className="intro-icons">
+              <a className="fn-resume" href={profile.resume} target="_blank" rel="noreferrer">Résumé ↗</a>
               <a href={profile.links.find(l => l.label === 'X')!.href} target="_blank" rel="noreferrer" aria-label="X (Twitter)">
                 <svg viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
               </a>
@@ -225,7 +116,7 @@ export default function Work() {
           </div>
           {/* Instant-film print: thick paper border with the wide bottom edge, and a film look on the photo (all CSS) */}
           <Polaroid
-            ghost={handedOver || withHero}
+            ghost={handedOver}
             nav={can3D}
             cardRef={polaroidCard}
             style={{ '--i': 3 } as CSSProperties}
@@ -235,30 +126,9 @@ export default function Work() {
             width={1400}
             height={1400}
           />
-          {can3D && <Suspense fallback={null}><Polaroid3D slot={polaroidCard} show={show3D} enter={withHero} onReady={() => setReady3D(true)} /></Suspense>}
+          {can3D && <Suspense fallback={null}><Polaroid3D slot={polaroidCard} show={show3D} enter={false} onReady={() => setReady3D(true)} /></Suspense>}
         </section>
-      ) : (
-      <section className="intro">
-        <h1 className="intro-lead">
-          {/* Inline, so only the words themselves (not the empty space around them) open the video */}
-          <span
-            data-cursor-grow
-            onPointerEnter={e => e.pointerType === 'mouse' && setPreviewing(true)}
-            onPointerLeave={() => setPreviewing(false)}
-          >
-            <span className="rise" style={{ animationDelay: '.1s' }}>I'm Christopher, a product designer who cares about</span>{' '}
-            <span className="rise" style={{ animationDelay: '.35s' }}>storytelling, solving ambiguous problems, and <span className="nowrap">visual polish.</span></span>
-          </span>
-        </h1>
-        <div ref={heroBox} className={`float-preview ${previewing ? 'is-open' : ''}`} aria-hidden>
-          <div className="float-preview-frame">
-            <video ref={video} src="/hero.mp4" muted loop playsInline preload="auto" />
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* The work as a short text list under the intro (it comes in last in the first screen's entrance) */}
+      <FieldCover />
       <div className="work-lists hero-in" style={{ '--i': 6 } as CSSProperties}>
         {LISTS.map(g => (
           <section key={g.id} id={g.id} className="work-list" aria-labelledby={`${g.id}-label`}>

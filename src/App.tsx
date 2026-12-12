@@ -1,3 +1,5 @@
+import { FieldNotes } from './components/FieldNotes'
+import './field.css'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Header from './components/Header'
 import Work from './components/Work'
@@ -12,7 +14,7 @@ import { profile, projects } from './data'
 // "/" → work, "/exploration" → exploration, "/info" → info, "/work/<id>" → that case study (unknown ids fall back to work)
 const pageFor = (path: string) => {
   const id = path.match(/^\/work\/([\w-]+)\/?$/)?.[1]
-  if (id && caseStudies[id]) return { page: 'case' as const, id }
+  if (id && (id === "mesa" || caseStudies[id])) return { page: 'case' as const, id }
   const clean = path.replace(/\/$/, '')
   if (clean === '/info') return { page: 'info' as const, id: '' }
   if (clean === '/exploration') return { page: 'exploration' as const, id: '' }
@@ -67,14 +69,15 @@ export default function App() {
 
   useEffect(() => {
     const project = route.page === 'case' ? projects.find(p => p.id === route.id) : null
-    document.title = project ? `${project.title} — ${profile.name}` : profile.name
+    document.title = route.id === 'mesa' ? 'Mesa — Field Notes · Christopher Tran' : project ? `${project.title} — ${profile.name}` : profile.name
   }, [route.page, route.id])
 
   return (
     <>
       <Header tab={route.page === 'case' ? 'work' : route.page} onTab={t => navigate(t === 'work' ? '/' : `/${t}`)} />
       <main key={path}>
-        {route.page === 'case' && <CaseStudy id={route.id} study={caseStudies[route.id]} />}
+        {route.id === 'mesa' && <FieldNotes />}
+        {route.page === 'case' && route.id !== 'mesa' && <CaseStudy id={route.id} study={caseStudies[route.id]} />}
         {route.page === 'info' && <Info />}
         {route.page === 'exploration' && <Exploration />}
         {route.page === 'work' && <Work />}

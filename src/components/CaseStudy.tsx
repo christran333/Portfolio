@@ -190,7 +190,7 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
       <header className="cs-head">
         <p className="cs-meta rise">
           {/* Just the project and what it is. The rest of the old label ("UX audit · Design system") repeated Scope below */}
-          <span>{project.title}</span><span>{study.type.split(' · ')[0]}</span>
+          <span>Field notes / {String(projects.findIndex(p => p.id === id) + 2).padStart(2, '0')}</span><span>{project.title}</span><span>{study.type.split(' · ')[0]}</span>
         </p>
         <h1 className="cs-title rise" style={{ animationDelay: '.08s' }}>{study.headline}</h1>
       </header>

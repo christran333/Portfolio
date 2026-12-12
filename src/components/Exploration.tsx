@@ -1,3 +1,4 @@
+import { PrintLab } from './FieldNotes'
 import type { CSSProperties } from 'react'
 import { useReveal } from '../useReveal'
 import { distribute, useColumnCount } from '../layout'
@@ -13,8 +14,10 @@ export default function Exploration() {
     <div ref={root}>
       <header className="section-label page-label">
         <h1 className="rise">Exploration</h1>
-        <p className="muted rise" style={{ animationDelay: '.15s' }}>Flyers, brands, videos, and whatever else I can't stop myself from making.</p>
+        <p className="muted rise" style={{ animationDelay: '.15s' }}>Experiments in code, print, and film.</p>
       </header>
+      <PrintLab />
+      <h2 className="fn-archive">Creative archive</h2>
       <section className="grid" aria-label="Exploration" style={{ '--cols': n } as CSSProperties}>
         {shots.map((col, c) => (
           <div key={c} className="grid-col">
