@@ -614,7 +614,7 @@ ul { list-style: none; }
 .float-preview.is-site.is-below .float-preview-frame { translate: 16px 28px; }
 .float-preview.is-site.is-below.is-flipped .float-preview-frame { translate: calc(-100% - 16px) 28px; }
 .float-preview.is-open .float-preview-frame { clip-path: inset(0 0 0 0); opacity: 1; scale: 1; }
-/* Exceptions to the square corners: the hero video preview keeps its rounding (the site previews stay square) */
+/* The hero video preview (corners: see "Soft corners" at the end) */
 .float-preview:not(.is-site) .float-preview-frame { border-radius: 12px; clip-path: inset(50% 50% 50% 50% round 12px); }
 .float-preview:not(.is-site).is-open .float-preview-frame { clip-path: inset(0 0 0 0 round 12px); }
 .float-preview video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
@@ -694,7 +694,7 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 .tile-title-btn { font: inherit; letter-spacing: inherit; transition: opacity .2s; }
 .tile-title-btn:hover { opacity: .6; }
 
-/* ───────── Quick view (Peek.tsx): square-cornered panel over a dimmed page ───────── */
+/* ───────── Quick view (Peek.tsx): a panel over a dimmed page ───────── */
 .peek { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, #000 72%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: peek-fade .35s var(--ease) both; }
 .peek-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: clamp(24px, 6vh, 72px) clamp(16px, 6vw, 96px); }
 .peek-panel {
@@ -1169,3 +1169,22 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 .card-link:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 html.is-scrolling .work-masonry { pointer-events: none; }
 html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
+
+/* ───────── Soft corners, everywhere ───────── */
+/* One corner size for every cover, screenshot, video, photo and panel on the site, and a smaller one for little
+   controls. The Polaroid stays a (nearly) square print, and markers and tags keep their own shapes */
+:root { --radius: 12px; --radius-sm: 8px; }
+.card-media, .tile-media, .cs-cover, .zoom img, .peek-media :is(img, video),
+.cs-media :is(img, video), .cs-finding img, .cs-feature-media :is(img, video), .cs-gallery-row img,
+.cs-highlight, .cs-card, .cs-table, .peek-panel, .stage-hold, .code { border-radius: var(--radius); }
+.cs-cover { overflow: hidden; }
+.peek-panel::before, .card-empty { border-radius: inherit; }
+@media (max-width: 640px) { .cs-table { border-radius: 0; } .cs-table tr { border-radius: var(--radius); } }
+.card-link:focus-visible { border-radius: var(--radius); }
+@media (hover: hover) and (pointer: fine) { .card-cap { border-radius: 0 0 var(--radius) var(--radius); } }
+/* The cursor previews open with rounded corners too */
+.float-preview .float-preview-frame { border-radius: var(--radius); clip-path: inset(50% 50% 50% 50% round var(--radius)); }
+.float-preview.is-open .float-preview-frame { clip-path: inset(0 0 0 0 round var(--radius)); }
+/* Small controls */
+.work-view { border-radius: var(--radius-sm); }
+.work-view button { border-radius: 6px; }
