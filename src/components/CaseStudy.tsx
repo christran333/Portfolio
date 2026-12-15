@@ -8,6 +8,7 @@ import StageView from './mesa'
 import CodeBlock from './CodeBlock'
 import Clips from './Clips'
 import Annotated from './Annotated'
+import Studies from './Studies'
 import type { Note } from '../caseStudies'
 
 // Framer serves jpg/png at any size; anything else (like video) is used as-is
@@ -149,6 +150,7 @@ function BlockView({ b }: { b: Block }) {
         </figure>
       )
     case 'clips': return <Clips items={b.items} />
+    case 'studies': return <Studies ids={b.ids} />
     case 'todo':
       return <p className="cs-todo reveal"><b>To fill in:</b> {b.text}</p>
     case 'table':
@@ -162,6 +164,9 @@ function BlockView({ b }: { b: Block }) {
       )
   }
 }
+
+// "Mesa design system" under Mesa → "Design system"
+const short = (title: string, company: string) => { const t = title.replace(`${company} `, ''); return t[0].toUpperCase() + t.slice(1) }
 
 // "Principles around an idea" -> "principles-around-an-idea", for section anchors
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -178,9 +183,11 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
     setZoom({ src: img.currentSrc.replace(/\?scale-down-to=\d+$/, ''), alt: img.alt })
   }
   const project = projects.find(p => p.id === id)!
+  const parent = study.parent ? projects.find(p => p.id === study.parent) : undefined
+  const more = parent && study.siblings?.length ? `More from ${parent.title}` : null
 
   // Sections listed in the sticky "on this page" nav
-  const toc = ['Overview', ...study.sections.map(s => s.nav ?? s.title), 'Want to learn more?'].map(t => ({ title: t, id: slug(t) }))
+  const toc = ['Overview', ...study.sections.map(s => s.nav ?? s.title), ...(more ? [more] : []), 'Want to learn more?'].map(t => ({ title: t, id: slug(t) }))
   const [active, setActive] = useState(toc[0].id)
 
   // Highlight the last section whose top has passed the upper third of the screen. Once you hit the bottom of
@@ -216,7 +223,9 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
       <header className="cs-head">
         <p className="cs-meta rise">
           {/* Just the project and what it is. The rest of the old label ("UX audit · Design system") repeated Scope below */}
-          <span>{project.title}</span><span>{study.type.split(' · ')[0]}</span>
+          {/* One of a company's stories: the crumb goes back to the company's page */}
+          {parent ? <><a href={parent.href} className="cs-crumb">{parent.title}</a><span>{short(project.title, parent.title)}</span></>
+            : <><span>{project.title}</span><span>{study.type.split(' · ')[0]}</span></>}
         </p>
         <h1 className="cs-title rise" style={{ animationDelay: '.08s' }}>{study.headline}</h1>
       </header>
@@ -251,7 +260,9 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
       <div className="cs-main">
       <nav className="cs-toc" aria-label="On this page">
         {/* Way back to all the work, above the contents (the home page remembers where you were) */}
-        <a href="/" className="cs-back"><span aria-hidden>←</span> Work</a>
+        {parent
+          ? <a href={parent.href} className="cs-back"><span aria-hidden>←</span> {parent.title}</a>
+          : <a href="/" className="cs-back"><span aria-hidden>←</span> Work</a>}
         <ul>
           {toc.map((t, i) => (
             // Progress line: sections you've passed are checked off, the one you're in is checked and bright,
@@ -280,6 +291,16 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
           <div className="cs-body">{s.blocks.map((b, i) => <BlockView key={i} b={b} />)}</div>
         </section>
       ))}
+
+      {more && (
+        <section id={slug(more)} className="cs-section">
+          <h3 className="cs-section-title">{more}</h3>
+          <div className="cs-body">
+            <Studies ids={study.siblings!} />
+            <a className="cs-link reveal" href={parent!.href}>Everything I've done at {parent!.title} →</a>
+          </div>
+        </section>
+      )}
 
       <section id={slug('Want to learn more?')} className="cs-section">
         <h3 className="cs-section-title">Want to learn more?</h3>

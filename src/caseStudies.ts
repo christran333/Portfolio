@@ -41,6 +41,7 @@ export type Block =
   | { kind: 'code'; file: string; code: string; caption?: string } // a real excerpt from a codebase, highlighted
   | { kind: 'todo'; text: string } // a gap only Christopher can fill; shows as a dashed box so it can't ship unnoticed
   | { kind: 'clips'; items: Clip[] } // screen recordings of real interactions, two to a row unless wide (components/Clips)
+  | { kind: 'studies'; ids: string[] } // cards that open other case studies (a company's own page lists its stories this way)
 
 export type StageDemo = 'answer' | 'upload' | 'brand' | 'process' | 'hero' | 'guard' | 'corners' | 'motion' | 'micro' | 'layers' | 'palette' | 'night' | 'rules' | 'ratchet'
 
@@ -63,6 +64,10 @@ export type CaseStudy = {
   overview: string[]
   sections: Section[]
   locked?: boolean // behind the passcode screen (components/Lock); for pages that aren't public yet
+  // One of several stories about the same company: `parent` is that company's own page, which the page's crumb and
+  // back link go to; `siblings` are the other stories, shown as cards at the end
+  parent?: string
+  siblings?: string[]
 }
 
 export const caseStudies: Record<string, CaseStudy> = {
@@ -466,6 +471,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   // from the "Rebranding Mesa" Figma file. Collin has to OK this before it reaches main.
   'mesa-brand': {
     locked: true,
+    parent: 'mesa',
+    siblings: ['mesa-product', 'mesa-system'],
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
     scope: ['Brand story', 'Logo', 'Colour and type', 'Guidelines'],
@@ -545,6 +552,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'Applying it',
         blocks: [
           { kind: 'p', text: "Halfway through the guidelines I caught myself: \"I'm looking at the application too much.\" So on 18 November I went straight to a wireframe of the landing page and started applying the brand where it would actually be tested." },
+          { kind: 'image', src: '/work/mesa-brand/site-components.jpg', caption: 'Website components from the guidelines: the email field, buttons, icon tiles and tags, all in Oxide' },
           { kind: 'p', text: "The first public pieces went up the same week: the new mark on Mesa's LinkedIn page and a new account on X, with a cover built from the light layer." },
           { kind: 'image', src: '/work/mesa-brand/linkedin-cover.jpg', caption: "Mesa's LinkedIn cover. The photography is generated, then graded with grain." },
           { kind: 'p', text: "Light came first everywhere. The main interface and the landing page stay white, and Mesa's Dark is an option inside the product. Here is the brand as the product runs it today." },
@@ -580,52 +588,95 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: "What I'd tell another designer",
         blocks: [
           { kind: 'todo', text: "Yours to write. A line from the 13 November review may be it, if it's yours (the meeting notes can't tell your voice from Collin's there): for tech logos, you need the story in place first, so when you make something abstract you can tie it back to the brand." },
-          { kind: 'link', href: '/work/mesa', label: 'Read what happened when the brand met the product' },
           { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Mesa on X' },
         ],
       },
     ],
   },
-  // Draft on the case-study-lab branch. Built from ~/Portfolio/mesa-work-log/ (mesa-work-log.md, and research/
-  // design-system-local.md, design-system-sources.md, interactions.md: Slack, sessions, commits, Figma). Chris's words
-  // are quoted as typed; teammates are paraphrased. Before this ships: Collin has to OK what can be shown (the product
-  // and the landing page haven't launched), and Mesa still links to its X.
+  // Mesa's own page: who Mesa is, what I do there, and its three stories (mesa-brand, mesa-product, mesa-system).
+  // Every date below is from those pages.
   mesa: {
     locked: true,
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
-    scope: ['Design system', 'Product front end', 'Landing page', 'Interaction design'],
+    scope: ['Brand', 'Product front end', 'Landing page', 'Design system'],
+    date: 'Nov 2026 → Present',
+    type: 'Document software for oil and gas land teams',
+    hero: '',
+    headline: "I'm Mesa's only designer, so the brand, the product and the system that holds them together are mine to get right",
+    highlights: [
+      { value: '18 Nov', label: 'logo and Oxide locked, and live on LinkedIn the same day' },
+      { value: '1 click', label: 'from any claim in an answer to the page it came from' },
+      { value: '1 night', label: 'from one markdown file to a design system with tests' },
+      { value: '10', label: 'design rules a test can fail' },
+    ],
+    overview: [
+      "Mesa reads the leases, deeds and division orders that oil and gas land teams work from, and answers questions about them with the page behind every answer. I joined in November 2026 as its first design hire, and I'm still its only designer.",
+      "The work came in three waves, each one testing the last. The brand came first. Then the product had to carry it, and showed where it was wrong. Then, with AI typing most of the code, I needed a system that kept both from drifting. Each wave is its own story below.",
+    ],
+    sections: [
+      {
+        title: 'Three stories, in the order they happened',
+        nav: 'Case studies',
+        blocks: [
+          { kind: 'studies', ids: ['mesa-brand', 'mesa-product', 'mesa-system'] },
+        ],
+      },
+      {
+        title: 'Five weeks, one timeline',
+        nav: 'Timeline',
+        blocks: [
+          { kind: 'table', head: ['When', 'What happened'], rows: [
+            ['12 Nov', 'Three brand directions shared with the founders'],
+            ['18 Nov', 'Logo and Oxide locked, and the new mark live on LinkedIn'],
+            ['19 Nov', "Mesa's first design system, written as one markdown file"],
+            ['23 Nov', 'The team agrees the product has one job: answer, with the proof one click away'],
+            ['4–8 Dec', "The landing page's nav menu and turning headline"],
+            ['7 Dec', 'The mono typeface cut from the brand'],
+            ['8 Dec', 'Cream and sand out, neutral greys in'],
+            ['8–10 Dec', 'The cover, sidebar and chat-box menus in the app'],
+            ['11 Dec', 'One evening turns the doc into a design system with tests'],
+            ['13 Dec', 'The next big feature trips the guard, and the guard stays'],
+          ] },
+          { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
+        ],
+      },
+    ],
+  },
+  // Draft on the case-study-lab branch, one of Mesa's three stories (the page 'mesa' leads to them). Built from
+  // ~/Portfolio/mesa-work-log/ (research/interactions.md, meetings.md, slack.md). Chris's words are quoted as typed;
+  // teammates are paraphrased. Collin has to OK what can be shown: the product and the landing page haven't launched.
+  'mesa-product': {
+    locked: true,
+    parent: 'mesa',
+    siblings: ['mesa-brand', 'mesa-system'],
+    role: ['Founding Design Engineer', 'Mesa'],
+    team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
+    scope: ['Product front end', 'Interaction design', 'Landing page'],
     date: 'Nov 2026 → Present',
     type: 'Document software for oil and gas land teams',
     hero: '',
     coverDemo: 'answer',
-    headline: "AI wrote most of Mesa's code, so I turned my taste into a design system that checks itself",
+    headline: "Land teams don't trust a number they can't trace, so every answer in Mesa shows its page",
     highlights: [
-      { value: '1 night', label: 'from one markdown file to a system with tests, tokens and a Figma mirror' },
-      { value: '10', label: 'design rules a test can fail' },
-      { value: '1,897', label: 'existing rule breaks, frozen so the count only goes down' },
-      { value: '51', label: 'colour tokens, light and dark, named the same in code and Figma' },
+      { value: '1 click', label: 'from any claim in an answer to the page it came from' },
+      { value: '6 calls', label: 'on one answer card, each changing one thing' },
+      { value: '8', label: 'micro-interactions, each written down with its timing' },
+      { value: '3 speeds', label: 'and one curve for every move in the app' },
     ],
     overview: [
-      "Mesa reads the leases, deeds and division orders that oil and gas land teams work from. I joined in November 2026 as its first design hire, and I'm its only designer. I rebranded the company (that has its own page), redesigned the product's front end and built the landing page, all in code, directing AI tools that typed most of it.",
-      "With AI typing most of the product, my taste only counted if it was written where the AI would read it, and checked where it couldn't be skipped. A month in, I put it in four words in our team chat: \"im just a taste.md\".",
+      "Mesa reads the leases, deeds and division orders that oil and gas land teams work from, and answers questions about them. I redesigned its front end and built its landing page, in code, directing AI tools that typed most of it.",
+      "I cared about two things most: whether people could trust an answer enough to act on it, and whether the app felt careful in the half second after every click. This is how I designed both, with the notes I typed while I did.",
     ],
     sections: [
-      {
-        title: 'My taste lived in one markdown file, and for a while that worked',
-        nav: 'Taste.md',
-        blocks: [
-          { kind: 'p', text: "On 19 November I wrote Mesa's first design system as a single markdown file: tokens, colour, type, corners, components, and the patterns that make an answer trustworthy, like a cited value with its source card. I wrote it for whoever built the landing page's product shots next, a person or an AI. Values the founders had signed off were marked agreed and the rest proposed, so anyone could build from it before every decision was made." },
-          { kind: 'p', text: "Five rules sat at the top, among them \"White is the only ground.\" and \"Only Oxide acts.\" (Oxide is the brand red.)" },
-          { kind: 'p', text: "Five days later Collin pointed his own AI at the file. The screen came back with the headline face the doc named, and his first thought was that the AI had picked a font at random. \"that design system doc doing work,\" I wrote back. \"im so suprised it never falls apart.\"" },
-        ],
-      },
       {
         title: 'The answer comes first, and the proof is one click behind it',
         nav: 'Proof first',
         blocks: [
           { kind: 'p', text: "Land work has real stakes. Misread one decimal on a royalty and someone loses money, so nobody trusts a number they can't trace. At our team meeting on 23 November we agreed the product had one job to nail: answer the question, and keep the document behind every claim one click away." },
-          { kind: 'p', text: "The founders brought the core of it. Collin wanted the cited lines lit up in a panel beside the chat, and Daniel wanted the answer itself in bold on the first line. My part was how the proof sits around that: \"just need important information up front, then caret to show all the extra\". The proof folds under the answer, open by default at first so people learn to trust it, and it stays plain enough that, as I put it in that meeting, a 50-year-old can use this." },
+          { kind: 'p', text: "The founders brought the core of it. Collin wanted the cited lines lit up in a panel beside the chat, and Daniel wanted the answer itself in bold on the first line. My part was how the proof sits around that: \"just need important information up front, then caret to show all the extra\". The proof folds under the answer, and it stays plain enough that, as I put it in that meeting, a 50-year-old can use this." },
+          { kind: 'p', text: "Collin had heard that people using another product turned their source views off once they trusted it. I argued for the opposite at the start, because a new product hasn't earned that yet: \"maybe when we're first launching it though… it should just be open low key… the passive state is just open.\"" },
+          { kind: 'p', text: "The next day we settled what a source opens. Collin's idea of showing a citation on hover was better than mine, and I said so: \"that's a very like smart solution for that\". My rule was that clicking it opens the whole document, not a snippet, \"cuz it's a source, not a like what it's reading\", and the same everywhere, \"just so it's like cohesive.\"" },
           { kind: 'p', text: "The demo at the top of this page is that answer, rebuilt from Mesa's own tokens and sample data. Each highlighted claim opens the lease at the page it came from, with the same words lit." },
           { kind: 'list', title: 'Two more rules I set while building it', items: [
             'A clickable card is one thing. Hover notes that popped up in different places came out, and the whole card became the action.',
@@ -656,6 +707,12 @@ export const caseStudies: Record<string, CaseStudy> = {
               { text: 'always below its button', to: [82, 20], at: 73 },
             ] },
           ] },
+        ],
+      },
+      {
+        title: 'Every move uses one curve at three speeds',
+        nav: 'Motion',
+        blocks: [
           { kind: 'p', text: "Collin built the app's first motion layer in late November: the press, the menu pop, the panel slide, the toast. My part was making it one system: one curve, three speeds, a written table of what moves and how, and a check that fails anything off it. These are those moves at the values I wrote down." },
           { kind: 'stage', demo: 'micro', caption: 'The micro-interactions from the design document, each labelled with its spec' },
           { kind: 'code', file: 'apps/web/src/styles/tokens.css', code: `  /* Motion: one curve, three speeds (docs/design/MESA-DESIGN.md §7, Chris 2026-12-11). Exits run at three quarters
@@ -664,7 +721,14 @@ export const caseStudies: Record<string, CaseStudy> = {
   --mesa-t-fast: 120ms;  /* hover, press, colour, small toggles */
   --mesa-t-base: 200ms;  /* menus, popovers, chips, list items arriving */
   --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Fast for hover and press, base for menus, slow for panels. Exits fade, at three quarters of the time. Anything else fails the guard.' },
-          { kind: 'p', text: "Uploads got the same care, because nobody can ask anything until their documents are in. Drop files anywhere in the window, watch a progress bar you can actually see, pause the reading and pick it back up. When a file fails, you hear about it in the chat, where you're already looking, not in a card off to the side." },
+        ],
+      },
+      {
+        title: "Nobody can ask anything until their documents are in",
+        nav: 'Uploads',
+        blocks: [
+          { kind: 'p', text: "Uploads got the same care as the answer. Drop files anywhere in the window, watch a progress bar you can actually see, pause the reading and pick it back up. When a file fails, you hear about it in the chat, where you're already looking, not in a card off to the side." },
+          { kind: 'p', text: "Collin built the plumbing on 10 December: stopping, cancelling and resuming the reading. Two hours later I asked for it to work as \"more of a pause and start\", with cancel kept apart, and the controls went in that afternoon. The same day I pared back what shows when there's nothing to show: \"there shouldnt be a caret if there are no files under it\", and the pointer under the chat box \"should only appear on start with no documents\"." },
           { kind: 'stage', demo: 'upload', caption: 'Uploading, pausing and a failed file, on sample documents' },
         ],
       },
@@ -672,7 +736,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: 'The landing page shows the product instead of describing it',
         nav: 'Landing page',
         blocks: [
-          { kind: 'p', text: "I built the landing page in its own codebase. My first version put the founders near the top, \"so people see it's made by humans\". After an advisor call, I pushed it to show more of what the product actually does: workspaces, connecting a library, real tasks." },
+          { kind: 'p', text: "I built the landing page in its own codebase, and I held it to a higher bar than the audience probably would: \"i dont think oil and gas people gaf but i want to make it look nice for our sake... show off our site without being embarassed\". My first version put the founders near the top, \"so people see it's made by humans\"." },
+          { kind: 'p', text: "Then an advisor saw the product on 3 December. His advice, roughly: show the problem before the demo, and tie each part of the product to the problem it solves. The next day I reworked the page around what Mesa actually does, \"trying to show some more of the features like collaboration aspect, importing\": a grid of capabilities, numbered steps, and a tab that shows the inbox at work. Later, each feature card opened onto the real thing: \"when clicking into cards the page should show the actual software animation not the simpflifed verison\"." },
           { kind: 'clips', items: [
             { src: '/work/mesa/ix-hero.mp4', size: [1720, 852], wide: true, title: 'The hero film is the live app.', text: "On the landing page this isn't a video: it's the product's own screens on someone's first day, played in chapters by one clock. Collin started it. I made the pointer land before every click, and the loop dissolve from its last frame into its first.", credit: '8 Dec' },
             { src: '/work/mesa/ix-nav.mp4', size: [2268, 780], wide: true, focus: '0% 30%', title: 'The menu folds back into the bar.', text: "Move between Product, Use cases and Company and one panel changes in place. Leave and it plays its drop in reverse, folding up into the nav instead of blinking out. Then the headline's last word turns over, an idea I took from SpaceX's old landing page.", credit: '4–8 Dec', notes: [
@@ -683,10 +748,66 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
       },
       {
+        title: 'Did it work?',
+        blocks: [
+          { kind: 'p', text: "Too early to say from the outside. Neither the app nor this landing page has launched, so no customer has used them yet. What I can show is what made it into the product. The clean-up from 8 and 9 December (the grey ground, one page header, the cover that folds, the sidebar rows, the menus) reached the app's main branch on 9 December. The upload controls and the design system followed on 14 December." },
+          { kind: 'p', text: "On 14 December Collin called the app basically done apart from small things like settings. The same day I wrote down what I still wanted from it: \"i wanna dial in some interactions and the software until its all good, ik the logo needs to be done, and the landing page showing the features better\"." },
+          { kind: 'p', text: "What isn't done: in a few places, mostly the inbox, you can open a document and still not see its scan, which breaks the whole promise of proof one click away. Collin's original motion still runs at timings outside the three speeds, held where they are by the design guard until someone moves them." },
+          { kind: 'table', head: ['What', 'Count'], rows: [
+            ["My commits in the app's main branch", '71'],
+            ["My commits on the landing page's development branch", '104 of 298'],
+          ] },
+        ],
+      },
+      {
+        title: "What I'd tell another designer",
+        blocks: [
+          { kind: 'todo', text: "Yours to write, in your own words. Things you said that might start it: \"quality > quantity FOREVER\" (7 Dec), \"chat bots like ultimately always look the same no matter how hard you try\" (23 Nov), and that competitors build huge agent workflows with \"no human loop at all\" (5 Dec)." },
+          { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
+        ],
+      },
+    ],
+  },
+  // Draft on the case-study-lab branch, one of Mesa's three stories (the page 'mesa' leads to them). Built from
+  // ~/Portfolio/mesa-work-log/ (mesa-work-log.md, and research/design-system-local.md, design-system-sources.md: Slack,
+  // sessions, commits, Figma). Chris's words are quoted as typed; teammates are paraphrased.
+  'mesa-system': {
+    locked: true,
+    parent: 'mesa',
+    siblings: ['mesa-brand', 'mesa-product'],
+    role: ['Founding Design Engineer', 'Mesa'],
+    team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
+    scope: ['Design system', 'Design tokens', 'Tests for design rules', 'Figma library'],
+    date: 'Nov → Dec 2026',
+    type: 'Document software for oil and gas land teams',
+    hero: '',
+    coverDemo: 'guard',
+    headline: "AI wrote most of Mesa's code, so I turned my taste into a design system that checks itself",
+    highlights: [
+      { value: '1 night', label: 'from one markdown file to a system with tests, tokens and a Figma mirror' },
+      { value: '10', label: 'design rules a test can fail' },
+      { value: '1,897', label: 'existing rule breaks, frozen so the count only goes down' },
+      { value: '51', label: 'colour tokens, light and dark, named the same in code and Figma' },
+    ],
+    overview: [
+      "I'm Mesa's only designer, and AI tools type most of its code. The demo above is where this story ends: one of Mesa's design rules, running on a line of code you can edit. With AI doing the typing, my taste only counted if it was written where the AI would read it, and checked where it couldn't be skipped.",
+      "A month in, I put it in four words in our team chat: \"im just a taste.md\". This is how that one file became a design system with tests, over five weeks and one long evening.",
+    ],
+    sections: [
+      {
+        title: 'My taste lived in one markdown file, and for a while that worked',
+        nav: 'Taste.md',
+        blocks: [
+          { kind: 'p', text: "On 19 November I wrote Mesa's first design system as a single markdown file: tokens, colour, type, corners, components, and the patterns that make an answer trustworthy, like a cited value with its source card. I wrote it for whoever built the landing page's product shots next, a person or an AI. Values the founders had signed off were marked agreed and the rest proposed, so anyone could build from it before every decision was made." },
+          { kind: 'p', text: "Five rules sat at the top, among them \"White is the only ground.\" and \"Only Oxide acts.\" (Oxide is the brand red.)" },
+          { kind: 'p', text: "Five days later Collin pointed his own AI at the file. The screen came back with the headline face the doc named, and his first thought was that the AI had picked a font at random. \"that design system doc doing work,\" I wrote back. \"im so suprised it never falls apart.\"" },
+        ],
+      },
+      {
         title: 'Every rule changed at least once, and I wrote down why',
         nav: 'Rule history',
         blocks: [
-          { kind: 'p', text: "None of that held still. Within three weeks I'd reversed most of my own first doc. The white ground went warm, then grey. Flat cards got a lift. Corners went up a step. The mono typeface went twice. Each step below is a real version, with the reason I gave at the time." },
+          { kind: 'p', text: "Within three weeks I'd reversed most of my own first doc. The white ground went warm, then grey. Flat cards got a lift. Corners went up a step. The mono typeface went twice. Each step below is a real version, with the reason I gave at the time." },
           { kind: 'stage', demo: 'rules', caption: 'One sample screen, redrawn at each version of four rules', notes: [
             { text: 'pick a rule', to: '.rd-tabs button:nth-of-type(3)', at: 30 },
             { text: 'then step through the dates', to: '.rd-steps li:nth-child(1) .rd-date', x: 6, at: 66 },
@@ -749,14 +870,12 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'The guard',
         blocks: [
           { kind: 'p', text: "The system has four parts: one document that says the rules in plain words, one file that holds every value, a test that fails when new code breaks a rule, and a Figma file whose variables have the same names as the code." },
-          { kind: 'image', src: '/work/mesa/figma-tokens-light.jpg', caption: 'The tokens as Figma variables', notes: [
-            { text: 'code is the source, Figma follows', to: [44, 11.5], at: 70 },
-            { text: 'same names as in the code', to: [54, 85.5], side: 'bottom', at: 30 },
+          { kind: 'image', src: '/work/mesa/figma-light-dark.jpg', caption: 'The tokens as Figma variables, light and dark, drawn from the same 51 colours', notes: [
+            { text: 'code is the source, Figma follows', to: [24, 12.5], at: 22 },
+            { text: 'same names, other mode', to: [55.5, 6.5], at: 76 },
           ] },
-          { kind: 'p', text: "The guard has ten rules. Nine are patterns, and they're running below in your browser. The tenth asks Tailwind's own compiler whether a class exists, so it needs the real build." },
-          { kind: 'stage', demo: 'guard', caption: "The design guard's own patterns, copied from designGuard.test.ts", notes: [
-            { text: 'edit the line, or pick another', to: '.gd-editor', at: 70 },
-          ] },
+          { kind: 'image', src: '/work/mesa/figma-components.jpg', caption: 'The Figma components built on those variables: nine sets, 73 variants, on sample data' },
+          { kind: 'p', text: "The guard has ten rules. Nine are patterns, and they're the ones running at the top of this page, copied from the test file: edit the line, or pick another. The tenth asks Tailwind's own compiler whether a class exists, so it needs the real build." },
           { kind: 'code', file: 'apps/web/tests/designGuard.test.ts', code: `  {
     id: "raw-colour",
     rule: "Writes a colour by hand (hex, rgb(), hsl()). Use a token from tokens.css.",
@@ -791,7 +910,6 @@ export const caseStudies: Record<string, CaseStudy> = {
           { kind: 'p', text: "Write the decision down the night you make it, with the date and the reason. Then put it somewhere a test can read it, because a doc only works when someone opens it." },
           { kind: 'p', text: "And take the AI's recommendations seriously, but not automatically. Of the eight it gave me that night, the one I overruled, keeping each surface's own icons, is the call I'd defend hardest." },
           { kind: 'todo', text: "These three paragraphs are drafted in your voice from what you said that night. Rewrite them in your own words before this ships." },
-          { kind: 'link', href: '/work/mesa-brand', label: 'Read how the brand came together' },
           { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
         ],
       },

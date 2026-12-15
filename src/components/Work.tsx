@@ -28,16 +28,18 @@ const can3D = (() => {
 // there's no site). Hidden projects (school work) stay off the list; their pages still work
 const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
-// case-study-lab: Mesa has case study drafts. Its card plays the product loop and opens the design engineering story;
-// the rebrand leads the brand list and opens its own page
-const MESA: Project = { ...byId('mesa'), img: '/work/mesa/mesa-landwork.jpg', video: '/work/mesa/mesa-landwork.mp4', aspect: '16 / 9' }
-const DESIGN_ENG = ['fit-check', 'toolkit', 'tactile']
+// case-study-lab: Mesa has a page of its own that leads to its three stories. All and Case studies show just the one
+// Mesa card (it plays the product loop); each kind of work shows its own Mesa story, first in its list
+const MESA_PARTS = ['mesa-product', 'mesa-system', 'mesa-brand']
+const DESIGN_ENG = ['mesa-system', 'fit-check', 'toolkit', 'tactile']
 const BRAND_CASES = ['mesa-brand']
-const LISTS = [
-  { id: 'product-design', label: 'Product & UX design', items: visible.filter(p => p.featured && p.id !== 'mesa' && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id)) },
-  { id: 'design-engineering', label: 'Design engineering', items: [MESA, ...DESIGN_ENG.map(byId)] },
+const BY_KIND = [
+  { id: 'product-design', label: 'Product & UX design', items: [byId('mesa-product'), ...visible.filter(p => p.featured && !MESA_PARTS.includes(p.id) && p.id !== 'mesa' && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id))] },
+  { id: 'design-engineering', label: 'Design engineering', items: DESIGN_ENG.map(byId) },
   { id: 'brand-visual', label: 'Branding', items: [...BRAND_CASES.map(byId), ...visible.filter(p => !p.featured)] },
 ]
+// The same lists with Mesa's stories folded into its one card, at the top of design engineering
+const LISTS = BY_KIND.map(g => ({ ...g, items: [...(g.id === 'design-engineering' ? [byId('mesa')] : []), ...g.items.filter(p => !MESA_PARTS.includes(p.id))] }))
 // Brand and visual work without a site of its own opens a quick look
 // Cards show everything as one wall, in the same order as the lists
 const ALL = LISTS.flatMap(g => g.items)
@@ -48,9 +50,9 @@ const FILTERS = [
   { id: 'all', label: 'All', items: ALL },
   { id: 'case', label: 'Case studies', items: ALL.filter(isCase) },
   // Tab order: design engineering first, then product, then branding
-  ...['design-engineering', 'product-design', 'brand-visual'].map(id => LISTS.find(g => g.id === id)!).map(g => ({ id: g.id, label: g.label, items: g.items })),
+  ...['design-engineering', 'product-design', 'brand-visual'].map(id => BY_KIND.find(g => g.id === id)!).map(g => ({ id: g.id, label: g.label, items: g.items })),
 ]
-const peekable = LISTS[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id] && !caseStudies[p.id].locked) // quick view would show a locked page's pictures
+const peekable = BY_KIND[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id] && !caseStudies[p.id].locked) // quick view would show a locked page's pictures
 const year = (when?: string) => when?.match(/\d{4}/)?.[0] ?? ''
 
 // The work shows as cards with covers (the default) or as text rows; the switch above the work remembers the choice
@@ -180,7 +182,7 @@ export default function Work() {
   // Rows keep their sections (and labels) for Case studies and All; one kind shows just its own list
   const shown = filter === 'all' ? LISTS
     : filter === 'case' ? LISTS.map(g => ({ ...g, items: g.items.filter(isCase) })).filter(g => g.items.length)
-    : LISTS.filter(g => g.id === filter)
+    : BY_KIND.filter(g => g.id === filter)
   const columns = useMemo(() => balance(FILTERS.find(f => f.id === filter)!.items, n), [filter, n])
 
   // Hovering the headline (or a company name) pops up a small window that trails the cursor.

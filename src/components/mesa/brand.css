@@ -54,7 +54,7 @@
 .br-sw:focus-visible { outline: none; }
 .br-sw:focus-visible .br-chip { box-shadow: 0 0 0 2px var(--mesa-ground), 0 0 0 4px var(--mesa-oxide); }
 .br-name { font-size: 13px; font-weight: 500; line-height: 18px; color: var(--mesa-text); transition: color var(--cross); }
-.br-token { font-size: 12px; line-height: 16px; color: var(--mesa-text-muted); white-space: nowrap; overflow: hidden; text-overflow: clip; mask-image: linear-gradient(90deg, #000 80%, transparent); transition: color var(--cross); }
+.br-token { min-height: 32px; font-size: 12px; line-height: 16px; color: var(--mesa-text-muted); overflow-wrap: anywhere; transition: color var(--cross); } /* a long name breaks onto a second line instead of fading out: the name is the point */
 .br-hex { font-size: 12px; line-height: 16px; color: var(--mesa-text-muted); font-variant-numeric: tabular-nums; transition: color var(--cross); }
 .br-rule { margin: -6px 0 0; font-size: 13px; line-height: 18px; color: var(--mesa-text-muted); transition: color var(--cross); }
 

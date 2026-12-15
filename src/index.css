@@ -1259,6 +1259,33 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
   .cs-clip.is-wide video { aspect-ratio: var(--crop, 4 / 3); object-fit: cover; object-position: var(--focus, 50% 50%); }
 }
 
+/* ───────── Other stories from the same company (components/Studies) ───────── */
+/* Cards with one cover shape so a row lines up; with an odd number the first one takes the row. Name, one line,
+   and what it opens, in the three text styles */
+.cs-studies { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 20px; }
+@media (min-width: 640px) {
+  .cs-studies { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-studies.is-odd > :first-child { grid-column: 1 / -1; }
+  .cs-studies.is-odd > :first-child .cs-study-media { aspect-ratio: 2 / 1; }
+}
+.cs-study { display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; }
+.cs-study-media { position: relative; display: block; aspect-ratio: 16 / 10; margin-bottom: 14px; overflow: hidden; border-radius: var(--radius); background: var(--surface); }
+.cs-study-media::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); pointer-events: none; }
+.cs-study-media img, .cs-study-media video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); transition: scale .7s var(--ease); }
+.cs-study-name { font: 500 18px/1.3 var(--sans); letter-spacing: -.015em; color: var(--fg); }
+.cs-study-text { margin-top: 4px; font: 350 15px/1.5 var(--sans); color: var(--muted); }
+.cs-study-go { margin-top: 10px; font: 350 15px/1.5 var(--sans); color: var(--text, var(--fg)); }
+.cs-study-go span { display: inline-block; transition: translate .3s var(--ease); }
+.cs-section .cs-study + .cs-link, .cs-studies + .cs-link { margin-top: 8px; }
+@media (hover: hover) and (pointer: fine) {
+  .cs-study:hover .cs-study-media img, .cs-study:hover .cs-study-media video { scale: 1.03; }
+  .cs-study:hover .cs-study-go span { translate: 4px 0; }
+  .cs-crumb:hover { color: var(--fg); }
+}
+/* The company's name in a story's meta line goes back to its page */
+.cs-meta .cs-crumb { color: inherit; white-space: nowrap; transition: color .2s; }
+.cs-meta .cs-crumb::after { content: '·'; margin: 0 .6em; color: var(--muted); }
+
 /* ───────── Passcode screen (components/Lock) ───────── */
 .lock { min-height: 72vh; display: grid; place-items: center; padding: 96px var(--gutter) 64px; }
 .lock-box { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
