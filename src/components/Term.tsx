@@ -2,13 +2,14 @@ import type { CSSProperties, ReactNode } from 'react'
 import './term.css'
 
 // A terminal, on the same panel as every code block on the site (index.css, "Code"): the header carries the macOS
-// traffic lights, then "Terminal" and where it's running. The mesa demos that show the command line (the design guard,
+// traffic lights, then the language, as every code block names its own (Shell, like TypeScript or CSS), and where it
+// runs. The mesa demos that show the command line (the design guard,
 // its baseline) sit in one, so they read as a real terminal and not as a made-up dashboard.
 export function TermWindow({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
   return (
     <div className={`code term ${className}`}>
       <div className="code-head">
-        <span className="code-label"><span className="term-lights" aria-hidden><i /><i /><i /></span><b>Terminal</b><span>{title}</span></span>
+        <span className="code-label"><span className="term-lights" aria-hidden><i /><i /><i /></span><b>Shell</b><span>{title}</span></span>
       </div>
       <div className="term-body">{children}</div>
     </div>
