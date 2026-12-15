@@ -125,7 +125,8 @@ export const linkProps = (href: string) =>
 // is recorded from the newest shipped code (the Mesa app's main branch, the landing page's dev branch, this site),
 // on sample data, with teammates' photos hidden. Strongest first, opening on Mesa (the Polaroid is already on screen above the wall). Where someone else built the thing the interaction
 // sits on, the title names only my part
-// aspect is the tile's shape; a very wide clip is shown cut to a narrower one, held at `focus` (object-position)
+// aspect is the tile's shape (and the opened clip's, so it grows without stretching); a very wide clip is shown cut to
+// a narrower one, held at `focus` (object-position)
 export type Interaction = { id: string; title: string; where: string; src: string; poster: string; aspect: string; focus?: string }
 const IX = '/work/interactions/', MX = '/work/mesa/'
 export const interactions: Interaction[] = [

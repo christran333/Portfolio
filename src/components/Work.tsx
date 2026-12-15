@@ -5,6 +5,7 @@ import { imgAt, interactions, linkProps, profile, projects, type Interaction, ty
 import { caseStudies } from '../caseStudies'
 import Peek from './Peek'
 import Polaroid from './Polaroid'
+import IxView from './IxView'
 // The 3D Polaroid loads wherever there's WebGL and motion is allowed, phones and tablets included (it works by touch);
 // everyone else keeps the flat one.
 // It's a separate download, fetched after the page is up, so it never slows the first paint
@@ -88,8 +89,8 @@ function Cover({ p }: { p: Project }) {
 }
 
 // One interaction: the clip loops, muted, while it's on screen (with reduced motion it stays on its poster), and the
-// title and where it ships sit under it. Nothing to open: the clip is the whole thing
-function IxTile({ x }: { x: Interaction }) {
+// title and where it ships sit under it. Clicking it opens the clip big (IxView), grown out of the tile
+function IxTile({ x, onOpen }: { x: Interaction; onOpen: (x: Interaction, from: DOMRect, at: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const v = ref.current
@@ -102,9 +103,18 @@ function IxTile({ x }: { x: Interaction }) {
   }, [])
   return (
     <figure className="card ix-tile reveal">
-      <span className="card-media" style={{ aspectRatio: x.aspect }}>
-        <video ref={ref} src={x.src} poster={x.poster} muted loop playsInline preload="metadata" style={x.focus ? { objectPosition: x.focus } : undefined} />
-      </span>
+      <button
+        type="button"
+        className="ix-open"
+        data-ix={x.id}
+        aria-haspopup="dialog"
+        aria-label={`Open: ${x.title}`}
+        onClick={e => { const m = e.currentTarget.querySelector('.card-media')!; onOpen(x, m.getBoundingClientRect(), ref.current?.currentTime ?? 0) }}
+      >
+        <span className="card-media" style={{ aspectRatio: x.aspect }}>
+          <video ref={ref} src={x.src} poster={x.poster} muted loop playsInline preload="metadata" style={x.focus ? { objectPosition: x.focus } : undefined} />
+        </span>
+      </button>
       <figcaption className="ix-cap"><span className="ix-title">{x.title}</span><span className="ix-where">{x.where}</span></figcaption>
     </figure>
   )
@@ -221,6 +231,11 @@ export default function Work() {
   const nIx = useColumnCount()
   const ixColumns = useMemo(() => balance(interactions, nIx, 0.2), [nIx]) // 0.2: each tile's two-line caption
   const isIx = filter === IX_TAB.id
+  // The open interaction: which one, the tile it grew from, and the moment its clip was at
+  const [ixOpen, setIxOpen] = useState<{ i: number; from: DOMRect; at: number } | null>(null)
+  const openIx = (x: Interaction, from: DOMRect, at: number) => setIxOpen({ i: interactions.indexOf(x), from, at })
+  // An opened clip whose tile has a narrower crop shrinks back into the tile's own media box
+  const tileOf = (id: string) => document.querySelector<HTMLElement>(`.ix-open[data-ix="${id}"] .card-media`)
 
   // Hovering the headline (or a company name) pops up a small window that trails the cursor.
   // Near the right edge it flips to the left of the cursor so it never runs off screen; the site
@@ -406,7 +421,7 @@ export default function Work() {
         {isIx
           ? (
             <div key="ix" className="work-masonry ix-wall" style={{ '--cols': nIx } as CSSProperties}>
-              {ixColumns.map((col, i) => <div key={i} className="work-masonry-col">{col.map(x => <IxTile key={x.id} x={x} />)}</div>)}
+              {ixColumns.map((col, i) => <div key={i} className="work-masonry-col">{col.map(x => <IxTile key={x.id} x={x} onOpen={openIx} />)}</div>)}
             </div>
           )
           : view === 'rows'
@@ -423,6 +438,18 @@ export default function Work() {
             </div>
           )}
       </div>
+
+      {ixOpen && (
+        <IxView
+          items={interactions}
+          index={ixOpen.i}
+          from={{ x: ixOpen.from.left, y: ixOpen.from.top, w: ixOpen.from.width, h: ixOpen.from.height }}
+          startAt={ixOpen.at}
+          tileOf={tileOf}
+          onIndex={i => setIxOpen(o => o && { ...o, i })}
+          onClose={() => setIxOpen(null)}
+        />
+      )}
 
       {peek !== null && (
         <Peek

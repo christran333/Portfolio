@@ -1240,6 +1240,32 @@ html.is-scrolling .work-masonry { pointer-events: none; }
    band), three across on laptops */
 .work-view[hidden] { display: none; }
 .ix-tile { margin: 0; }
+/* The clip is a button that opens it big */
+.ix-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; border-radius: var(--radius); }
+.ix-open:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .ix-open { cursor: zoom-in; }
+  .ix-open .card-media :is(img, video) { transition: scale .6s var(--ease); }
+  .ix-open:hover .card-media video { scale: 1.02; }
+}
+/* Opened: the clip grows out of its tile to the middle of the screen over a dark veil, its title and arrows under it */
+.ixv { position: fixed; inset: 0; z-index: 100; cursor: zoom-out; background: rgb(10 10 10 / 0); transition: background .42s var(--ease); overscroll-behavior: contain; }
+.ixv.is-open { background: rgb(10 10 10 / .94); }
+.ixv-media { position: fixed; transform-origin: 0 0; overflow: hidden; border-radius: var(--radius); background: var(--surface); cursor: default; transition: transform .42s var(--ease); will-change: transform; box-shadow: 0 30px 80px rgb(0 0 0 / .45); }
+.ixv-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ixv-media::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--edge); pointer-events: none; }
+.ixv-bar { position: fixed; left: 50%; translate: -50% 0; width: min(640px, calc(100vw - 32px)); display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 12px; cursor: default; opacity: 0; transition: opacity .3s var(--ease); }
+.ixv.is-open .ixv-bar { opacity: 1; transition-delay: .18s; }
+.ixv-cap { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; text-align: center; }
+.ixv-cap .ix-title { color: #fff; }
+.ixv-cap .ix-where { color: rgb(255 255 255 / .6); }
+.ixv-arrow { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .1); color: #fff; cursor: pointer; transition: background .2s; }
+.ixv-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ixv-arrow:focus-visible, .ixv-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ixv-close { opacity: 0; transition: opacity .3s var(--ease), background .2s; cursor: pointer; }
+.ixv.is-open .ixv-close { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .ixv-arrow:hover { background: rgb(255 255 255 / .2); } }
+@media (prefers-reduced-motion: reduce) { .ixv, .ixv-media, .ixv-bar, .ixv-close { transition: none; } }
 .ix-cap { display: flex; flex-direction: column; gap: 2px; padding: 10px 2px 2px; }
 .ix-title { font-size: 16px; font-weight: 500; letter-spacing: -.01em; color: var(--fg); }
 .ix-where { font-size: 14px; font-weight: 350; color: var(--muted); }
@@ -1265,6 +1291,7 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 @media (hover: hover) and (pointer: fine) {
   .card-link { border-radius: var(--radius); overflow: hidden; clip-path: inset(0 round var(--radius)); isolation: isolate; }
   .card-link .card-media { border-radius: 0; }
+  .card-link .card-media::after { border-radius: var(--radius); } /* the hairline follows the card's rounded corners, not cut off by them */
 }
 /* The cursor previews open with rounded corners too */
 .float-preview .float-preview-frame { border-radius: var(--radius); clip-path: inset(50% 50% 50% 50% round var(--radius)); }
