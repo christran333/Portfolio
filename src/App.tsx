@@ -4,6 +4,7 @@ import Work from './components/Work'
 import Info from './components/Info'
 import Exploration from './components/Exploration'
 import CaseStudy from './components/CaseStudy'
+import Lock, { isUnlocked } from './components/Lock'
 import Footer from './components/Footer'
 import Cursor from './components/Cursor'
 import { caseStudies } from './caseStudies'
@@ -24,6 +25,7 @@ export default function App() {
   const scrolls = useRef<Record<string, number>>({}) // scroll position per page, for the back button
   const restore = useRef<number | null>(null)
   const route = pageFor(path)
+  const [unlocked, setUnlocked] = useState(isUnlocked)
 
   const show = (next: string, scrollTo: number) => {
     restore.current = scrollTo
@@ -74,7 +76,9 @@ export default function App() {
     <>
       <Header tab={route.page === 'case' ? 'work' : route.page} onTab={t => navigate(t === 'work' ? '/' : `/${t}`)} />
       <main key={path}>
-        {route.page === 'case' && <CaseStudy id={route.id} study={caseStudies[route.id]} />}
+        {route.page === 'case' && (caseStudies[route.id].locked && !unlocked
+          ? <Lock title={projects.find(p => p.id === route.id)?.title ?? 'This case study'} onOpen={() => setUnlocked(true)} />
+          : <CaseStudy id={route.id} study={caseStudies[route.id]} />)}
         {route.page === 'info' && <Info />}
         {route.page === 'exploration' && <Exploration />}
         {route.page === 'work' && <Work />}

@@ -50,7 +50,7 @@ const FILTERS = [
   // Tab order: design engineering first, then product, then branding
   ...['design-engineering', 'product-design', 'brand-visual'].map(id => LISTS.find(g => g.id === id)!).map(g => ({ id: g.id, label: g.label, items: g.items })),
 ]
-const peekable = LISTS[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id])
+const peekable = LISTS[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id] && !caseStudies[p.id].locked) // quick view would show a locked page's pictures
 const year = (when?: string) => when?.match(/\d{4}/)?.[0] ?? ''
 
 // The work shows as cards with covers (the default) or as text rows; the switch above the work remembers the choice

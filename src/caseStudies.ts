@@ -57,6 +57,7 @@ export type CaseStudy = {
   highlights?: { value: string; label: string }[]
   overview: string[]
   sections: Section[]
+  locked?: boolean // behind the passcode screen (components/Lock); for pages that aren't public yet
 }
 
 export const caseStudies: Record<string, CaseStudy> = {
@@ -459,6 +460,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   // figma.md): Chris's own words are quoted; teammates are paraphrased, never quoted, until they agree. Images come
   // from the "Rebranding Mesa" Figma file. Collin has to OK this before it reaches main.
   'mesa-brand': {
+    locked: true,
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
     scope: ['Brand story', 'Logo', 'Colour and type', 'Guidelines'],
@@ -584,6 +586,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   // are quoted as typed; teammates are paraphrased. Before this ships: Collin has to OK what can be shown (the product
   // and the landing page haven't launched), and Mesa still links to its X.
   mesa: {
+    locked: true,
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
     scope: ['Design system', 'Product front end', 'Landing page', 'Interaction design'],

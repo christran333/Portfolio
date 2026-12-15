@@ -1258,3 +1258,22 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
   .cs-clip-stage { padding: 0; background: none; }
   .cs-clip.is-wide video { aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--focus, 50% 50%); }
 }
+
+/* ───────── Passcode screen (components/Lock) ───────── */
+.lock { min-height: 72vh; display: grid; place-items: center; padding: 96px var(--gutter) 64px; }
+.lock-box { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+.lock-title { font: 500 28px/1.2 var(--sans); letter-spacing: -.02em; color: var(--fg); margin: 0; text-wrap: balance; }
+.lock-text { font: 350 18px/1.6 var(--sans); color: var(--text); margin: 0 0 12px; }
+.lock-row { display: flex; gap: 8px; }
+.lock-row.is-wrong { animation: lock-shake .32s var(--ease, ease); }
+.lock-input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; font: 350 16px var(--sans); letter-spacing: .2em; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); outline: none; transition: border-color .2s; }
+.lock-input::placeholder { letter-spacing: 0; color: var(--muted); }
+.lock-input:focus-visible { border-color: var(--fg); }
+.lock-row.is-wrong .lock-input { border-color: #d0574b; }
+.lock-go { height: 44px; padding: 0 18px; font: 500 15px var(--sans); color: var(--bg); background: var(--fg); border-radius: var(--radius-sm); transition: opacity .2s; }
+.lock-go:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.lock-note { font: 350 14px/1.5 var(--sans); color: var(--muted); margin: 0; }
+@media (hover: hover) and (pointer: fine) { .lock-go:hover { opacity: .85; } }
+@keyframes lock-shake { 0%, 100% { translate: 0 } 25% { translate: -6px 0 } 50% { translate: 5px 0 } 75% { translate: -3px 0 } }
+@media (prefers-reduced-motion: reduce) { .lock-row.is-wrong { animation: none; } }
