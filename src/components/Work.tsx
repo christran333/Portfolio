@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useReveal } from '../useReveal'
-import { linkProps, profile, projects, type Project } from '../data'
+import { useColumnCount } from '../layout'
+import { imgAt, linkProps, profile, projects, type Project } from '../data'
 import { caseStudies } from '../caseStudies'
 import Peek from './Peek'
 import Polaroid from './Polaroid'
@@ -39,6 +40,28 @@ const LISTS = [
 // Brand and visual work without a site of its own opens a quick look
 const peekable = LISTS[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id])
 const year = (when?: string) => when?.match(/\d{4}/)?.[0] ?? ''
+
+// The work shows as text rows (the default) or as cards with covers; the switch above the lists remembers the choice
+type View = 'rows' | 'cards'
+const VIEW_KEY = 'work-view'
+const savedView = (): View => { try { return localStorage.getItem(VIEW_KEY) === 'cards' ? 'cards' : 'rows' } catch { return 'rows' } }
+
+// Card cover: a looping muted clip when the project has one (played only while on screen), otherwise the image
+function Cover({ p }: { p: Project }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    v.muted = true // React doesn't reliably set this, and browsers only autoplay muted video
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause() }, { threshold: 0.2 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+  return p.video
+    ? <video ref={ref} src={p.video} poster={p.img} muted loop playsInline preload="metadata" aria-label={`${p.title} preview`} />
+    : <img src={p.img.includes('framerusercontent.com/images') ? imgAt(p.img, 1200) : p.img} alt={`${p.title} preview`} loading="lazy" />
+}
 
 // Which hero the home page opens with: 'about' = the short intro paragraphs (like the old portfolio),
 // 'tagline' = the big serif headline
@@ -128,6 +151,9 @@ export default function Work() {
     const t = setTimeout(() => setHandedOver(true), 320); return () => clearTimeout(t)
   }, [show3D, withHero])
   const [peek, setPeek] = useState<number | null>(null) // index into `peekable` of the open quick view
+  const [view, setView] = useState<View>(savedView)
+  const pickView = (v: View) => { setView(v); try { localStorage.setItem(VIEW_KEY, v) } catch { /* private mode */ } }
+  const n = useColumnCount()
 
   // Hovering the headline (or a company name) pops up a small window that trails the cursor.
   // Near the right edge it flips to the left of the cursor so it never runs off screen; the site
@@ -189,6 +215,41 @@ export default function Work() {
           ? <button type="button" className="work-row" onClick={() => setPeek(at)} aria-haspopup="dialog">{inner}</button>
           : <a {...linkProps(p.href)} className={`work-row${p.href.startsWith('http') ? ' is-external' : ''}`}>{inner}</a>}
       </li>
+    )
+  }
+
+  // One card per project: the cover, then the name (and its site, for case studies), the year, and the summary.
+  // The cover's link stretches over the whole card, so the card opens the same thing as the row would
+  const renderCard = (p: Project) => {
+    const at = peekable.indexOf(p)
+    const media = <div className="tile-media"><Cover p={p} /></div>
+    const external = !p.featured && !!p.site
+    const label = `${p.title}: ${at >= 0 ? 'quick look' : external ? 'visit site' : p.soon ? 'watch the demo' : 'view case study'}`
+    return (
+      <article key={p.id} className={`tile reveal${p.href ? '' : ' is-soon'}`}>
+        {!p.href
+          ? <div className="tile-cover">{media}</div>
+          : at >= 0
+            ? <button type="button" className="tile-cover" onClick={() => setPeek(at)} aria-haspopup="dialog" aria-label={label}>{media}</button>
+            : <a {...linkProps(external ? p.site! : p.href)} className="tile-cover" aria-label={label}>{media}</a>}
+        <div className="tile-info">
+          <p className="tile-tags">
+            <span className="tile-head">
+              <span className={`tile-name${external ? ' is-external' : ''}`}>{p.title}</span>
+              {p.featured && p.site && (
+                <>
+                  <span className="tile-meta" aria-hidden> · </span>
+                  <a className="tile-visit" {...linkProps(p.site)}>
+                    {p.siteLabel ?? 'View site'} <span className="tile-visit-arrow" aria-hidden>↗</span>
+                  </a>
+                </>
+              )}
+            </span>
+            <span className="tile-kind">{p.href ? year(p.when) : 'Coming soon'}</span>
+          </p>
+          <p className="tile-summary">{p.summary}</p>
+        </div>
+      </article>
     )
   }
 
@@ -260,11 +321,22 @@ export default function Work() {
       )}
 
       {/* The work as a short text list under the intro (it comes in last in the first screen's entrance) */}
-      <div className="work-lists hero-in" style={{ '--i': 6 } as CSSProperties}>
+      <div className={`work-lists hero-in is-${view}`} style={{ '--i': 6 } as CSSProperties}>
+        {/* Rows or cards: a small switch at the right end of the first section's label line */}
+        <div className="work-view" role="group" aria-label="Show the work as">
+          <button type="button" aria-pressed={view === 'rows'} aria-label="List" title="List" onClick={() => pickView('rows')}>
+            <svg viewBox="0 0 16 16" aria-hidden><path d="M2 4h12M2 8h12M2 12h12" /></svg>
+          </button>
+          <button type="button" aria-pressed={view === 'cards'} aria-label="Cards" title="Cards" onClick={() => pickView('cards')}>
+            <svg viewBox="0 0 16 16" aria-hidden><rect x="2" y="2" width="5" height="5" rx="1" /><rect x="9" y="2" width="5" height="5" rx="1" /><rect x="2" y="9" width="5" height="5" rx="1" /><rect x="9" y="9" width="5" height="5" rx="1" /></svg>
+          </button>
+        </div>
         {LISTS.map(g => (
           <section key={g.id} id={g.id} className="work-list" aria-labelledby={`${g.id}-label`}>
             <h2 id={`${g.id}-label`} className="work-list-label">{g.label}</h2>
-            <ul>{g.items.map(renderRow)}</ul>
+            {view === 'rows'
+              ? <ul>{g.items.map(renderRow)}</ul>
+              : <div className="grid is-uniform work-cards" style={{ '--cols': Math.min(n, 2) } as CSSProperties}>{g.items.map(renderCard)}</div>}
           </section>
         ))}
       </div>
