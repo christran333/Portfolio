@@ -1,0 +1,60 @@
+/* Every rule has a history: a small Mesa screen on the left, redrawn per version, and the rule's dated steps on the
+   right. Every change animates on Mesa's one curve at its slow speed, so the difference between versions is visible. */
+.rd .ss-stage { position: relative; user-select: auto; }
+.rd-plate { display: flex; flex-direction: column; gap: 0; border-radius: 14px; overflow: hidden; background: var(--m-white); color: var(--m-text); font-family: var(--ss-font); }
+.rd button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+.rd-tabs { display: flex; gap: 2px; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
+.rd-tabs button { height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font-size: 13px !important; font-weight: 500; color: var(--m-muted) !important; cursor: pointer; transition: background-color var(--m-fast) var(--m-ease), color var(--m-fast) var(--m-ease); }
+.rd-tabs button:hover { background: var(--m-stone-1); color: var(--m-text) !important; }
+.rd-tabs button[aria-selected='true'] { background: rgb(17 17 19 / 7%); color: var(--m-text) !important; }
+.rd-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: 380px; }
+
+/* The screen */
+.rd-screen { --t: var(--m-slow); position: relative; display: grid; place-items: center; padding: 36px 28px; background: var(--g); overflow: hidden; transition: background-color var(--t) var(--m-ease); }
+.rd-blob { position: absolute; inset: 20% 10% auto auto; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #8F4139, transparent 68%); opacity: 0; filter: blur(10px); transition: opacity var(--t) var(--m-ease); }
+.rd-screen[data-glass] .rd-blob { opacity: .55; }
+.rd-panel { position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; padding: 14px; border-radius: var(--rk); background: var(--m-white); box-shadow: 0 0 0 1px var(--pl), var(--sh);
+  transition: border-radius var(--t) var(--m-ease), box-shadow var(--t) var(--m-ease), background-color var(--t) var(--m-ease); }
+.rd-screen[data-glass] .rd-panel { background: rgb(255 255 255 / 55%); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+.rd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.rd-top b { font-weight: 600; letter-spacing: -.01em; }
+.rd-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--rs); background: var(--m-stone-1); font-size: 11.5px; color: var(--m-label); transition: border-radius var(--t) var(--m-ease); }
+.rd-card { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: var(--inner); background: var(--m-white); box-shadow: 0 0 0 1px var(--m-line), var(--sh);
+  transition: border-radius var(--t) var(--m-ease), box-shadow var(--t) var(--m-ease), translate var(--m-fast) var(--m-ease); }
+.rd-screen[data-glass] .rd-card { background: rgb(255 255 255 / 40%); }
+.rd-screen[data-hover] .rd-card { animation: rd-hover 2.6s var(--m-ease) .5s infinite; }
+@keyframes rd-hover { 0%, 18% { translate: 0 0; } 26%, 62% { translate: 0 -2px; box-shadow: 0 0 0 1px var(--m-line-strong), 0 2px 4px rgb(0 0 0 / 6%), 0 12px 28px -10px rgb(0 0 0 / 16%); } 70%, 100% { translate: 0 0; } }
+.rd-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--rc); background: var(--m-stone-1); color: #C81E2B; transition: border-radius var(--t) var(--m-ease); }
+.rd-card span:last-child { display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
+.rd-card b { font-weight: 550; }
+.rd-card small { font-size: 12px; color: var(--m-muted); }
+.rd-row { display: flex; justify-content: space-between; gap: 10px; padding: 0 2px; font-size: 12.5px; color: var(--m-muted); }
+.rd-row b { font-weight: 500; color: var(--m-text); font-variant-numeric: tabular-nums; }
+.rd-num { transition: letter-spacing var(--t) var(--m-ease); }
+.rd-screen[data-mono] .rd-num { font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; letter-spacing: -.01em; }
+.rd-ask { display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 10px; border-radius: var(--rk); box-shadow: 0 0 0 1px var(--m-line-strong); font-size: 12.5px; color: var(--m-placeholder); transition: border-radius var(--t) var(--m-ease); }
+.rd-ask span { flex: 1; }
+.rd-ask button { height: 28px; padding: 0 12px; border: 0; border-radius: var(--inner); background: var(--m-oxide); color: #fff !important; font-size: 12.5px !important; font-weight: 500; transition: border-radius var(--t) var(--m-ease); }
+
+/* The steps */
+.rd-steps { list-style: none; margin: 0; padding: 14px; display: flex; flex-direction: column; gap: 4px; border-left: 1px solid var(--m-line); }
+.rd-steps button { display: grid; gap: 3px; width: 100%; padding: 10px 12px 10px 26px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; position: relative; transition: background-color var(--m-fast) var(--m-ease); }
+.rd-steps button::before { content: ''; position: absolute; left: 10px; top: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--m-line-strong); transition: background-color var(--m-fast) var(--m-ease); }
+.rd-steps button[data-past]::before { background: var(--m-muted); }
+.rd-steps button[aria-current]::before { background: var(--m-oxide); }
+.rd-steps button:hover { background: var(--m-stone-1); }
+.rd-steps button[aria-current] { background: rgb(17 17 19 / 5%); }
+.rd-date { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--m-muted); font-variant-numeric: tabular-nums; }
+.rd-date em { font-style: normal; height: 18px; padding: 0 6px; border-radius: 3px; background: #FBE9E9; color: #9B1C1C; font-size: 11px; line-height: 18px; }
+.rd-rule { font-size: 13.5px; font-weight: 550; line-height: 1.35; color: var(--m-text); }
+.rd-why { font-size: 12.5px; line-height: 1.45; color: var(--m-muted); }
+.rd-steps button:not([aria-current]) .rd-why { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.rd-why.is-quote { color: var(--m-label); }
+
+@media (max-width: 720px) {
+  .rd-body { grid-template-columns: 1fr; }
+  .rd-screen { padding: 28px 18px; min-height: 300px; }
+  .rd-steps { border-left: 0; border-top: 1px solid var(--m-line); }
+  .rd-tabs { overflow-x: auto; scrollbar-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .rd-screen[data-hover] .rd-card { animation: none; translate: 0 -2px; } }

@@ -1238,3 +1238,18 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 /* Small controls */
 .work-view { border-radius: 999px; padding: 3px; }
 .work-view button { border-radius: 999px; width: 32px; height: 28px; }
+
+/* ───────── Interaction clips (components/Clips) ───────── */
+/* Each recording floats on a quiet panel, two to a row on wide screens. The panels in a row share a height and the
+   videos sit centred in them, so a tall clip and a wide one still line up */
+.cs-clips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 16px; }
+.cs-clip { margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cs-clip-stage { flex: 1; display: grid; place-items: center; padding: clamp(14px, 3vw, 36px); background: var(--surface); border-radius: var(--radius); }
+.cs-clip video { display: block; width: 100%; height: auto; border-radius: var(--radius); background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 18px 40px -22px rgb(0 0 0 / .55); }
+.cs-clip figcaption { font: 350 14px/1.5 var(--sans); letter-spacing: 0; color: var(--muted); max-width: 62ch; }
+.cs-clip-title { color: var(--fg); font-weight: 500; }
+@media (min-width: 900px) {
+  .cs-clips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-clip.is-wide { grid-column: 1 / -1; }
+}

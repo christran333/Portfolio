@@ -6,6 +6,7 @@ import Zoom from './Zoom'
 import FitCheckDemo from './FitCheckDemo'
 import StageView from './mesa'
 import CodeBlock from './CodeBlock'
+import Clips from './Clips'
 
 // Framer serves jpg/png at any size; anything else (like video) is used as-is
 const sized = (src: string, w: number) => (src.includes('/images/') ? imgAt(src, w) : src)
@@ -141,6 +142,7 @@ function BlockView({ b }: { b: Block }) {
           {b.caption && <figcaption>{b.caption}</figcaption>}
         </figure>
       )
+    case 'clips': return <Clips items={b.items} />
     case 'todo':
       return <p className="cs-todo reveal"><b>To fill in:</b> {b.text}</p>
     case 'table':

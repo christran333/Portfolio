@@ -1,0 +1,70 @@
+/* The 11 December session replay: the portfolio's own dark tool surface (like the guard demo), not a Mesa screen.
+   Chris's lines sit on the right in Mesa's Oxide; Claude's turns on the left; the Slack handoff in its own tint. */
+.nd { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius, 12px); background: #0d0d0e; font-family: var(--sans); overflow: hidden; }
+.nd-head { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 16px; border-bottom: 1px solid #1f1f22; font-size: 13px; color: var(--muted); }
+.nd-dots { display: flex; gap: 6px; }
+.nd-dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a2a2d; }
+.nd-clock { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--fg); }
+
+.nd-log { position: relative; display: flex; flex-direction: column; gap: 14px; height: clamp(420px, 56vh, 540px); padding: 20px 18px 28px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2a2a2d transparent;
+  mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.nd-turn { display: flex; flex-direction: column; gap: 6px; max-width: 78%; animation: nd-in .42s cubic-bezier(.15, .35, .05, 1) both; }
+@keyframes nd-in { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .nd-turn { animation: none; } }
+.nd-who { font-size: 12px; color: #6c6c72; }
+.nd-who em { font-style: normal; margin-left: 4px; font-variant-numeric: tabular-nums; color: #4a4a50; }
+.nd-body { font-size: 15px; line-height: 1.55; color: #d4d4d8; }
+.nd-body p { margin: 0; }
+.nd-body p + * , .nd-body * + p { margin-top: 10px; }
+.nd-body code { padding: 1px 5px; border-radius: 4px; background: #1c1c1f; color: #fde68a; font: 13px ui-monospace, 'SF Mono', Menlo, monospace; }
+
+/* Chris: his words, as a message on the right */
+.nd-turn.is-chris { align-self: flex-end; align-items: flex-end; }
+.nd-turn.is-chris .nd-body { padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: #8F4139; color: #fff; }
+/* Claude: a quiet column on the left */
+.nd-turn.is-claude .nd-body { padding-left: 14px; border-left: 2px solid #26262a; }
+/* The Slack handoff */
+.nd-turn.is-slack .nd-body { padding: 10px 14px; border-radius: 10px; background: #15151a; border: 1px solid #25252c; }
+
+.nd-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.nd-stat { display: inline-flex; align-items: baseline; gap: 6px; height: 30px; padding: 0 10px; border-radius: 6px; background: #161618; border: 1px solid #232326; font-size: 13px; line-height: 28px; color: var(--muted); }
+.nd-stat b { font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+.nd-picks { display: grid; gap: 4px; }
+.nd-pick { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; font-size: 13.5px; }
+.nd-pick span { color: #6c6c72; }
+.nd-pick b { font-weight: 400; color: var(--fg); }
+.nd-pick b::before { content: '✓ '; color: #4ade80; }
+.nd-pick b[data-own] { color: #f0c9c4; }
+.nd-pick b[data-own]::before { content: '✎ '; color: #f0a59b; }
+.nd-run { display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: 6px; background: #111113; font: 12.5px/1.5 ui-monospace, 'SF Mono', Menlo, monospace; color: #8a8a90; }
+.nd-run + .nd-run { margin-top: 4px; }
+.nd-run b { font-weight: 400; color: var(--fg); white-space: nowrap; }
+.nd-ok { color: #4ade80 !important; }
+.nd-bad { color: #fbbf77 !important; }
+
+/* The time rail: one tick per turn, coloured by who spoke; hover shows the moment */
+.nd-rail { display: flex; gap: 3px; padding: 14px 16px 6px; border-top: 1px solid #1f1f22; }
+.nd-rail button { position: relative; flex: 1; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+.nd-rail button::after { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: #26262a; transition: background-color .2s, scale .2s; }
+.nd-rail button[data-past]::after { background: #3f3f46; }
+.nd-rail button.is-chris[data-past]::after, .nd-rail button.is-chris[aria-selected='true']::after { background: #8F4139; }
+.nd-rail button[aria-selected='true']::after { background: var(--fg); scale: 1 1.6; }
+.nd-rail button.is-chris[aria-selected='true']::after { background: #c0645a; }
+.nd-tip { position: absolute; bottom: 100%; left: 50%; translate: -50% 4px; padding: 4px 8px; border-radius: 6px; background: #1c1c1f; color: var(--fg); font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, translate .15s; z-index: 1; }
+.nd-rail button:first-child .nd-tip { left: 0; translate: 0 4px; }
+.nd-rail button:last-child .nd-tip { left: auto; right: 0; translate: 0 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .nd-rail button:hover .nd-tip { opacity: 1; translate: -50% 0; }
+  .nd-rail button:first-child:hover .nd-tip, .nd-rail button:last-child:hover .nd-tip { translate: 0 0; }
+}
+.nd-rail button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; border-radius: 3px; }
+.nd-foot { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 14px; font-size: 13px; color: #6c6c72; font-variant-numeric: tabular-nums; }
+.nd-foot button { height: 28px; padding: 0 12px; border: 1px solid #2a2a2d; border-radius: 999px; background: transparent; color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, border-color .2s; }
+.nd-foot button:hover { color: var(--fg); border-color: #3a3a3e; }
+
+@media (max-width: 640px) {
+  .nd-turn { max-width: 92%; }
+  .nd-body { font-size: 14.5px; }
+  .nd-log { height: 480px; padding: 16px 14px 24px; }
+  .nd-pick { grid-template-columns: 78px 1fr; }
+}

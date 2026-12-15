@@ -19,6 +19,7 @@ function visuals(id: string) {
     else if (b.kind === 'feature') out.push({ src: b.src, video: b.video })
     else if (b.kind === 'video') out.push({ src: b.src, video: true })
     else if (b.kind === 'finding' && b.src) out.push({ src: b.src })
+    else if (b.kind === 'clips') b.items.forEach(c => out.push({ src: c.src, video: true }))
   }
   s.sections.forEach(sec => sec.blocks.forEach(add))
   const seen = new Set<string>()
