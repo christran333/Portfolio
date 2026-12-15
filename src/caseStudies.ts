@@ -468,9 +468,8 @@ export const caseStudies: Record<string, CaseStudy> = {
 
   // Draft on the case-study-lab branch. Sourced from ~/Portfolio/mesa-work-log/research/ (meetings.md, slack.md,
   // figma.md): Chris's own words are quoted; teammates are paraphrased, never quoted, until they agree. Images come
-  // from the "Rebranding Mesa" Figma file. Collin has to OK this before it reaches main.
+  // from the "Rebranding Mesa" Figma file.
   'mesa-brand': {
-    locked: true,
     group: 'Mesa',
     siblings: ['mesa-product'],
     role: ['Founding Design Engineer', 'Mesa'],
@@ -601,7 +600,6 @@ export const caseStudies: Record<string, CaseStudy> = {
   // Built from ~/Portfolio/mesa-work-log/ (research/interactions.md, design-system-local.md, design-system-sources.md,
   // meetings.md, slack.md). Chris's words are quoted as typed; teammates are paraphrased.
   'mesa-product': {
-    locked: true,
     group: 'Mesa',
     siblings: ['mesa-brand'],
     role: ['Founding Design Engineer', 'Mesa'],

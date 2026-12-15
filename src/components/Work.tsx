@@ -48,7 +48,9 @@ const LISTS = BY_KIND
 // Cards show everything as one wall, in the same order as the lists
 const ALL = byRank(LISTS.flatMap(g => g.items))
 // A full case study: its own page on this site (not a quick look, an outside site, or a demo video)
-const isCase = (p: Project) => !!p.featured && !p.soon && p.href.startsWith('/work/')
+// Backtrack (a concept) and Tactile (a hackathon) stay under All and their kind; Case studies is the strongest few
+const NOT_IN_CASES = ['backtrack', 'tactile']
+const isCase = (p: Project) => !!p.featured && !p.soon && p.href.startsWith('/work/') && !NOT_IN_CASES.includes(p.id)
 // The tabs: the home page opens on the case studies; All and the three kinds sit beside it
 const FILTERS = [
   { id: 'all', label: 'All', items: ALL },
