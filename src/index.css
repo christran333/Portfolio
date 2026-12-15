@@ -1173,11 +1173,12 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
   position: absolute; top: 12px; left: 12px; z-index: 1; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px;
   background: rgb(0 0 0 / .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 350 13px/1 var(--sans);
 }
-/* Mouse: they fade in over the bottom of the cover on hover, on a dark blurred band */
+/* Mouse: they fade in over the bottom of the cover on hover, on a dark band (no backdrop blur: Chrome leaks
+   the blurred cover as a light rim at the rounded corners) */
 @media (hover: hover) and (pointer: fine) {
   .card-cap {
     position: absolute; left: 0; right: 0; bottom: 0; align-items: center; padding: 10px 16px;
-    background: rgb(12 10 8 / .74); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+    background: rgb(12 10 8 / .86);
     opacity: 0; transition: opacity .3s var(--ease); pointer-events: none;
   }
   .card-name { font-size: 15px; }
@@ -1204,8 +1205,12 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 .peek-panel::before, .card-empty { border-radius: inherit; }
 @media (max-width: 640px) { .cs-table { border-radius: 0; } .cs-table tr { border-radius: var(--radius); } }
 .card-link:focus-visible { border-radius: var(--radius); }
-/* Mouse: the card clips the band to the cover's corners (one edge, no light rim where two roundings meet) */
-@media (hover: hover) and (pointer: fine) { .card-link { border-radius: var(--radius); overflow: hidden; } }
+/* Mouse: the card clips the band to the cover's corners (one edge, no light rim where two roundings meet). clip-path,
+   not just overflow, so the zoomed cover and the band never poke past the corners in Chrome */
+@media (hover: hover) and (pointer: fine) {
+  .card-link { border-radius: var(--radius); overflow: hidden; clip-path: inset(0 round var(--radius)); isolation: isolate; }
+  .card-link .card-media { border-radius: 0; }
+}
 /* The cursor previews open with rounded corners too */
 .float-preview .float-preview-frame { border-radius: var(--radius); clip-path: inset(50% 50% 50% 50% round var(--radius)); }
 .float-preview.is-open .float-preview-frame { clip-path: inset(0 0 0 0 round var(--radius)); }
