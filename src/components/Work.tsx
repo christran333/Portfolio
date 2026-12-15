@@ -331,7 +331,7 @@ export default function Work() {
               <svg viewBox="0 0 16 16" aria-hidden><path d="M2 4h12M2 8h12M2 12h12" /></svg>
             </button>
             <button type="button" aria-pressed={view === 'cards'} aria-label="Cards" title="Cards" onClick={() => pickView('cards')}>
-              <svg viewBox="0 0 16 16" aria-hidden><rect x="2" y="2" width="5" height="5" /><rect x="9" y="2" width="5" height="5" /><rect x="2" y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>
+              <svg viewBox="0 0 16 16" aria-hidden><rect x="2" y="2" width="5" height="5" rx="1" /><rect x="9" y="2" width="5" height="5" rx="1" /><rect x="2" y="9" width="5" height="5" rx="1" /><rect x="9" y="9" width="5" height="5" rx="1" /></svg>
             </button>
           </div>
         </div>
