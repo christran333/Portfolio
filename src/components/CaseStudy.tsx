@@ -297,7 +297,6 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
           <h3 className="cs-section-title">{more}</h3>
           <div className="cs-body">
             <Studies ids={study.siblings!} />
-            <a className="cs-link reveal" href={parent!.href}>Everything I've done at {parent!.title} →</a>
           </div>
         </section>
       )}

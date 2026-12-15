@@ -254,7 +254,7 @@ export default function Work() {
   const renderCard = (p: Project) => {
     const at = peekable.indexOf(p)
     const external = !p.featured && !!p.site
-    const opens = !p.href ? null : at >= 0 ? 'Quick look' : external ? 'Visit site ↗' : p.href.startsWith('http') ? 'Watch demo ↗' : 'Case study →'
+    const opens = !p.href ? null : at >= 0 ? 'Quick look' : external ? 'Visit site ↗' : p.href.startsWith('http') ? 'Watch demo ↗' : p.opens ?? 'Case study →'
     const inner = (
       <>
         <span className="card-media" style={{ aspectRatio: p.aspect }}>

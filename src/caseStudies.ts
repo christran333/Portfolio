@@ -479,7 +479,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     date: 'Nov 2026',
     type: 'Rebrand of a document software startup for oil and gas',
     hero: '/work/mesa-brand/lockup-photo.jpg',
-    headline: 'Most AI brands sell magic. I built Mesa\'s brand around proof',
+    headline: 'Most AI brands sell magic. I\u00a0built Mesa\'s brand around proof',
     overview: [
       "I joined Mesa in November 2026 as its first designer. It had a placeholder brand in white and blue that the founders weren't happy with, and a product built on a stock design system. Within a week the logo and the colour were locked, and the brand was on its way into the product.",
       "I ran it the way I'd run it for a client: the story first, then directions, then the logo, colour and type, then guidelines. The difference is that I stayed, so this page ends where the brand met the real product and had to change.",
@@ -588,7 +588,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: "What I'd tell another designer",
         blocks: [
           { kind: 'todo', text: "Yours to write. A line from the 13 November review may be it, if it's yours (the meeting notes can't tell your voice from Collin's there): for tech logos, you need the story in place first, so when you make something abstract you can tie it back to the brand." },
-          { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Mesa on X' },
+          { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
         ],
       },
     ],
@@ -601,17 +601,16 @@ export const caseStudies: Record<string, CaseStudy> = {
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
     scope: ['Brand', 'Product front end', 'Landing page', 'Design system'],
     date: 'Nov 2026 → Present',
-    type: 'Document software for oil and gas land teams',
+    type: 'Software for oil and gas land teams',
     hero: '',
     headline: "I'm Mesa's only designer, so the brand, the product and the system that holds them together are mine to get right",
     highlights: [
       { value: '18 Nov', label: 'logo and Oxide locked, and live on LinkedIn the same day' },
-      { value: '1 click', label: 'from any claim in an answer to the page it came from' },
-      { value: '1 night', label: 'from one markdown file to a design system with tests' },
-      { value: '10', label: 'design rules a test can fail' },
+      { value: '71', label: "of my commits in the app's main branch" },
+      { value: '104', label: "of the landing page's 298 commits are mine" },
     ],
     overview: [
-      "Mesa reads the leases, deeds and division orders that oil and gas land teams work from, and answers questions about them with the page behind every answer. I joined in November 2026 as its first design hire, and I'm still its only designer.",
+      "Land teams in oil and gas buy, hold and sell mineral rights on the strength of old paperwork: leases, deeds, division orders. Mesa answers questions about that paperwork and shows the page behind every answer. I joined in November 2026 as its first design hire.",
       "The work came in three waves, each one testing the last. The brand came first. Then the product had to carry it, and showed where it was wrong. Then, with AI typing most of the code, I needed a system that kept both from drifting. Each wave is its own story below.",
     ],
     sections: [
@@ -662,10 +661,10 @@ export const caseStudies: Record<string, CaseStudy> = {
       { value: '1 click', label: 'from any claim in an answer to the page it came from' },
       { value: '6 calls', label: 'on one answer card, each changing one thing' },
       { value: '8', label: 'micro-interactions, each written down with its timing' },
-      { value: '3 speeds', label: 'and one curve for every move in the app' },
+      { value: '3 speeds', label: 'and one curve for every new move in the app' },
     ],
     overview: [
-      "Mesa reads the leases, deeds and division orders that oil and gas land teams work from, and answers questions about them. I redesigned its front end and built its landing page, in code, directing AI tools that typed most of it.",
+      "Mesa reads the leases, deeds and division orders that oil and gas land teams work from, and answers questions about them. I redesigned its front end and built its landing page, both in code.",
       "I cared about two things most: whether people could trust an answer enough to act on it, and whether the app felt careful in the half second after every click. This is how I designed both, with the notes I typed while I did.",
     ],
     sections: [
@@ -720,7 +719,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   --mesa-ease: cubic-bezier(0.15, 0.35, 0.05, 1);
   --mesa-t-fast: 120ms;  /* hover, press, colour, small toggles */
   --mesa-t-base: 200ms;  /* menus, popovers, chips, list items arriving */
-  --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Fast for hover and press, base for menus, slow for panels. Exits fade, at three quarters of the time. Anything else fails the guard.' },
+  --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Fast for hover and press, base for menus, slow for panels. Exits fade, at three quarters of the time. Anything else fails the design check (the design system story covers it).' },
         ],
       },
       {
@@ -752,7 +751,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         blocks: [
           { kind: 'p', text: "Too early to say from the outside. Neither the app nor this landing page has launched, so no customer has used them yet. What I can show is what made it into the product. The clean-up from 8 and 9 December (the grey ground, one page header, the cover that folds, the sidebar rows, the menus) reached the app's main branch on 9 December. The upload controls and the design system followed on 14 December." },
           { kind: 'p', text: "On 14 December Collin called the app basically done apart from small things like settings. The same day I wrote down what I still wanted from it: \"i wanna dial in some interactions and the software until its all good, ik the logo needs to be done, and the landing page showing the features better\"." },
-          { kind: 'p', text: "What isn't done: in a few places, mostly the inbox, you can open a document and still not see its scan, which breaks the whole promise of proof one click away. Collin's original motion still runs at timings outside the three speeds, held where they are by the design guard until someone moves them." },
+          { kind: 'p', text: "What isn't done: in a few places, mostly the inbox, you can open a document and still not see its scan, which breaks the whole promise of proof one click away. Collin's original motion still runs at timings outside the three speeds. The design check lets those stay until someone moves them, and stops any new ones." },
           { kind: 'table', head: ['What', 'Count'], rows: [
             ["My commits in the app's main branch", '71'],
             ["My commits on the landing page's development branch", '104 of 298'],
@@ -784,13 +783,13 @@ export const caseStudies: Record<string, CaseStudy> = {
     coverDemo: 'guard',
     headline: "AI wrote most of Mesa's code, so I turned my taste into a design system that checks itself",
     highlights: [
-      { value: '1 night', label: 'from one markdown file to a system with tests, tokens and a Figma mirror' },
+      { value: '1 night', label: 'from one markdown file to a system with tests and tokens; Figma followed the next day' },
       { value: '10', label: 'design rules a test can fail' },
       { value: '1,897', label: 'existing rule breaks, frozen so the count only goes down' },
       { value: '51', label: 'colour tokens, light and dark, named the same in code and Figma' },
     ],
     overview: [
-      "I'm Mesa's only designer, and AI tools type most of its code. The demo above is where this story ends: one of Mesa's design rules, running on a line of code you can edit. With AI doing the typing, my taste only counted if it was written where the AI would read it, and checked where it couldn't be skipped.",
+      "AI tools type most of Mesa's code, and I'm the one who decides how it should look and move. The demo above is where this story ends: one of Mesa's design rules, running on a line of code you can edit. With AI doing the typing, my taste only counted if it was written where the AI would read it, and checked where it couldn't be skipped.",
       "A month in, I put it in four words in our team chat: \"im just a taste.md\". This is how that one file became a design system with tests, over five weeks and one long evening.",
     ],
     sections: [
@@ -887,7 +886,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           ] },
           { kind: 'p', text: "Right after that night I tried to break it. I asked for a throwaway page built only from the shared parts: \"can we test lik emake a random page and apply our design system\". It passed all 66 guard and contrast tests, and added nothing to the baseline. A second throwaway on the landing page, which has no guard yet, was checked against its doc instead." },
           { kind: 'p', text: "What mattered more was what they exposed: no shared table, summary card or page header yet, so those still get built by hand; one motion constant at 150 ms where the doc says 120; three different chip styles in the landing page's product drawings. Each is now written down as a decision for later." },
-          { kind: 'p', text: "Three weeks before that night, I hadn't known what a token was. I'd asked to be taught from whatever I built each day, and wrote my own definitions back to check them: \"A token is like how the code keeps track of consistent things like corner radius, color not like how a component is an entire card that has all of these things thats repeated.\" The same night I admitted \"i feel scared to be conssidered even a design engineer but lmao im legit doing it rn\". On 11 December, watching the guard catch seven out of seven planted mistakes, I asked: \"is this what design engineers are doing?\"" },
+          { kind: 'p', text: "Back in late November, I hadn't known what a token was. I'd asked to be taught from whatever I built each day, and wrote my own definitions back to check them: \"A token is like how the code keeps track of consistent things like corner radius, color not like how a component is an entire card that has all of these things thats repeated.\" The night I wrote that, I also admitted \"i feel scared to be conssidered even a design engineer but lmao im legit doing it rn\". On 11 December, watching the guard catch seven out of seven planted mistakes, I asked: \"is this what design engineers are doing?\"" },
         ],
       },
       {

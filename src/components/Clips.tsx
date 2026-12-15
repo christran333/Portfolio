@@ -19,7 +19,7 @@ function ClipView({ c, sides }: { c: Clip; sides?: ('top' | 'bottom')[] }) {
   }, [still])
   const [w, h] = c.size
   return (
-    <figure className={`cs-clip reveal${c.wide ? ' is-wide' : ''}`}>
+    <figure className={`cs-clip reveal${c.wide ? ' is-wide' : ''}${h > w ? ' is-tall' : ''}`}>
       <div className="cs-clip-stage">
         <Annotated notes={c.notes} sides={sides}>
         <video
