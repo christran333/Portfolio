@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react'
 import { useReveal } from '../useReveal'
 import { imgAt, profile, projects } from '../data'
 import type { Block, CaseStudy as Study } from '../caseStudies'
@@ -217,6 +217,15 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
   }, [id])
 
   const activeIndex = toc.findIndex(t => t.id === active)
+  // On a short window a long contents list scrolls inside itself; keep the section you're reading in view there
+  // (only the list moves, never the page)
+  const tocRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const nav = tocRef.current, li = nav?.querySelectorAll('li')[activeIndex]
+    if (!nav || !li || nav.scrollHeight <= nav.clientHeight) return
+    const n = nav.getBoundingClientRect(), r = li.getBoundingClientRect()
+    if (r.top < n.top + 24 || r.bottom > n.bottom - 24) nav.scrollTo({ top: nav.scrollTop + r.top - n.top - n.height / 2 + r.height / 2, behavior: 'smooth' })
+  }, [activeIndex])
 
   const jump = (e: React.MouseEvent, to: string) => {
     e.preventDefault()
@@ -266,7 +275,7 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
       )}
 
       <div className="cs-main">
-      <nav className="cs-toc" aria-label="On this page">
+      <nav ref={tocRef} className="cs-toc" aria-label="On this page">
         {/* Way back to all the work, above the contents (the home page remembers where you were) */}
         {parent
           ? <a href={parent.href} className="cs-back"><span aria-hidden>←</span> {parent.title}</a>

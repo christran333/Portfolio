@@ -480,7 +480,11 @@ ul { list-style: none; }
 
 /* Sticky "on this page" nav on the left, sections on the right */
 .cs-main { display: grid; grid-template-columns: var(--side-col) minmax(0, 1fr); gap: var(--side-gap); }
-.cs-toc { position: sticky; top: var(--header-h, 64px); align-self: start; padding-top: clamp(56px, 12vh, 140px); }
+.cs-toc { position: sticky; top: var(--header-h, 64px); align-self: start; padding-top: clamp(56px, 12vh, 140px);
+  /* never taller than the window: a long list tightens on short screens, then scrolls inside itself */
+  max-height: calc(100vh - var(--header-h, 64px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 24px; }
+.cs-toc::-webkit-scrollbar { display: none; }
+@media (max-height: 900px) { .cs-toc { --toc-gap: 8px; padding-top: 32px; } .cs-toc .cs-back { margin-bottom: 18px; } }
 .cs-back { display: inline-block; margin-bottom: 28px; font-size: 15px; color: var(--muted); transition: color .2s; }
 .cs-back:hover { color: var(--fg); }
 .cs-back span { display: inline-block; transition: translate .3s var(--ease); }
@@ -826,12 +830,12 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 /* ---------- Case-study progress line (after galzorigoo.com) ----------
    Each section gets a small square on a thin vertical line (square, like the site's other markers). Passed sections and the current one are filled with a
    check; the line between two passed markers is drawn bright, so the list doubles as a reading-progress bar */
-.cs-toc ul { gap: 12px; }
+.cs-toc ul { gap: var(--toc-gap, 12px); }
 .cs-toc li { position: relative; }
 .cs-toc a { padding-left: 24px; }
 /* the segment from this marker down to the next one */
 .cs-toc li:not(:last-child)::before {
-  content: ''; position: absolute; left: 6px; top: calc(.675em + 7px); height: calc(100% + 12px - 14px + 0px);
+  content: ''; position: absolute; left: 6px; top: calc(.675em + 7px); height: calc(100% + var(--toc-gap, 12px) - 14px);
   width: 1px; background: var(--line); transition: background .3s;
 }
 .cs-toc li.is-done::before { background: var(--fg); }
