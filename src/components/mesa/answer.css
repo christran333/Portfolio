@@ -38,7 +38,8 @@
   font: inherit; color: inherit; cursor: pointer; box-decoration-break: clone; -webkit-box-decoration-break: clone;
   box-shadow: 0 0 0 0 var(--m-sun); transition: box-shadow var(--m-fast) var(--m-ease), background-color var(--m-fast) var(--m-ease);
 }
-.ma-mark[data-hover], .ma-mark:hover { background: color-mix(in srgb, var(--m-sun) 36%, transparent); }
+.ma-mark[data-hover] { background: color-mix(in srgb, var(--m-sun) 36%, transparent); }
+@media (hover: hover) and (pointer: fine) { .ma-mark:hover { background: color-mix(in srgb, var(--m-sun) 36%, transparent); } }
 .ma-mark[data-active] { box-shadow: 0 0 0 1.5px var(--m-sun); }
 .ma-mark-words { }
 .ma-num {
@@ -72,7 +73,8 @@
 .ma-doc-head { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 14px; background: var(--m-white); border-bottom: 1px solid var(--m-line); font-size: 12px; font-weight: 500; color: var(--m-text); }
 .ma-doc-name { flex: 1; white-space: nowrap; overflow: hidden; }
 .ma-close { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--m-muted); font: 16px/1 var(--ss-font); cursor: pointer; transition: background-color var(--m-fast) var(--m-ease); }
-.ma-close[data-hover], .ma-close:hover { background: var(--m-stone-2); color: var(--m-text); }
+.ma-close[data-hover] { background: var(--m-stone-2); color: var(--m-text); }
+@media (hover: hover) and (pointer: fine) { .ma-close:hover { background: var(--m-stone-2); color: var(--m-text); } }
 .ma-doc-scroll { flex: 1; overflow: hidden; padding: 12px 12px 0; }
 .ma-pages { display: flex; flex-direction: column; gap: 12px; transition: translate 520ms var(--m-ease); }
 .ma-page { height: 190px; display: flex; flex-direction: column; gap: 6px; }

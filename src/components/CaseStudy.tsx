@@ -7,16 +7,20 @@ import FitCheckDemo from './FitCheckDemo'
 import StageView from './mesa'
 import CodeBlock from './CodeBlock'
 import Clips from './Clips'
+import Annotated from './Annotated'
+import type { Note } from '../caseStudies'
 
 // Framer serves jpg/png at any size; anything else (like video) is used as-is
 const sized = (src: string, w: number) => (src.includes('/images/') ? imgAt(src, w) : src)
 
-function Media({ src, caption, video }: { src: string; caption?: string; video?: boolean }) {
+function Media({ src, caption, video, notes }: { src: string; caption?: string; video?: boolean; notes?: Note[] }) {
   return (
     <figure className="cs-media reveal">
-      {video
-        ? <video src={src} autoPlay muted loop playsInline />
-        : <img src={sized(src, 2048)} alt={caption ?? ''} loading="lazy" />}
+      <Annotated notes={notes}>
+        {video
+          ? <video src={src} autoPlay muted loop playsInline />
+          : <img src={sized(src, 2048)} alt={caption ?? ''} loading="lazy" />}
+      </Annotated>
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
   )
@@ -83,7 +87,7 @@ function BlockView({ b }: { b: Block }) {
           ))}
         </div>
       )
-    case 'image': return <Media src={b.src} caption={b.caption} />
+    case 'image': return <Media src={b.src} caption={b.caption} notes={b.notes} />
     case 'finding':
       return (
         <div className={`cs-finding reveal ${b.src ? '' : 'no-image'}`}>
@@ -112,7 +116,9 @@ function BlockView({ b }: { b: Block }) {
         </div>
       )
     case 'link':
-      return <a className="cs-link reveal" href={b.href} target="_blank" rel="noreferrer">{b.label} ↗</a>
+      return b.href.startsWith('/')
+        ? <a className="cs-link reveal" href={b.href}>{b.label} →</a> // another page of this site: same tab
+        : <a className="cs-link reveal" href={b.href} target="_blank" rel="noreferrer">{b.label} ↗</a>
     case 'gallery':
       return (
         <figure className="cs-media reveal">
@@ -131,7 +137,7 @@ function BlockView({ b }: { b: Block }) {
     case 'stage':
       return (
         <figure className="cs-media cs-stage reveal">
-          <StageView demo={b.demo} />
+          <Annotated notes={b.notes}><StageView demo={b.demo} /></Annotated>
           {b.caption && <figcaption>{b.caption}</figcaption>}
         </figure>
       )

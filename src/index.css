@@ -472,6 +472,8 @@ ul { list-style: none; }
 .cs-facts dt { font: 14px var(--sans); color: var(--muted); margin-bottom: 8px; }
 .cs-facts dd { margin: 0; font-size: 17px; line-height: 1.75; }
 .cs-highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; padding-top: 56px; }
+/* Four numbers make a 2 × 2, never three and a straggler */
+@media (min-width: 560px) { .cs-highlights:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cs-highlight { padding: 28px; background: var(--surface); border: 1px solid var(--line); }
 .cs-highlight strong { display: block; margin: 0 0 10px; font-size: clamp(40px, 4.5vw, 64px); font-weight: 500; letter-spacing: -.05em; line-height: 1; }
 .cs-highlight p { color: var(--muted); font-size: 16px; max-width: 26ch; }
@@ -1240,22 +1242,20 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 .work-view button { border-radius: 999px; width: 32px; height: 28px; }
 
 /* ───────── Interaction clips (components/Clips) ───────── */
-/* Wide recordings fill the column like the live demos around them. A pair (one tall, one wide) shares a row: the
-   columns are sized so both videos come out the same height, and subgrid keeps the two panels and the two captions
-   on the same lines whatever the captions wrap to. On phones a wide clip crops to its focus so the UI stays legible */
+/* Every recording fills its column edge to edge, like the live demos around it. Clips that share a row get columns
+   in proportion to their shapes (--cols, set in Clips.tsx), so they match in height; subgrid keeps their captions on
+   one line across the row whatever they wrap to. On phones a wide clip crops to its focus so the UI stays legible */
 .cs-clips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 16px; }
 .cs-clip { margin: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; min-width: 0; }
-.cs-clip-stage { display: grid; place-items: center; padding: clamp(14px, 3vw, 36px); background: var(--surface); border-radius: var(--radius); }
-.cs-clip.is-wide .cs-clip-stage { padding: 0; background: none; }
+.cs-clip-stage { min-width: 0; }
 .cs-clip video { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); border-radius: var(--radius); background: #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
-.cs-clip figcaption { font: 350 14px/1.5 var(--sans); letter-spacing: 0; color: var(--muted); max-width: 62ch; }
+.cs-clip figcaption { font: 350 14px/1.5 var(--sans); letter-spacing: 0; color: var(--muted); }
 @media (min-width: 900px) {
-  .cs-clips { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+  .cs-clips { grid-template-columns: var(--cols, repeat(2, minmax(0, 1fr))); }
   .cs-clip.is-wide { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
-  .cs-clip-stage { padding: 0; background: none; }
   .cs-clip.is-wide video { aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--focus, 50% 50%); }
 }
 
@@ -1277,3 +1277,36 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 @media (hover: hover) and (pointer: fine) { .lock-go:hover { opacity: .85; } }
 @keyframes lock-shake { 0%, 100% { translate: 0 } 25% { translate: -6px 0 } 50% { translate: 5px 0 } 75% { translate: -3px 0 } }
 @media (prefers-reduced-motion: reduce) { .lock-row.is-wrong { animation: none; } }
+
+/* ───────── Hand-drawn notes (components/Annotated) ───────── */
+/* The same marker hand and muted ink as the note over the Polaroid. Margins open above or below the media only where
+   there are notes; the arrows draw themselves in once the figure scrolls into view. Phones get a plain list instead */
+.ann { --ann-on: 1; position: relative; }
+.ann.has-top { padding-top: var(--band); }
+.ann.has-bottom { padding-bottom: var(--band); }
+.ann-note {
+  position: absolute; z-index: 2; max-width: min(260px, 70%); pointer-events: none; transform-origin: center;
+  font: 700 17px/1.15 'Daniel', 'Marker Felt', cursive; color: var(--muted); text-wrap: balance;
+  opacity: 0; transition: opacity .5s var(--ease) calc(.25s + var(--i) * .18s);
+}
+.ann-ink { position: absolute; inset: 0; z-index: 2; overflow: visible; pointer-events: none; }
+.ann-ink path { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .75s cubic-bezier(.6, .05, .3, 1) calc(.45s + var(--i) * .18s); }
+.ann-ink path + path { transition-duration: .2s; transition-delay: calc(1.15s + var(--i) * .18s); }
+.is-in .ann-note, .is-in > .ann .ann-note, .reveal.is-in .ann-note { opacity: 1; }
+.reveal.is-in .ann-ink path { stroke-dashoffset: 0; }
+.ann-list { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ann-note, .ann-ink path { transition: none; }
+}
+@media (max-width: 700px) {
+  .ann { --ann-on: 0; }
+  .ann.has-top, .ann.has-bottom { padding: 0; }
+  .ann-note, .ann-ink { display: none; }
+  .ann-list { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none;
+    font: 700 16px/1.25 'Daniel', 'Marker Felt', cursive; color: var(--muted); }
+  .ann-list li { position: relative; padding-left: 28px; }
+  .ann-list li::before { content: ''; position: absolute; left: 0; top: -4px; width: 22px; height: 20px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 18c-6 .5-11-2-12.5-7.5C6 8 6.2 5.5 7 3'/%3E%3Cpath d='M3.5 6.5 7 2.5l3.2 4.2'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 18c-6 .5-11-2-12.5-7.5C6 8 6.2 5.5 7 3'/%3E%3Cpath d='M3.5 6.5 7 2.5l3.2 4.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+}

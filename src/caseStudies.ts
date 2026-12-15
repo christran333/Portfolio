@@ -15,16 +15,21 @@ const F = '/work/fit-check/'
 
 export type Card = { title: string; body?: string; points?: string[] }
 
-// One screen recording: an mp4 with a same-named .jpg poster beside it. size is the video's pixel size; max caps its
-// width in CSS px (for narrow, tall clips); wide takes the whole row
-export type Clip = { src: string; size: [number, number]; title: string; text: string; credit?: string; wide?: boolean; max?: number; focus?: string } // focus: object-position for the phone crop of a wide clip
+// A hand-drawn note (components/Annotated): marker handwriting in the margin above or below a picture, clip or live
+// demo, with a pen arrow to the spot it's about. `to` is a point in % of the media, or a CSS selector inside a live
+// demo; `at` places the handwriting along the margin (in %), otherwise it sits over the target
+export type Note = { text: string; to: [number, number] | string; side?: 'top' | 'bottom'; at?: number; x?: number } // x: where across a selector's element to land (%, default the middle)
+
+// One screen recording: an mp4 with a same-named .jpg poster beside it. size is the video's pixel size; wide takes the
+// whole row (the others share one, sized so they match in height)
+export type Clip = { src: string; size: [number, number]; title: string; text: string; credit?: string; wide?: boolean; focus?: string; notes?: Note[] } // focus: object-position for the phone crop of a wide clip
 
 export type Block =
   | { kind: 'p'; text: string }
   | { kind: 'lead'; text: string } // a larger pull-quote style paragraph
   | { kind: 'list'; title?: string; items: string[] }
   | { kind: 'cards'; items: Card[]; numbered?: boolean }
-  | { kind: 'image'; src: string; caption?: string }
+  | { kind: 'image'; src: string; caption?: string; notes?: Note[] }
   | { kind: 'gallery'; images: string[]; columns?: 2 | 3; caption?: string } // a grid of images
   | { kind: 'finding'; theme: string; title: string; problem: string; fix: string; src?: string } // audit finding with its screenshot
   | { kind: 'link'; href: string; label: string }
@@ -32,7 +37,7 @@ export type Block =
   | { kind: 'video'; src: string; caption?: string }
   | { kind: 'table'; head: string[]; rows: string[][] }
   | { kind: 'demo'; which: 'athlete' | 'coach'; caption?: string } // a live, animated rebuild of product screens (FitCheckDemo)
-  | { kind: 'stage'; demo: StageDemo; caption?: string } // a live Stageshow demo (components/mesa), loaded only on its page
+  | { kind: 'stage'; demo: StageDemo; caption?: string; notes?: Note[] } // a live Stageshow demo (components/mesa), loaded only on its page
   | { kind: 'code'; file: string; code: string; caption?: string } // a real excerpt from a codebase, highlighted
   | { kind: 'todo'; text: string } // a gap only Christopher can fill; shows as a dashed box so it can't ship unnoticed
   | { kind: 'clips'; items: Clip[] } // screen recordings of real interactions, two to a row unless wide (components/Clips)
@@ -602,147 +607,46 @@ export const caseStudies: Record<string, CaseStudy> = {
       { value: '51', label: 'colour tokens, light and dark, named the same in code and Figma' },
     ],
     overview: [
-      "Mesa is a startup building document software for oil and gas land teams. I joined in November 2026 as its first design hire and its only designer. I rebranded the company (that story has its own page), redesigned the product's front end and built the landing page, all in code, directing AI tools that typed most of it.",
-      "That last part is what this page is about. When AI writes most of the product, your taste only counts if it's written down where the AI reads it, and checked where it can't be ignored. A month in, I put it in four words in our team chat: \"im just a taste.md\". This is how that one file became a system.",
+      "Mesa makes document software for oil and gas land teams. I joined in November 2026 as its first design hire, and I'm its only designer. I rebranded the company (that has its own page), redesigned the product's front end and built the landing page, all in code, directing AI tools that typed most of it.",
+      "That changes what the job is. When AI writes most of the product, taste only counts if it's written down where the AI reads it, and checked where it can't be ignored. A month in, I put it in four words in our team chat: \"im just a taste.md\". This is how that one file turned into a system.",
     ],
     sections: [
       {
         title: 'My taste lived in one markdown file, and for a while that worked',
         nav: 'Taste.md',
         blocks: [
-          { kind: 'p', text: "On 19 November I wrote Mesa's first design system as a markdown file: tokens, colour, type, corners, components, and the patterns that make an answer trustworthy, like a cited value and its source card. I wrote it for whoever was building the landing page's product shots, person or AI. Five rules sat at the top, because five rules settle most questions. \"White is the only ground.\" \"Only Oxide acts.\"" },
-          { kind: 'p', text: "Values the founders had signed off were marked agreed, and the rest were marked proposed, so anyone could build from it before every decision was made. I stress-tested it the same day and posted in Slack that it \"did good lol so crazy\"." },
-          { kind: 'p', text: "Five days later Collin pointed his own AI at the file in our repo, and the screen came back with the headline face set exactly as the doc said. He'd assumed for a second the AI had picked a font at random. \"that design system doc doing work,\" I wrote back. \"im so suprised it never falls apart.\"" },
+          { kind: 'p', text: "On 19 November I wrote Mesa's first design system as a single markdown file: tokens, colour, type, corners, components, and the patterns that make an answer trustworthy, like a cited value with its source card. I wrote it for whoever built the landing page's product shots next, a person or an AI. Five rules sat at the top, because five rules settle most arguments. \"White is the only ground.\" \"Only Oxide acts.\"" },
+          { kind: 'p', text: "Values the founders had signed off were marked agreed and the rest proposed, so anyone could build from it before every decision was made." },
+          { kind: 'p', text: "Five days later Collin pointed his own AI at the file, and the screen came back with the headline face set exactly as the doc said. For a second he thought the AI had picked a font at random. \"that design system doc doing work,\" I wrote back. \"im so suprised it never falls apart.\"" },
           { kind: 'lead', text: "But the file sat on a branch that was never merged. Its own commit message said \"Reference only; nothing reads it.\"" },
-          { kind: 'p', text: "It grew to 741 lines over 22 commits. The new web app copied its first values from it, then drifted on its own. And the rules in it kept changing." },
+          { kind: 'p', text: "It grew to 741 lines over 22 commits. The new web app copied its first values from it, then drifted on its own. And the rules kept changing underneath it." },
         ],
       },
       {
         title: 'Every rule changed at least once, and I wrote down why',
         nav: 'Rule history',
         blocks: [
-          { kind: 'p', text: "Taste isn't a fixed list. Within three weeks I'd reversed most of my own first doc. White ground became warm, then grey. Flat cards got a lift. Corners went up a step. The mono typeface went twice. Each step below is a real version, with the reason I gave at the time." },
-          { kind: 'stage', demo: 'rules', caption: 'One sample screen at each version of four rules. Click a rule or a date.' },
-          { kind: 'p', text: "Some reversals were uncomfortable. My first doc said there could be no cool greys anywhere, because a grey like #F4F4F4 reads as blue next to Oxide. On 8 December we killed the cream and sand, and I picked the grey the product sits on now: \"ECECED try this grey\". The rule was wrong, so it went, with a dated note saying so." },
+          { kind: 'p', text: "Within three weeks I'd reversed most of my own first doc. The white ground went warm, then grey. Flat cards got a lift. Corners went up a step. The mono typeface went twice. Each step below is a real version, with the reason I gave at the time." },
+          { kind: 'stage', demo: 'rules', caption: 'One sample screen, redrawn at each version of four rules', notes: [
+            { text: 'pick a rule', to: '.rd-tabs button:nth-of-type(3)', at: 30 },
+            { text: 'then step through the dates', to: '.rd-steps li:nth-child(1) .rd-date', x: 6, at: 66 },
+          ] },
+          { kind: 'p', text: "Some reversals stung. My first doc banned cool greys outright, because a grey like #F4F4F4 reads as blue next to Oxide. On 8 December we dropped the cream and sand, and I picked the grey the product sits on now: \"ECECED try this grey\". The rule was wrong, so it went, with a dated note saying so." },
           { kind: 'list', title: 'How a rule changes here', items: [
             'Make the call in the work, on a real screen, not in the doc.',
-            "Write it down the same night. My standing instruction to my AI tools: \"when i keep design choices at the end of the night just put them in the design system doc\".",
-            'Date it and say whose call it was, so nobody argues with a rule that has already been retired.',
+            "Write it down the same night. My standing instruction to the AI: \"when i keep design choices at the end of the night just put them in the design system doc\".",
+            'Date it and say whose call it was, so nobody argues for a rule that has already been retired.',
           ] },
         ],
       },
       {
-        title: 'The answer comes first, and the proof is one click behind it',
-        nav: 'Proof first',
+        title: 'Some rules are just arithmetic',
+        nav: 'Corners',
         blocks: [
-          { kind: 'p', text: "Land work has real stakes. Misread one decimal on a royalty and someone loses money, so nobody trusts a number they can't trace. At our team meeting on 23 November we agreed the product had one job to nail: answer the question, and keep the document behind every claim one click away." },
-          { kind: 'p', text: "The founders brought the core of it. Collin wanted the cited lines lit up in a panel beside the chat, and Daniel wanted the answer itself in bold on the first line. My part was how the proof sits around that: folded under the answer, open by default at first so people learn to trust it, and plain enough that, in my words from that meeting, a 50-year-old can use this." },
-          { kind: 'p', text: "That's the demo at the top of this page, rebuilt from Mesa's own tokens and sample data. Each highlighted claim opens the lease at the page it came from, with the same words lit." },
-          { kind: 'list', title: 'Rules I set while building it', items: [
-            '"Just need important information up front, then caret to show all the extra": the answer first, the proof folded under it.',
-            'A clickable card is one thing. Hover notes that appeared in different places came out, and the whole card became the action.',
-            '"Page 1", never "p.1". No shorthand anywhere.',
+          { kind: 'p', text: "A lot of a system is small decisions nobody should have to make twice. Nested corners are one. A rounded shape inside another takes the outer radius minus the gap between them, so both curves share a centre and the band between them stays even. I'd been trying to explain it for a week, then found it in a video: \"this was what i was trynna explain before with corner raidus\". It's now one formula in both repos." },
+          { kind: 'stage', demo: 'corners', caption: 'A 10 px card around a 6 px control, drawn at four times size. Mesa has three corners: 3, 6 and 10 px.', notes: [
+            { text: 'drag the gap', to: '.cn-slider', x: 80, side: 'bottom', at: 44 },
           ] },
-          { kind: 'todo', text: "What Collin is OK showing here. The product screens and the landing page are still unreleased. The recordings below show both, including the nav's full menu (Lead lists, Benchmarks, and the featured report card) and the hero film's first-day screens. Recorded on sample data, with teammates' names and photos hidden." },
-        ],
-      },
-      {
-        title: 'The small stuff is most of what people feel',
-        nav: 'Interactions',
-        blocks: [
-          { kind: 'p', text: "Nobody reads a design system. They feel it in a press, a hover, a menu opening from where they clicked. So most of my prompts were about things a screenshot can't show, and I was blunt about them. \"the press is so ugly still i dont think there should be that flash of the oxide color at all.\" \"the hover thing for the cards are all diff spots looks super inconsistent.\" \"every clickable button needs to have like a consisten hover affect.\" \"the hover and selected on nav bar needs to be wayyyy more visible.\"" },
-          { kind: 'p', text: "Here's what those notes turned into, recorded in the app on its sample data. Each one started as a complaint like the ones above, usually typed while I was looking at the thing." },
-          { kind: 'clips', items: [
-            { src: '/work/mesa/ix-cover.mp4', size: [2100, 700], wide: true, focus: '20% 50%', title: 'The cover folds away.', text: "A space's cover photo belongs to its Home tab. On any other tab it slides up and folds, and the icon and name stay, so switching tabs never yanks the page down and back up. My note on the first version: \"when the banner collapses it should still have icon and title\".", credit: '8 to 9 December.' },
-            { src: '/work/mesa/ix-steps.mp4', size: [1380, 728], title: 'Three steps, each with a drawing.', text: 'The Oxide number follows the step under the pointer. A card drops with a small moving drawing, then its three points slide in one after another.', credit: '24 to 25 November. Collin edited it later.' },
-            { src: '/work/mesa/ix-sidebar.mp4', size: [660, 820], max: 230, title: 'Sidebar rows.', text: 'Padding eases open to make room for the ⋯ menu. A cut-off name fades out instead of ending in "…", and only names that really overflow fade. My note: "why is this fading when u can obviously see the letter".', credit: '9 December.' },
-            { src: '/work/mesa/ix-composer.mp4', size: [1800, 940], wide: true, focus: '80% 40%', title: 'Menus open where you clicked.', text: 'Every menu on the chat box drops below its button. Workflows shows three, then one row for the rest. What I wrote on the first version: "this should open from the bottom lol idk why its opening above it".', credit: '8 to 10 December.' },
-          ] },
-          { kind: 'p', text: "Collin built the app's first motion layer in late November: the press, the menu pop, the panel slide, the toast. My part was making it one system. One curve, three speeds, a written table of what moves and how, and a check that fails anything off it. These are those moves at the values I wrote down. Press, hover and open them." },
-          { kind: 'stage', demo: 'micro', caption: 'The micro-interactions from the design document, each labelled with its spec' },
-          { kind: 'p', text: "Uploads got the same care, because nobody can ask anything until their documents are in. Drop files anywhere in the window, watch a progress bar you can actually see, pause the reading and pick it back up. When a file fails, you hear about it in the chat, where you're already looking, not in a card off to the side." },
-          { kind: 'stage', demo: 'upload' },
-          { kind: 'p', text: "And motion has one curve and three speeds: fast for hover and press, base for menus and chips, slow for panels and pages. Exits run at three quarters of the time, and only fade. Anything else fails the guard." },
-          { kind: 'stage', demo: 'motion', caption: 'The same curve at 120, 200 and 320 ms' },
-          { kind: 'code', file: 'apps/web/src/styles/tokens.css', code: `  /* Motion: one curve, three speeds (docs/design/MESA-DESIGN.md §7, Chris 2026-12-11). Exits run at three quarters
-     of the entry time. In class names: duration-120 / duration-200 / duration-320 with ease-mesa. */
-  --mesa-ease: cubic-bezier(0.15, 0.35, 0.05, 1);
-  --mesa-t-fast: 120ms;  /* hover, press, colour, small toggles */
-  --mesa-t-base: 200ms;  /* menus, popovers, chips, list items arriving */
-  --mesa-t-slow: 320ms;  /* panels, sheets, pages */` },
-        ],
-      },
-      {
-        title: 'Most of the job was saying no',
-        nav: 'Saying no',
-        blocks: [
-          { kind: 'p', text: "Working this way, a new version of anything takes minutes. So the work stops being about making options and becomes about rejecting them. Here is one answer card taken through the calls in the order I made them, a week or two apart. Each step changes one thing. Pick any step." },
-          { kind: 'stage', demo: 'process', caption: 'One card, six calls. The quotes are what I said at the time.' },
-        ],
-      },
-      {
-        title: 'The landing page shows the product instead of describing it',
-        nav: 'Landing page',
-        blocks: [
-          { kind: 'p', text: "I started the landing page with research and low-fidelity wireframes, then built it in its own codebase. My first call was to put the founders near the top, \"so people see it's made by humans\". After an advisor call, I pushed it to show more of what the product actually does: workspaces, connecting a library, real tasks." },
-          { kind: 'clips', items: [
-            { src: '/work/mesa/ix-hero.mp4', size: [1720, 852], wide: true, title: 'The hero film is the live app.', text: "On the page it isn't a video. It's the product's own screens on someone's first day, played in chapters by one clock. Collin started it. I made the pointer land before every click, and the loop dissolve from its last frame into its first.", credit: 'Built with Collin.' },
-            { src: '/work/mesa/ix-nav.mp4', size: [2268, 780], wide: true, focus: '4% 40%', title: 'The menu folds back into the bar.', text: "Move between Product, Use cases and Company and one panel changes in place. Leave and it plays its drop in reverse, folding up into the nav instead of blinking out.", credit: '8 December.' },
-          ] },
-          { kind: 'stage', demo: 'hero', caption: "The hero's last words turn over letter by letter, and an Oxide line sweeps under each one as it lands. Ported from the page's own code." },
-          { kind: 'p', text: "Some of the calls went against me. On 30 November I argued in our marketing channel that Mesa should be sold as software, not as AI, and that stuck. A week later I wanted a catchier hero headline, and Collin made the case for a plain one that says what Mesa does today. He was right, and I said so." },
-          { kind: 'image', src: '/work/mesa/landing-features.jpg', caption: 'Feature cards, each a small live drawing of the product' },
-        ],
-      },
-      {
-        title: 'The old rules kept coming back',
-        nav: 'Drift',
-        blocks: [
-          { kind: 'p', text: "By December the design lived in the unmerged doc, a 1,066-line product doc that still described the old frosted-glass look, the landing page's own doc, a personal skill file, a few old brand folders and my head. AI tools read everything they can find, so I'd ask for a new screen and get a retired rule back. I said it in our tech channel on 4 December: \"i keep randomly pulling the old product too lmao\", \"and the old landing page\"." },
-          { kind: 'list', title: 'Rules I had retired that came back', items: [
-            'The mono typeface: gone from the doc on 24 November, still shipping in the web app until 8 December.',
-            'Sand and cream: killed on 8 December, still listed in the landing page doc three days later.',
-            'A logo file that used the old sand colour as its white.',
-          ] },
-          { kind: 'p', text: "When I finally had an audit run, the numbers were worse than I thought: about 620 colours typed by hand, 244 one-off text sizes, 218 one-off corners, 182 cards built from scratch and 10 different animation timings. And the repo's instructions for AI pointed at a tokens file that didn't exist." },
-          { kind: 'p', text: "On 11 December Collin said in Slack that the one doc wasn't cutting it anymore, and asked for a proper design-system folder. I said I'd handle it. The question I took into that evening wasn't how to organise the files, though. It was the one I typed at 18:41." },
-          { kind: 'lead', text: 'is one markdown strong enough?' },
-        ],
-      },
-      {
-        title: 'One evening, from a doc to a system',
-        nav: 'The night',
-        blocks: [
-          { kind: 'p', text: "It wasn't. Here's that session, replayed from the transcript and the commits it made. My lines are as I typed them. The AI ran the audit, wrote the code and asked the questions. I made every call, steered it while it worked, and caught it when it misread me." },
-          { kind: 'stage', demo: 'night', caption: '11 December, 18:25 to 20:31. Click the rail to jump to any moment.' },
-          { kind: 'p', text: "Three things from that night are the actual skill. First, I gave it room and a boundary at once: ask as many questions as you need, but \"I'm in charge of all the design\" and \"i dont want to destroy anything we have\". Second, I didn't just accept its recommendations. I took seven and overruled one: icons stay as they are on each surface, because the landing page and the product had each earned their own." },
-          { kind: 'p', text: "Third, the misread. It took \"don't destroy anything\" to mean \"delete nothing\", which would have left every old file in place for the next AI to find. I'd meant the opposite: leave the live product and landing page alone, and delete the old copies. Three minutes later the stale notes, old folders and my own outdated skill file were gone." },
-          { kind: 'p', text: "I didn't invent rules-as-tests. A few days earlier Collin had started turning our AI instructions into checks, with a guard for UI code. I built the design half on his pattern, so the team would only have one way of doing it." },
-        ],
-      },
-      {
-        title: 'Now the rules are a test that can fail',
-        nav: 'The guard',
-        blocks: [
-          { kind: 'p', text: "The system has four parts: one document that says the rules in plain words, one file that holds every value, a test that fails when new code breaks a rule, and a Figma file whose variables have the same names as the code. The Figma file says it at the top: code is the source; change a value there first, then here." },
-          { kind: 'image', src: '/work/mesa/figma-tokens-light.jpg', caption: 'The tokens as Figma variables, with the same names as the code' },
-          { kind: 'p', text: "The guard has ten rules. Below, the real ones run in your browser. Edit the line and watch which rules it breaks." },
-          { kind: 'stage', demo: 'guard', caption: "The design guard's own patterns, copied from designGuard.test.ts and run live" },
-          { kind: 'code', file: 'apps/web/tests/designGuard.test.ts', code: `  {
-    id: "raw-colour",
-    rule: "Writes a colour by hand (hex, rgb(), hsl()). Use a token from tokens.css.",
-    find: (text) => all(text, /(?<![\\w&%-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\\w-])|\\b(?:rgba?|hsla?)\\(/g),
-  },`, caption: 'One of the ten rules. Each is a plain sentence a person can read, and a pattern a test can run.' },
-          { kind: 'p', text: "The hard part was the 1,897 breaks already in the code. Fixing them all would have meant restyling screens the founders were happy with, and I'd promised not to destroy anything. So the guard counts them per file, and a count can only go down. Old screens are left alone. New code follows the system. Try it." },
-          { kind: 'stage', demo: 'ratchet', caption: 'The baseline as committed on 11 December. The update script refuses to raise a number; a real exception is my call.' },
-        ],
-      },
-      {
-        title: 'Small rules, written down once',
-        nav: 'Small rules',
-        blocks: [
-          { kind: 'p', text: "A system is mostly small decisions nobody should have to make twice. Nested corners are concentric: a rounded thing inside another takes the outer radius minus the gap, so the corners look even, never less than half the outer radius. I'd been trying to explain it for a week, then found it in a video: \"this was what i was trynna explain before with corner raidus\". It's now one formula in both repos. Drag the inset." },
-          { kind: 'stage', demo: 'corners', caption: 'A 10 px card around a 6 px control, drawn at four times size. Mesa has three corners: 3, 6 and 10 px.' },
           { kind: 'code', file: 'Mesa-Landing-Page/src/page/page.css', code: `/* Nested corners: a shape inside a rounded box takes the box's radius less the gap between their edges, so the two
    curves share one centre and the band between them stays the same width round the corner. Here that is
    10 - 1 (border) - 4 (padding) = 5 px. It is worked out from the same three numbers, so changing one keeps it true. */
@@ -758,11 +662,121 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
       },
       {
-        title: 'Then I tried to break it',
-        nav: 'Breaking it',
+        title: 'The answer comes first, and the proof is one click behind it',
+        nav: 'Proof first',
         blocks: [
-          { kind: 'p', text: "Right after the handoff I asked for a throwaway page in the product, built only from the shared parts: \"can we test lik emake a random page and apply our design system\". It passed all 66 checks without a single exception. A second one on the landing page did the same." },
-          { kind: 'p', text: "What mattered more was what they exposed: no shared table, summary card or page header yet, so those still get built by hand; one motion constant at 150 ms where the doc says 120; three different chip styles in the landing page's product drawings. Each is now a written decision for later, instead of a surprise." },
+          { kind: 'p', text: "Land work has real stakes. Misread one decimal on a royalty and someone loses money, so nobody trusts a number they can't trace. At our team meeting on 23 November we agreed the product had one job to nail: answer the question, and keep the document behind every claim one click away." },
+          { kind: 'p', text: "The founders brought the core of it. Collin wanted the cited lines lit up in a panel beside the chat, and Daniel wanted the answer itself in bold on the first line. My part was how the proof sits around that: folded under the answer, open by default at first so people learn to trust it, and plain enough that, as I put it in that meeting, a 50-year-old can use this." },
+          { kind: 'p', text: "The demo at the top of this page is that answer, rebuilt from Mesa's own tokens and sample data. Each highlighted claim opens the lease at the page it came from, with the same words lit." },
+          { kind: 'list', title: 'Rules I set while building it', items: [
+            '"Just need important information up front, then caret to show all the extra": the answer first, the proof folded under it.',
+            'A clickable card is one thing. Hover notes that popped up in different places came out, and the whole card became the action.',
+            '"Page 1", never "p.1". No shorthand anywhere.',
+          ] },
+          { kind: 'p', text: "Working this way, a new version of anything takes minutes. So the job stops being making options and becomes turning them down. This is the same answer card through six calls, in the order I made them. Each one changes one thing." },
+          { kind: 'stage', demo: 'process', caption: 'One card, six calls. The quotes are what I said at the time.' },
+          { kind: 'todo', text: "What Collin is OK showing here. The product screens and the landing page are still unreleased. The recordings below show both, including the nav's full menu (Lead lists, Benchmarks, and the featured report card) and the hero film's first-day screens. Recorded on sample data, with teammates' names and photos hidden." },
+        ],
+      },
+      {
+        title: 'The small stuff is most of what people feel',
+        nav: 'Interactions',
+        blocks: [
+          { kind: 'p', text: "Nobody reads a design system. They feel it in a press, a hover, a menu opening from where they clicked. So most of my prompts were about things a screenshot can't show, and I was blunt about them. \"the press is so ugly still i dont think there should be that flash of the oxide color at all.\" \"the hover thing for the cards are all diff spots looks super inconsistent.\" \"every clickable button needs to have like a consisten hover affect.\" \"the hover and selected on nav bar needs to be wayyyy more visible.\"" },
+          { kind: 'p', text: "These are recorded from the app running on its sample data. Each one started as a note like those, usually typed while I was staring at the thing." },
+          { kind: 'clips', items: [
+            { src: '/work/mesa/ix-cover.mp4', size: [2100, 700], wide: true, focus: '20% 50%', title: 'The cover folds away.', text: "A space's cover photo belongs to its Home tab. On any other tab it slides up and folds, and the icon and name stay, so switching tabs never yanks the page down and back up. My note on the first version: \"when the banner collapses it should still have icon and title\".", credit: '8 to 9 December.', notes: [
+              { text: 'only Home gets the photo', to: [62, 22], at: 76 },
+            ] },
+            { src: '/work/mesa/ix-steps.mp4', size: [1380, 728], title: 'Three steps, each with a drawing.', text: 'The Oxide number follows the step under the pointer. A card drops with a small moving drawing, then its three points slide in one after another.', credit: '24 to 25 November. Collin edited it later.', notes: [
+              { text: 'the number follows your pointer', to: [6, 8], at: 22 },
+            ] },
+            { src: '/work/mesa/ix-sidebar.mp4', size: [660, 820], title: 'Sidebar rows.', text: 'Padding eases open to make room for the ⋯ menu. A cut-off name fades out instead of ending in "…", and only names that really overflow fade. My note: "why is this fading when u can obviously see the letter".', credit: '9 December.', notes: [
+              { text: 'a fade, never “…”', to: [64, 33], at: 50 },
+            ] },
+            { src: '/work/mesa/ix-composer.mp4', size: [1800, 940], wide: true, focus: '80% 40%', title: 'Menus open where you clicked.', text: 'Every menu on the chat box drops below its button. Workflows shows three, then one row for the rest. What I wrote on the first version: "this should open from the bottom lol idk why its opening above it".', credit: '8 to 10 December.', notes: [
+              { text: 'always below its button', to: [82, 20], at: 73 },
+            ] },
+          ] },
+          { kind: 'p', text: "Collin built the app's first motion layer in late November: the press, the menu pop, the panel slide, the toast. My part was making it one system: one curve, three speeds, a written table of what moves and how, and a check that fails anything off it. These are those moves at the values I wrote down." },
+          { kind: 'stage', demo: 'micro', caption: 'The micro-interactions from the design document, each labelled with its spec' },
+          { kind: 'code', file: 'apps/web/src/styles/tokens.css', code: `  /* Motion: one curve, three speeds (docs/design/MESA-DESIGN.md §7, Chris 2026-12-11). Exits run at three quarters
+     of the entry time. In class names: duration-120 / duration-200 / duration-320 with ease-mesa. */
+  --mesa-ease: cubic-bezier(0.15, 0.35, 0.05, 1);
+  --mesa-t-fast: 120ms;  /* hover, press, colour, small toggles */
+  --mesa-t-base: 200ms;  /* menus, popovers, chips, list items arriving */
+  --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Fast for hover and press, base for menus, slow for panels. Exits fade, at three quarters of the time. Anything else fails the guard.' },
+          { kind: 'p', text: "Uploads got the same care, because nobody can ask anything until their documents are in. Drop files anywhere in the window, watch a progress bar you can actually see, pause the reading and pick it back up. When a file fails, you hear about it in the chat, where you're already looking, not in a card off to the side." },
+          { kind: 'stage', demo: 'upload' },
+        ],
+      },
+      {
+        title: 'The landing page shows the product instead of describing it',
+        nav: 'Landing page',
+        blocks: [
+          { kind: 'p', text: "I started the landing page with research and low-fidelity wireframes, then built it in its own codebase. My first call was to put the founders near the top, \"so people see it's made by humans\". After an advisor call, I pushed it to show more of what the product actually does: workspaces, connecting a library, real tasks." },
+          { kind: 'clips', items: [
+            { src: '/work/mesa/ix-hero.mp4', size: [1720, 852], wide: true, title: 'The hero film is the live app.', text: "On the page it isn't a video. It's the product's own screens on someone's first day, played in chapters by one clock. Collin started it. I made the pointer land before every click, and the loop dissolve from its last frame into its first." },
+            { src: '/work/mesa/ix-nav.mp4', size: [2268, 780], wide: true, focus: '4% 40%', title: 'The menu folds back into the bar.', text: "Move between Product, Use cases and Company and one panel changes in place. Leave and it plays its drop in reverse, folding up into the nav instead of blinking out. Then the headline's last word turns over, an idea I took from SpaceX's old landing page.", credit: '4 to 8 December.', notes: [
+              { text: 'leave, and it folds back up', to: [17.5, 6], at: 30 },
+            ] },
+          ] },
+          { kind: 'p', text: "Not every call went my way. On 30 November I argued in our marketing channel that Mesa should be sold as software, not as AI, and that one stuck. A week later I wanted a catchier hero headline, and Collin made the case for a plain one that says what Mesa does today. He was right, and I said so." },
+        ],
+      },
+      {
+        title: 'The old rules kept coming back',
+        nav: 'Drift',
+        blocks: [
+          { kind: 'p', text: "By December the design lived in five places: the unmerged doc, a 1,066-line product doc that still described the old frosted-glass look, the landing page's own doc, a personal skill file, a few old brand folders. Plus my head. AI tools read everything they can find, so I'd ask for a new screen and get a retired rule back. I said it in our tech channel on 4 December: \"i keep randomly pulling the old product too lmao\", \"and the old landing page\"." },
+          { kind: 'list', title: 'Rules I had retired that came back', items: [
+            'The mono typeface: gone from the doc on 24 November, still shipping in the web app until 8 December.',
+            'Sand and cream: dropped on 8 December, still listed in the landing page doc three days later.',
+            'A logo file that used the old sand colour as its white.',
+          ] },
+          { kind: 'p', text: "When I finally had an audit run, the numbers were worse than I thought: about 620 colours typed by hand, 244 one-off text sizes, 218 one-off corners, 182 cards built from scratch and 10 different animation timings. And the repo's instructions for AI pointed at a tokens file that didn't exist." },
+          { kind: 'p', text: "On 11 December Collin said in Slack that one doc wasn't cutting it anymore, and asked for a proper design-system folder. I said I'd handle it. The question I took into that evening wasn't how to organise the files, though. It was the one I typed at 18:41." },
+          { kind: 'lead', text: 'is one markdown strong enough?' },
+        ],
+      },
+      {
+        title: 'One evening, from a doc to a system',
+        nav: 'The night',
+        blocks: [
+          { kind: 'p', text: "It wasn't. This is that session, replayed from the transcript and the commits it made. My lines are as I typed them. The AI ran the audit, wrote the code and asked the questions. I made every call, steered it while it worked, and caught it when it misread me." },
+          { kind: 'stage', demo: 'night', caption: '11 December, 18:25 to 20:31', notes: [
+            { text: 'jump to any moment', to: '.nd-rail', side: 'bottom', at: 30 },
+          ] },
+          { kind: 'p', text: "Three moments from that night matter more than the code. First, I gave it room and a boundary at the same time: ask as many questions as you need, but \"I'm in charge of all the design\" and \"i dont want to destroy anything we have\"." },
+          { kind: 'p', text: "Second, I didn't take its recommendations on autopilot. I took seven and overruled one: icons stay as they are on each surface, because the landing page and the product had each earned their own." },
+          { kind: 'p', text: "Third, the misread. It took \"don't destroy anything\" to mean \"delete nothing\", which would have left every old file in place for the next AI to find. I'd meant the opposite: leave the live product and landing page alone, and delete the old copies. Three minutes later the stale notes, old folders and my own outdated skill file were gone." },
+          { kind: 'p', text: "I didn't invent rules-as-tests. A few days earlier Collin had started turning our AI instructions into checks, with a guard for UI code. I built the design half on his pattern, so the team would have one way of doing it, not two." },
+        ],
+      },
+      {
+        title: 'Now the rules are a test that can fail',
+        nav: 'The guard',
+        blocks: [
+          { kind: 'p', text: "The system has four parts: one document that says the rules in plain words, one file that holds every value, a test that fails when new code breaks a rule, and a Figma file whose variables have the same names as the code." },
+          { kind: 'image', src: '/work/mesa/figma-tokens-light.jpg', caption: 'The tokens as Figma variables', notes: [
+            { text: 'code is the source, Figma follows', to: [44, 11.5], at: 70 },
+            { text: 'same names as in the code', to: [54, 85.5], side: 'bottom', at: 30 },
+          ] },
+          { kind: 'p', text: "The guard has ten rules. These are the real ones, running in your browser." },
+          { kind: 'stage', demo: 'guard', caption: "The design guard's own patterns, copied from designGuard.test.ts", notes: [
+            { text: 'edit the line, or pick another', to: '.gd-editor', at: 70 },
+          ] },
+          { kind: 'code', file: 'apps/web/tests/designGuard.test.ts', code: `  {
+    id: "raw-colour",
+    rule: "Writes a colour by hand (hex, rgb(), hsl()). Use a token from tokens.css.",
+    find: (text) => all(text, /(?<![\\w&%-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\\w-])|\\b(?:rgba?|hsla?)\\(/g),
+  },`, caption: 'One of the ten rules. Each is a plain sentence a person can read, and a pattern a test can run.' },
+          { kind: 'p', text: "The hard part was the 1,897 breaks already in the code. Fixing them all meant restyling screens the founders were happy with, and I'd promised not to destroy anything. So the guard counts them per file, and a count can only go down. Old screens are left alone. New code follows the system." },
+          { kind: 'stage', demo: 'ratchet', caption: 'The baseline as committed on 11 December. The update script refuses to raise a number; a real exception is my call.', notes: [
+            { text: 'try the second one', to: '.rt-actions button:nth-of-type(2)', side: 'bottom', at: 38 },
+          ] },
+          { kind: 'p', text: "Right after the handoff I tried to break it. I asked for a throwaway page built only from the shared parts: \"can we test lik emake a random page and apply our design system\". It passed all 66 checks without a single exception. A second one on the landing page did the same." },
+          { kind: 'p', text: "What mattered more was what they exposed: no shared table, summary card or page header yet, so those still get built by hand; one motion constant at 150 ms where the doc says 120; three different chip styles in the landing page's product drawings. Each is now a written decision for later, not a surprise." },
         ],
       },
       {
@@ -776,15 +790,13 @@ export const caseStudies: Record<string, CaseStudy> = {
       {
         title: 'Did it work?',
         blocks: [
-          { kind: 'p', text: "Mostly, and the gaps are honest ones. The system is in the team's main development branch. Mesa's company spec, which Collin keeps, now lists the design system and its guard under my name, and tells every AI agent to run the guard before merging." },
-          { kind: 'p', text: "The best test came two days later, when the next big feature, a map, tripped the guard on its style names. The fix was to teach the guard those names, not to switch it off, and no number in the baseline has gone up since." },
-          { kind: 'p', text: "What isn't done: the check still runs by hand, not on every pull request, so on 14 December one hand-typed white slipped into the code. That's exactly why it was the first thing I asked for, and it's still open." },
+          { kind: 'p', text: "Mostly. The system is in the team's main development branch. Mesa's company spec, which Collin keeps, lists the design system and its guard under my name, and tells every AI agent to run the guard before merging." },
+          { kind: 'p', text: "The real test came two days later, when the next big feature, a map, tripped the guard on its style names. The fix was to teach the guard those names, not to switch it off, and no number in the baseline has gone up since." },
+          { kind: 'p', text: "What isn't done: the check still runs by hand, not on every pull request, so on 14 December one hand-typed white slipped in. That's why it was the first thing I asked for, and it's still open." },
           { kind: 'table', head: ['What', 'Count'], rows: [
-            ['Design rules a test can fail', '10'],
             ['Old breaks counted and frozen', '1,897 in 108 files'],
             ['Colour contrast pairs passing, both themes', '51 of 54'],
             ['Sample screens under pixel and accessibility checks', '12'],
-            ['Colour tokens, light and dark, in code and Figma', '51'],
             ['Figma component variants', '73'],
           ] },
         ],
@@ -793,8 +805,9 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: "What I'd tell another designer",
         blocks: [
           { kind: 'p', text: "If AI is building your product, it will build whatever it can find, including everything you already decided against. Deleting the old stuff is design work." },
-          { kind: 'p', text: "Write the decision down the night you make it, with the date and the reason, and then put it somewhere a test can read it. A doc is a promise. A test is a rule." },
+          { kind: 'p', text: "Write the decision down the night you make it, with the date and the reason, then put it somewhere a test can read it. A doc is a promise. A test is a rule." },
           { kind: 'p', text: "And take the AI's recommendations seriously, but not automatically. The one answer I wrote myself that night is the one I'd defend hardest." },
+          { kind: 'todo', text: "These three paragraphs are drafted in your voice from what you said that night. Rewrite them in your own words before this ships." },
           { kind: 'link', href: '/work/mesa-brand', label: 'Read how the brand came together' },
           { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
         ],

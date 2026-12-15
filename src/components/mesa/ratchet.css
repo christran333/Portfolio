@@ -20,7 +20,7 @@
 .rt-out.is-no { color: #fbbf77; }
 .rt-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .rt-actions button { height: 32px; padding: 0 14px; border: 1px solid #2a2a2d; border-radius: 999px; background: #161618; color: var(--fg); font: 13px var(--sans); cursor: pointer; transition: border-color .2s, background-color .2s, scale .12s; }
-.rt-actions button:hover { border-color: #3a3a3e; background: #1c1c1f; }
+@media (hover: hover) and (pointer: fine) { .rt-actions button:hover { border-color: #3a3a3e; background: #1c1c1f; } }
 .rt-actions button:active { scale: .97; }
 .rt-actions .rt-reset { margin-left: auto; background: transparent; color: var(--muted); }
 .rt-actions button:disabled { opacity: .4; cursor: default; }

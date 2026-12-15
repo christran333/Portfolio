@@ -68,7 +68,7 @@
 /* The steps: numbered, the current one bright, the done ones checked off */
 .pr-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .pr-steps button { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 14px var(--sans); cursor: pointer; transition: color .2s, background-color .2s; }
-.pr-steps button:hover { color: var(--fg); }
+@media (hover: hover) and (pointer: fine) { .pr-steps button:hover { color: var(--fg); } }
 .pr-steps button[aria-current] { background: #1f1f22; color: var(--fg); }
 .pr-dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #3a3a3e; font-size: 11px; font-variant-numeric: tabular-nums; transition: background-color .2s, border-color .2s, color .2s; }
 .pr-steps button[data-done] .pr-dot { border-color: #55555b; color: var(--fg); }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Clip } from '../caseStudies'
+import Annotated from './Annotated'
 
 // Screen recordings of real interactions, captured at 2x. Each one loads and plays only while it's on screen, so a page
 // with several of them doesn't pull every video at once. With reduced motion they wait on their poster with controls.
-function ClipView({ c }: { c: Clip }) {
+function ClipView({ c, sides }: { c: Clip; sides?: ('top' | 'bottom')[] }) {
   const v = useRef<HTMLVideoElement>(null)
   const [still] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
@@ -20,6 +21,7 @@ function ClipView({ c }: { c: Clip }) {
   return (
     <figure className={`cs-clip reveal${c.wide ? ' is-wide' : ''}`}>
       <div className="cs-clip-stage">
+        <Annotated notes={c.notes} sides={sides}>
         <video
           ref={v}
           src={c.src}
@@ -32,8 +34,9 @@ function ClipView({ c }: { c: Clip }) {
           preload="none"
           controls={still}
           aria-label={c.title}
-          style={{ '--ar': `${w} / ${h}`, '--focus': c.focus, maxWidth: c.max ? `${c.max}px` : undefined } as CSSProperties}
+          style={{ '--ar': `${w} / ${h}`, '--focus': c.focus, } as CSSProperties}
         />
+        </Annotated>
       </div>
       <figcaption>
         {c.title} {c.text}
@@ -43,6 +46,16 @@ function ClipView({ c }: { c: Clip }) {
   )
 }
 
+// Clips that share a row get column widths in proportion to their aspect ratios, so they come out exactly the same
+// height and each one fills its column edge to edge: no mat, no letterboxing
 export default function Clips({ items }: { items: Clip[] }) {
-  return <div className="cs-clips">{items.map(c => <ClipView key={c.src} c={c} />)}</div>
+  const row = items.filter(c => !c.wide)
+  // a row of clips shares its note margins, so a clip without notes still lines up with its neighbour
+  const rowSides = [...new Set(row.flatMap(c => (c.notes ?? []).map(n => n.side ?? 'top')))]
+  const cols = row.length > 1 ? row.map(c => `minmax(0, ${(c.size[0] / c.size[1]).toFixed(4)}fr)`).join(' ') : undefined
+  return (
+    <div className="cs-clips" style={cols ? ({ '--cols': cols } as CSSProperties) : undefined}>
+      {items.map(c => <ClipView key={c.src} c={c} sides={c.wide ? undefined : rowSides} />)}
+    </div>
+  )
 }

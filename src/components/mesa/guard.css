@@ -2,7 +2,7 @@
 .gd { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #0d0d0e; font-family: var(--sans); }
 .gd-presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-chip { height: 30px; padding: 0 12px; border: 1px solid #2a2a2d; border-radius: 999px; background: transparent; color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, border-color .2s, background-color .2s; }
-.gd-chip:hover { color: var(--fg); border-color: #3a3a3e; }
+@media (hover: hover) and (pointer: fine) { .gd-chip:hover { color: var(--fg); border-color: #3a3a3e; } }
 .gd-chip[aria-selected='true'] { color: var(--fg); background: #1c1c1f; border-color: #3a3a3e; }
 .gd-editor { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; background: #161618; border: 1px solid #232326; }
 .gd-file { font-size: 12px; color: var(--muted); }

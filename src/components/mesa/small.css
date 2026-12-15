@@ -23,7 +23,7 @@
 .cn-toggle button, .mo-play { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, background-color .2s; }
 .cn-toggle button[aria-pressed='true'] { background: #222225; color: var(--fg); }
 .mo-play { border: 1px solid var(--line); }
-.mo-play:hover { color: var(--fg); }
+@media (hover: hover) and (pointer: fine) { .mo-play:hover { color: var(--fg); } }
 .cn-why { margin: 0; flex-basis: 100%; font-variant-numeric: tabular-nums; }
 
 .mo-plate { display: grid; grid-template-columns: 1fr 200px; gap: 28px; align-items: center; padding: 28px; }

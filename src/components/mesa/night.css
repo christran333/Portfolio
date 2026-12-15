@@ -60,7 +60,7 @@
 .nd-rail button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; border-radius: 3px; }
 .nd-foot { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 14px; font-size: 13px; color: #6c6c72; font-variant-numeric: tabular-nums; }
 .nd-foot button { height: 28px; padding: 0 12px; border: 1px solid #2a2a2d; border-radius: 999px; background: transparent; color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, border-color .2s; }
-.nd-foot button:hover { color: var(--fg); border-color: #3a3a3e; }
+@media (hover: hover) and (pointer: fine) { .nd-foot button:hover { color: var(--fg); border-color: #3a3a3e; } }
 
 @media (max-width: 640px) {
   .nd-turn { max-width: 92%; }

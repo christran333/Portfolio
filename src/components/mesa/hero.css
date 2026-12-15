@@ -48,7 +48,7 @@
 .hd-box input::placeholder { color: var(--m-placeholder); }
 .hd-box button { height: 40px; padding: 0 16px; border: 0; background: var(--m-oxide); color: #fff; font: 500 15px var(--ss-font); cursor: pointer;
   transition: background-color var(--m-fast) var(--m-ease), scale 150ms var(--m-ease); }
-.hd-box button:hover { background: #76352F; }
+@media (hover: hover) and (pointer: fine) { .hd-box button:hover { background: #76352F; } }
 .hd-box button:active { scale: .97; transition-duration: 60ms; }
 .hd-note { margin: 0; font-size: 13.5px; line-height: 1.45; color: #8a7672; }
 @media (max-width: 480px) {

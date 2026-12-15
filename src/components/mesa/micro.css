@@ -17,12 +17,12 @@
 .mi-press { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
 .mi-btn { height: 34px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--m-oxide); color: #fff !important; font-size: 13px !important; font-weight: 500 !important; cursor: pointer;
   transition: scale 150ms var(--m-ease), background-color var(--m-fast) var(--m-ease); }
-.mi-btn:hover { background: #76352F; }
+@media (hover: hover) and (pointer: fine) { .mi-btn:hover { background: #76352F; } }
 .mi-btn:active, .mi-btn[data-down] { scale: .97; transition-duration: 60ms; }
 .mi-row { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 230px; height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--m-white); box-shadow: 0 0 0 1px var(--m-line); font-size: 12.5px !important; cursor: pointer; text-align: left;
   transition: scale 150ms var(--m-ease), background-color var(--m-fast) var(--m-ease); }
 .mi-row svg { color: var(--m-muted); flex: none; }
-.mi-row:hover { background: var(--m-stone-1); }
+@media (hover: hover) and (pointer: fine) { .mi-row:hover { background: var(--m-stone-1); } }
 .mi-row:active, .mi-row[data-down] { scale: .992; transition-duration: 60ms; background: var(--m-stone-2); }
 
 /* Card hover */

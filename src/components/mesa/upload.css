@@ -92,7 +92,8 @@
   transition: background-color var(--m-fast) var(--m-ease), scale var(--m-fast) var(--m-ease); }
 .up-btn svg { width: 10px; height: 10px; }
 .up-btn:disabled { opacity: .45; cursor: default; }
-.up-btn:not(:disabled):is(:hover, [data-hover]) { background: var(--m-stone-1); }
+.up-btn:not(:disabled)[data-hover] { background: var(--m-stone-1); }
+@media (hover: hover) and (pointer: fine) { .up-btn:not(:disabled):hover { background: var(--m-stone-1); } }
 .up-btn:not(:disabled):is(:active, [data-pressed]) { scale: .97; }
 .up-quiet { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--m-muted); }
 
@@ -107,7 +108,8 @@
 .up-retry { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; margin: 0 -8px; border: 0; border-radius: 6px; background: transparent;
   font: 500 12px var(--ss-font); color: var(--m-text); cursor: pointer; transition: background-color var(--m-fast) var(--m-ease), scale var(--m-fast) var(--m-ease); }
 .up-retry svg { width: 13px; height: 13px; }
-.up-retry:is(:hover, [data-hover]) { background: var(--m-stone-1); }
+.up-retry[data-hover] { background: var(--m-stone-1); }
+@media (hover: hover) and (pointer: fine) { .up-retry:hover { background: var(--m-stone-1); } }
 .up-retry:is(:active, [data-pressed]) { scale: .97; }
 
 /* The window-wide drop veil */
