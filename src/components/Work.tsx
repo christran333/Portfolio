@@ -29,7 +29,7 @@ const can3D = (() => {
 const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
 // Mesa has no page yet: a row with no link, marked "Coming soon"; its card plays a short loop from the product
-const MESA: Project = { id: 'mesa', title: 'Mesa', tags: [], summary: 'Founding design engineer, building AI software for oil & gas.', when: 'Nov 2026', href: '', soon: true, img: '/work/mesa/mesa-intro.jpg', video: '/work/mesa/mesa-intro.mp4', aspect: '16 / 9' }
+const MESA: Project = { id: 'mesa', title: 'Mesa', tags: [], summary: 'Founding design engineer, building AI software for oil & gas.', when: 'Nov 2026', href: '', soon: true, img: '/work/mesa/mesa-landwork.jpg', video: '/work/mesa/mesa-landwork.mp4', aspect: '16 / 9' }
 const DESIGN_ENG = ['fit-check', 'toolkit', 'tactile']
 const LISTS = [
   { id: 'product-design', label: 'Product & UX design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id)) },
