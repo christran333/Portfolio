@@ -28,8 +28,8 @@ const can3D = (() => {
 // there's no site). Hidden projects (school work) stay off the list; their pages still work
 const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
-// Mesa has nothing to show yet: a row with no link, marked "Coming soon"
-const MESA: Project = { id: 'mesa', title: 'Mesa', tags: [], summary: 'Founding design engineer, building AI software for oil & gas.', when: 'Nov 2026', href: '', soon: true, img: '', aspect: '2 / 1' } // a short strip in card view: there's no cover to show yet
+// Mesa has no page yet: a row with no link, marked "Coming soon"; its card plays a short loop from the product
+const MESA: Project = { id: 'mesa', title: 'Mesa', tags: [], summary: 'Founding design engineer, building AI software for oil & gas.', when: 'Nov 2026', href: '', soon: true, img: '/work/mesa/mesa-intro.jpg', video: '/work/mesa/mesa-intro.mp4', aspect: '16 / 9' }
 const DESIGN_ENG = ['fit-check', 'toolkit', 'tactile']
 const LISTS = [
   { id: 'product-design', label: 'Product & UX design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id)) },
@@ -39,13 +39,21 @@ const LISTS = [
 // Brand and visual work without a site of its own opens a quick look
 // Cards show everything as one wall, in the same order as the lists
 const ALL = LISTS.flatMap(g => g.items)
+// A full case study: its own page on this site (not a quick look, an outside site, or a demo video)
+const isCase = (p: Project) => !!p.featured && !p.soon && p.href.startsWith('/work/')
+// The tabs: the home page opens on the case studies; All and the three kinds sit beside it
+const FILTERS = [
+  { id: 'case', label: 'Case studies', items: ALL.filter(isCase) },
+  { id: 'all', label: 'All', items: ALL },
+  ...LISTS.map(g => ({ id: g.id, label: g.label, items: g.items })),
+]
 const peekable = LISTS[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id])
 const year = (when?: string) => when?.match(/\d{4}/)?.[0] ?? ''
 
-// The work shows as text rows (the default) or as cards with covers; the switch above the lists remembers the choice
+// The work shows as cards with covers (the default) or as text rows; the switch above the work remembers the choice
 type View = 'rows' | 'cards'
 const VIEW_KEY = 'work-view'
-const savedView = (): View => { try { return localStorage.getItem(VIEW_KEY) === 'cards' ? 'cards' : 'rows' } catch { return 'rows' } }
+const savedView = (): View => { try { return localStorage.getItem(VIEW_KEY) === 'rows' ? 'rows' : 'cards' } catch { return 'cards' } }
 
 // Card cover: a looping muted clip when the project has one (played only while on screen), otherwise the image
 function Cover({ p }: { p: Project }) {
@@ -105,7 +113,7 @@ const siteOf = (id: string) => projects.find(p => p.id === id)!.site!
 
 // The intro paragraphs, with links (only shown here; the About page no longer repeats them)
 const heroParas = [
-  <>Right now I'm the founding design engineer at <L href="https://x.com/mesaenergyai"><span className="nowrap"><MesaMark />Mesa</span></L>, building AI software for a super interesting corner of tech: oil &amp; gas. I own design, brand, and product, and I ship it in code. I also still do client work at <L href="https://www.francoislabs.com/"><span className="nowrap"><FrancoisMark />Francois</span> Labs</L>, a design studio for startups, where I've worked across <L href={siteOf('cosign')}>fintech</L>, <L href={siteOf('arist')}>AI</L>, <L href={siteOf('tennr')}>healthcare</L>, <L href="/work/scout">B2B</L>, and more.</>,
+  <>Right now I'm the founding design engineer at <L href="https://x.com/mesaenergyai"><span className="nowrap"><MesaMark />Mesa</span></L>, building AI software for oil &amp; gas. I own design, brand, and product, and I ship it in code. I also still do client work at <L href="https://www.francoislabs.com/"><span className="nowrap"><FrancoisMark />Francois</span> Labs</L>, a design studio for startups, where I've worked across <L href={siteOf('cosign')}>fintech</L>, <L href={siteOf('arist')}>AI</L>, <L href={siteOf('tennr')}>healthcare</L>, <L href="/work/scout">B2B</L>, and more.</>,
   <>I'm studying Media Arts and Design at UT Dallas with a certificate in Applied Experience Design &amp; Research. I'm also a <L href="https://www.instagram.com/figmacampusleaders/"><span className="nowrap"><FigmaMark />Figma</span> Campus Leader</L> and a <L href="https://bass.utdallas.edu/news/capital-one-expands-student-opportunities-with-new-scholarship/"><span className="nowrap"><CapitalOneLogo />2x Capital One</span> Design &amp; Research Scholar</L>.</>,
 ]
 
@@ -157,9 +165,12 @@ export default function Work() {
   const pickView = (v: View) => { setView(v); try { localStorage.setItem(VIEW_KEY, v) } catch { /* private mode */ } }
   const n = Math.min(useColumnCount(), 2) // cards: two big columns at most (one on phones)
   // Filter: all the work, or one kind of it (the tabs carry how many projects each holds)
-  const [filter, setFilter] = useState('all')
-  const shown = filter === 'all' ? LISTS : LISTS.filter(g => g.id === filter)
-  const columns = useMemo(() => balance(filter === 'all' ? ALL : LISTS.find(g => g.id === filter)!.items, n), [filter, n])
+  const [filter, setFilter] = useState('case')
+  // Rows keep their sections (and labels) for Case studies and All; one kind shows just its own list
+  const shown = filter === 'all' ? LISTS
+    : filter === 'case' ? LISTS.map(g => ({ ...g, items: g.items.filter(isCase) })).filter(g => g.items.length)
+    : LISTS.filter(g => g.id === filter)
+  const columns = useMemo(() => balance(FILTERS.find(f => f.id === filter)!.items, n), [filter, n])
 
   // Hovering the headline (or a company name) pops up a small window that trails the cursor.
   // Near the right edge it flips to the left of the cursor so it never runs off screen; the site
@@ -224,25 +235,33 @@ export default function Work() {
     )
   }
 
-  // Cards: every cover at its own shape (never cropped), stacked in staggered columns. The name and date sit under
-  // the cover on touch screens, and over its bottom edge on hover with a mouse. The card opens the same thing as its row
+  // Cards: every cover at its own shape (never cropped), stacked in staggered columns. Each card says what it opens
+  // (a case study, a quick look, the company's site, a demo); one with nothing to open yet carries a Coming soon badge
+  // on its cover and doesn't react. The name sits under the cover on touch screens, over its bottom edge on hover
   const renderCard = (p: Project) => {
     const at = peekable.indexOf(p)
     const external = !p.featured && !!p.site
-    const label = `${p.title}: ${at >= 0 ? 'quick look' : external ? 'visit site' : p.soon ? 'watch the demo' : 'view case study'}`
+    const opens = !p.href ? null : at >= 0 ? 'Quick look' : external ? 'Visit site ↗' : p.href.startsWith('http') ? 'Watch demo ↗' : 'Case study →'
     const inner = (
       <>
-        <span className="card-media" style={{ aspectRatio: p.aspect }}><Cover p={p} /></span>
-        <span className="card-cap"><span className={`card-name${external ? ' is-external' : ''}`}>{p.title}</span><span className="card-when">{p.href ? p.when : 'Coming soon'}</span></span>
+        <span className="card-media" style={{ aspectRatio: p.aspect }}>
+          <Cover p={p} />
+          {!opens && <span className="card-badge">Coming soon</span>}
+        </span>
+        <span className="card-cap">
+          <span className="card-name">{p.title}<span className="card-when"> · {p.when}</span></span>
+          {opens && <span className="card-opens">{opens}</span>}
+        </span>
       </>
     )
+    const label = `${p.title}: ${opens}`
     return (
       <article key={p.id} className="card reveal">
-        {!p.href
+        {!opens
           ? <div className="card-link is-soon">{inner}</div>
           : at >= 0
             ? <button type="button" className="card-link" onClick={() => setPeek(at)} aria-haspopup="dialog" aria-label={label}>{inner}</button>
-            : <a {...linkProps(external ? p.site! : p.href)} className="card-link" aria-label={label}>{inner}</a>}
+            : <a {...linkProps(external ? p.site! : p.href)} className="card-link" aria-label={label} data-cursor={external ? 'Visit site ↗' : undefined}>{inner}</a>}
       </article>
     )
   }
@@ -319,9 +338,9 @@ export default function Work() {
         {/* Above the work: the filter tabs on the left, the rows / cards switch on the right */}
         <div className="work-bar">
           <div className="work-filter" role="group" aria-label="Filter the work">
-            {[{ id: 'all', label: 'All', count: ALL.length }, ...LISTS.map(g => ({ id: g.id, label: g.label, count: g.items.length }))].map(f => (
+            {FILTERS.map(f => (
               <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-                {f.label}<span className="work-filter-n">{f.count}</span>
+                {f.label}<span className="work-filter-n">{f.items.length}</span>
               </button>
             ))}
           </div>
@@ -338,7 +357,7 @@ export default function Work() {
           ? shown.map(g => (
             <section key={g.id} id={g.id} className="work-list" aria-labelledby={`${g.id}-label`}>
               {/* With one kind picked, its tab already names it: the label stays for screen readers only */}
-              <h2 id={`${g.id}-label`} className={filter === 'all' ? 'work-list-label' : 'sr-only'}>{g.label}</h2>
+              <h2 id={`${g.id}-label`} className={filter === 'all' || filter === 'case' ? 'work-list-label' : 'sr-only'}>{g.label}</h2>
               <ul>{g.items.map(renderRow)}</ul>
             </section>
           ))

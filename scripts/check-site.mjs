@@ -87,6 +87,10 @@ try {
   await open('/', 390, 844, true)
   const rows = await ev(`(async () => {
     const out = []
+    // the page opens on cards and Case studies: switch to the list, then to All, so every row is tested (and both switches are)
+    document.querySelector('.work-view button[aria-label="List"]')?.click(); await new Promise(res => setTimeout(res, 200))
+    const all = [...document.querySelectorAll('.work-filter button')].find(b => b.textContent.startsWith('All'))
+    if (all) { all.click(); await new Promise(res => setTimeout(res, 200)) }
     for (const r of document.querySelectorAll('.work-row')) {
       r.scrollIntoView({ block: 'center' }); await new Promise(res => setTimeout(res, 120))
       document.documentElement.classList.remove('is-scrolling')

@@ -591,6 +591,14 @@ ul { list-style: none; }
   background: #fff; transition: scale .45s var(--ease);
 }
 .cursor-dot.is-grow i { scale: 3.4; }
+.cursor-dot.is-label i { scale: 0; }
+/* The label the cursor turns into (Visit site ↗): a small dark pill just below and right of the pointer */
+.cursor-tag span {
+  position: absolute; left: 0; top: 0; translate: 10px 10px; display: inline-flex; align-items: center; height: 32px; padding: 0 14px;
+  border-radius: 999px; background: rgb(12 10 8 / .72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  color: #fff; font: 350 14px/1 var(--sans); white-space: nowrap; scale: .6; transition: scale .3s var(--ease);
+}
+.cursor-tag.is-visible span { scale: 1; }
 /* Theme toggle: a bare sun/moon icon */
 /* Sun by default; its rays retract and the disc gets bitten into a crescent for the moon */
 
@@ -1122,19 +1130,24 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 /* The bar above the work: filter tabs (each with its count) on the left, the rows / cards switch on the right */
 .work-lists { grid-template-columns: minmax(0, 1fr); } /* the tabs never widen the page */
 .work-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-/* Phones: the tabs wrap onto a second line rather than scroll out of sight */
-@media (max-width: 640px) {
-  .work-bar { align-items: flex-start; }
-  .work-filter { flex-wrap: wrap; gap: 2px 18px; overflow: visible; }
-}
-.work-filter { display: flex; gap: 22px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.work-filter { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .work-filter::-webkit-scrollbar { display: none; }
-.work-filter button { flex: none; display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 0; border: 0; background: none; font: 350 15px/1.4 var(--sans); color: var(--muted); cursor: pointer; transition: color .2s; }
-.work-filter button[aria-pressed='true'] { color: var(--fg); }
+.work-filter button {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 7%, transparent); font: 350 15px/1 var(--sans); color: var(--text); cursor: pointer; transition: color .2s, background .2s;
+}
+.work-filter button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
 .work-filter-n { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-@media (hover: hover) and (pointer: fine) { .work-filter button:hover { color: var(--fg); } }
+.work-filter button[aria-pressed='true'] .work-filter-n { color: color-mix(in srgb, var(--bg) 60%, var(--fg)); }
+@media (hover: hover) and (pointer: fine) { .work-filter button:not([aria-pressed='true']):hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 13%, transparent); } }
 .work-filter button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-.work-view { flex: none; display: flex; gap: 2px; padding: 2px; background: var(--surface); }
+/* Phones: the tabs stay on one line and scroll sideways, fading out at the right edge so the cut-off one reads as "more" */
+@media (max-width: 640px) {
+  .work-filter button { height: 32px; padding: 0 12px; font-size: 14px; gap: 6px; }
+  .work-filter-n { font-size: 12px; }
+  .work-filter { margin-right: -4px; padding-right: 24px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+}
+.work-view { flex: none; display: flex; gap: 2px; padding: 2px; background: color-mix(in srgb, var(--fg) 7%, transparent); }
 .work-view button { display: grid; place-items: center; width: 28px; height: 24px; border: 0; background: none; color: var(--muted); cursor: pointer; transition: color .2s, background .2s; }
 .work-view button[aria-pressed='true'] { background: var(--bg); color: var(--fg); }
 .work-view svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
@@ -1145,7 +1158,6 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 .work-masonry-col { display: flex; flex-direction: column; gap: var(--mg); min-width: 0; }
 .card-link { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .card-link.is-soon { cursor: default; }
-.card-link.is-soon .card-cap { display: none; } /* the empty cover already says what it is */
 .card-media { position: relative; display: block; overflow: hidden; background: var(--surface); }
 .card-media :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.04; transition: scale 1s var(--ease); }
 .card.is-in .card-media :is(img, video) { scale: 1; }
@@ -1153,18 +1165,29 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 /* Touch: the name and date under the cover */
 .card-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 2px 4px; }
 .card-name { font-size: 16px; font-weight: 500; letter-spacing: -.01em; color: var(--fg); }
-.card-name.is-external::after { content: ' ↗'; font-weight: 350; opacity: .6; }
-.card-when { font-size: 14px; color: var(--muted); white-space: nowrap; }
-/* Mouse: they fade in over the bottom of the cover on hover, on a soft dark fade */
+.card-when { font-weight: 350; color: var(--muted); white-space: nowrap; }
+/* What the card opens, on the right: Case study →, Quick look, Visit site ↗, Watch demo ↗ */
+.card-opens { font-size: 14px; color: var(--text); white-space: nowrap; }
+/* Nothing to open yet: a badge on the cover, always showing, and the card doesn't react */
+.card-badge {
+  position: absolute; top: 12px; left: 12px; z-index: 1; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px;
+  background: rgb(0 0 0 / .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 350 13px/1 var(--sans);
+}
+/* Mouse: they fade in over the bottom of the cover on hover, on a dark blurred band */
 @media (hover: hover) and (pointer: fine) {
   .card-cap {
-    position: absolute; left: 0; right: 0; bottom: 0; padding: 56px 20px 16px;
-    background: linear-gradient(transparent, rgb(0 0 0 / .6)); opacity: 0; transition: opacity .3s var(--ease); pointer-events: none;
+    position: absolute; left: 0; right: 0; bottom: 0; align-items: center; padding: 10px 16px;
+    background: rgb(12 10 8 / .74); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+    opacity: 0; transition: opacity .3s var(--ease); pointer-events: none;
   }
+  .card-name { font-size: 15px; }
+  .card-opens { font-size: 13px; }
   .card-name { color: #fff; }
-  .card-when { color: rgb(255 255 255 / .75); }
+  .card-when { color: rgb(255 255 255 / .7); }
+  .card-opens { color: #fff; }
   .card-link:is(:hover, :focus-visible) .card-cap { opacity: 1; }
   .card-link:not(.is-soon):hover .card-media :is(img, video) { scale: 1.03; }
+  .has-cursor .card-link[data-cursor] .card-cap { display: none; }
 }
 .card-link:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 html.is-scrolling .work-masonry { pointer-events: none; }
@@ -1181,10 +1204,11 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 .peek-panel::before, .card-empty { border-radius: inherit; }
 @media (max-width: 640px) { .cs-table { border-radius: 0; } .cs-table tr { border-radius: var(--radius); } }
 .card-link:focus-visible { border-radius: var(--radius); }
-@media (hover: hover) and (pointer: fine) { .card-cap { border-radius: 0 0 var(--radius) var(--radius); } }
+/* Mouse: the card clips the band to the cover's corners (one edge, no light rim where two roundings meet) */
+@media (hover: hover) and (pointer: fine) { .card-link { border-radius: var(--radius); overflow: hidden; } }
 /* The cursor previews open with rounded corners too */
 .float-preview .float-preview-frame { border-radius: var(--radius); clip-path: inset(50% 50% 50% 50% round var(--radius)); }
 .float-preview.is-open .float-preview-frame { clip-path: inset(0 0 0 0 round var(--radius)); }
 /* Small controls */
-.work-view { border-radius: var(--radius-sm); }
-.work-view button { border-radius: 6px; }
+.work-view { border-radius: 999px; padding: 3px; }
+.work-view button { border-radius: 999px; width: 32px; height: 28px; }
