@@ -472,7 +472,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   'mesa-brand': {
     locked: true,
     parent: 'mesa',
-    siblings: ['mesa-product', 'mesa-system'],
+    siblings: ['mesa-product'],
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
     scope: ['Brand story', 'Logo', 'Colour and type', 'Guidelines'],
@@ -574,7 +574,9 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: 'Did it work?',
         blocks: [
           { kind: 'p', text: "The mark and Oxide went public on Mesa's LinkedIn on 18 November and on X the next day, and they haven't changed since. The same colours, written as tokens, now run the product and the landing page. Neither has launched yet, so there's no outside reaction to measure." },
+          { kind: 'p', text: "Inside the team, the reaction came first. At the 13 November review Daniel said the process had given the brand a depth it had been missing. On 18 November he locked the logo and said he'd never seen anyone use a colour like Oxide. The next day, once the new mark was up in Slack, Collin said the rebrand had an AI-lab feel and that the Oxide was growing on him." },
           { kind: 'table', head: ['What', 'When'], rows: [
+            ['First day in Mesa\'s Slack, brand sprint starts', '11 November'],
             ['Three directions shared', '12 November'],
             ['Brand review with the founders', '13 November'],
             ['Logo and Oxide locked', '18 November'],
@@ -582,20 +584,20 @@ export const caseStudies: Record<string, CaseStudy> = {
             ['The mono typeface out', '7 December'],
             ['Sand out, neutral greys in', '8 December'],
           ] },
-          { kind: 'todo', text: "Your start date. Slack shows 11 November, the offer letter is dated 4 November, and Mesa's 6 November site already lists you." },
-          { kind: 'todo', text: "The founders' reactions, if they're OK being quoted. Collin wrote in #general on 19 November that the Oxide was growing on him and that it gave off \"ai lab vibes\"; Daniel called Oxide \"nice dirt\" on 18 November. Ask both before this goes to main." },
         ],
       },
       {
         title: "What I'd tell another designer",
         blocks: [
-          { kind: 'todo', text: "Yours to write. A line from the 13 November review may be it, if it's yours (the meeting notes can't tell your voice from Collin's there): for tech logos, you need the story in place first, so when you make something abstract you can tie it back to the brand." },
+          { kind: 'p', text: "Put the story in place before you draw anything. A tech logo nearly always ends up abstract, and the story is what lets you tie an abstract shape back to the company. Mesa's mark holds up because the name already meant something: flat on top, with a view of everything." },
+          { kind: 'p', text: "Pick a colour that belongs to you, not to the category. Most software in this space is white and blue, and I wanted Mesa to look \"unlike all these white and blue and [boring] companies\". Oxide was the bet, and it hasn't changed since." },
+          { kind: 'p', text: "Then protect it. When off-brand posts started going out in December, my answer was \"no [nonsense] esp if we want to sell this as the best\" and \"quality > quantity FOREVER\". Most of a brand is what you refuse to put out." },
           { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
         ],
       },
     ],
   },
-  // Mesa's own page: who Mesa is, what I do there, and its three stories (mesa-brand, mesa-product, mesa-system).
+  // Mesa's own page: who Mesa is, what I do there, and its two stories (mesa-product, mesa-brand).
   // Every date below is from those pages.
   mesa: {
     locked: true,
@@ -613,14 +615,14 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
     overview: [
       "Land teams in oil and gas buy, hold and sell mineral rights on the strength of old paperwork: leases, deeds, division orders. Mesa answers questions about that paperwork and shows the page behind every answer. I joined in November 2026 as its first design hire.",
-      "I'm its only designer, and I ship what I design. The work came in three waves, each one testing the last. The brand came first. Then I built the app's front end and the landing page in code, and they showed where the brand was wrong. Then I built the design system that keeps both from drifting, with tests that fail when new code breaks a rule. Each wave is its own case study below.",
+      "I'm its only designer, and I ship what I design. The work came in three waves, each one testing the last. The brand came first. Then I built the app's front end and the landing page in code, and they showed where the brand was wrong. Then I built the design system that keeps both from drifting, with tests that fail when new code breaks a rule. The brand is one story below. The product, the landing page and the design system are the other, because each grew out of the one before it.",
     ],
     sections: [
       {
         title: 'The brand first, then everything in code',
         nav: 'Case studies',
         blocks: [
-          { kind: 'studies', ids: ['mesa-brand', 'mesa-product', 'mesa-system'] },
+          { kind: 'studies', ids: ['mesa-product', 'mesa-brand'] },
         ],
       },
       {
@@ -656,30 +658,30 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     ],
   },
-  // Draft on the case-study-lab branch, one of Mesa's three stories (the page 'mesa' leads to them). Built from
-  // ~/Portfolio/mesa-work-log/ (research/interactions.md, meetings.md, slack.md). Chris's words are quoted as typed;
-  // teammates are paraphrased. Collin has to OK what can be shown: the product and the landing page haven't launched.
+  // Draft on the case-study-lab branch, Mesa's design engineering story (the page 'mesa' leads to it and the rebrand).
+  // Built from ~/Portfolio/mesa-work-log/ (research/interactions.md, design-system-local.md, design-system-sources.md,
+  // meetings.md, slack.md). Chris's words are quoted as typed; teammates are paraphrased.
   'mesa-product': {
     locked: true,
     parent: 'mesa',
-    siblings: ['mesa-brand', 'mesa-system'],
+    siblings: ['mesa-brand'],
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
-    scope: ['Front end, in code', 'Interaction design', 'Landing page, in code'],
+    scope: ['Front end, in code', 'Landing page, in code', 'Design system', 'Interaction design'],
     date: 'Nov 2026 → Present',
     type: 'Document software for oil and gas land teams',
     hero: '',
     coverDemo: 'answer',
-    headline: "Land teams don't trust a number they can't trace, so I built every answer in Mesa to show its page",
+    headline: "I designed Mesa's product and shipped it in code, then built the design system that stops AI from undoing it",
     highlights: [
       { value: '1 click', label: 'from any claim in an answer to the page it came from' },
-      { value: '6 calls', label: 'on one answer card, each changing one thing' },
-      { value: '8', label: 'micro-interactions, each written down with its timing' },
-      { value: '3 speeds', label: 'and one curve for every new move in the app' },
+      { value: '71', label: "of my commits in the app's main branch, and 104 on the landing page" },
+      { value: '10', label: 'design rules a test can fail' },
+      { value: '1,897', label: 'old rule breaks, frozen so the count only goes down' },
     ],
     overview: [
       "Mesa reads the leases, deeds and division orders that oil and gas land teams work from, and answers questions about them. I designed its front end and its landing page and shipped both in code: 71 of my commits are in the app's main branch, and 104 of the landing page's 298 are mine.",
-      "I cared about two things most: whether people could trust an answer enough to act on it, and whether the app felt careful in the half second after every click. This is how I designed both, with the notes I typed while I did.",
+      "I cared about three things: whether people could trust an answer enough to act on it, whether the app felt careful in the half second after every click, and whether any of that would survive AI tools writing most of the code. The first half of this story is the product. The second half is the design system I built so the product would stay that way, with tests that fail when new code breaks a rule.",
     ],
     sections: [
       {
@@ -697,7 +699,6 @@ export const caseStudies: Record<string, CaseStudy> = {
           ] },
           { kind: 'p', text: "A new version took minutes, so most of my job was turning versions down. This is the same answer card through six calls, in the order I made them. Each one changes one thing." },
           { kind: 'stage', demo: 'process', caption: 'One card, six calls. The quotes are what I said at the time.' },
-          { kind: 'todo', text: "What Collin is OK showing here. The product screens and the landing page are still unreleased. The recordings below show both, including the nav's full menu (Lead lists, Benchmarks, and the featured report card) and the hero film's first-day screens. Recorded on sample data, with teammates' names and photos hidden." },
         ],
       },
       {
@@ -733,7 +734,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   --mesa-ease: cubic-bezier(0.15, 0.35, 0.05, 1);
   --mesa-t-fast: 120ms;  /* hover, press, colour, small toggles */
   --mesa-t-base: 200ms;  /* menus, popovers, chips, list items arriving */
-  --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Fast for hover and press, base for menus, slow for panels. Exits fade, at three quarters of the time. Anything else fails the design check (the design system story covers it).' },
+  --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Fast for hover and press, base for menus, slow for panels. Exits fade, at three quarters of the time. Anything else fails the design check, which the second half of this story covers.' },
         ],
       },
       {
@@ -761,56 +762,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
       },
       {
-        title: 'Did it work?',
-        blocks: [
-          { kind: 'p', text: "Too early to say from the outside. Neither the app nor this landing page has launched, so no customer has used them yet. What I can show is what made it into the product. The clean-up from 8 and 9 December (the grey ground, one page header, the cover that folds, the sidebar rows, the menus) reached the app's main branch on 9 December. The upload controls and the design system followed on 14 December." },
-          { kind: 'p', text: "On 14 December Collin called the app basically done apart from small things like settings. The same day I wrote down what I still wanted from it: \"i wanna dial in some interactions and the software until its all good, ik the logo needs to be done, and the landing page showing the features better\"." },
-          { kind: 'p', text: "What isn't done: in a few places, mostly the inbox, you can open a document and still not see its scan, which breaks the whole promise of proof one click away. Collin's original motion still runs at timings outside the three speeds. The design check lets those stay until someone moves them, and stops any new ones." },
-          { kind: 'table', head: ['What', 'Count'], rows: [
-            ["My commits in the app's main branch", '71'],
-            ["My commits on the landing page's development branch", '104 of 298'],
-          ] },
-        ],
-      },
-      {
-        title: "What I'd tell another designer",
-        blocks: [
-          { kind: 'todo', text: "Yours to write, in your own words. Things you said that might start it: \"quality > quantity FOREVER\" (7 Dec), \"chat bots like ultimately always look the same no matter how hard you try\" (23 Nov), and that competitors build huge agent workflows with \"no human loop at all\" (5 Dec)." },
-          { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
-        ],
-      },
-    ],
-  },
-  // Draft on the case-study-lab branch, one of Mesa's three stories (the page 'mesa' leads to them). Built from
-  // ~/Portfolio/mesa-work-log/ (mesa-work-log.md, and research/design-system-local.md, design-system-sources.md: Slack,
-  // sessions, commits, Figma). Chris's words are quoted as typed; teammates are paraphrased.
-  'mesa-system': {
-    locked: true,
-    parent: 'mesa',
-    siblings: ['mesa-brand', 'mesa-product'],
-    role: ['Founding Design Engineer', 'Mesa'],
-    team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
-    scope: ['Design system', 'Design tokens', 'Tests for design rules', 'Figma library'],
-    date: 'Nov → Dec 2026',
-    type: 'Document software for oil and gas land teams',
-    hero: '',
-    coverDemo: 'guard',
-    headline: "AI wrote most of Mesa's code, so I turned my taste into a design system that checks itself",
-    highlights: [
-      { value: '1 night', label: 'from one markdown file to a system with tests and tokens; Figma followed the next day' },
-      { value: '10', label: 'design rules a test can fail' },
-      { value: '1,897', label: 'existing rule breaks, frozen so the count only goes down' },
-      { value: '51', label: 'colour tokens, light and dark, named the same in code and Figma' },
-    ],
-    overview: [
-      "AI tools type most of Mesa's code, and I'm the one who decides how it should look and move. The demo above is where this story ends: one of Mesa's design rules, running on a line of code you can edit. With AI doing the typing, my taste only counted if it was written where the AI would read it, and checked where it couldn't be skipped.",
-      "A month in, I put it in four words in our team chat: \"im just a taste.md\". This is how that one file became a design system with tests, over five weeks and one long evening.",
-    ],
-    sections: [
-      {
         title: 'My taste lived in one markdown file, and for a while that worked',
-        nav: 'Taste.md',
+        nav: 'One doc',
         blocks: [
+          { kind: 'p', text: "By the end of November, AI tools were typing most of Mesa's code, and I was the one deciding how it should look and move. My taste only counted if it was written where the AI would read it, and checked where it couldn't be skipped. When Collin joked in our tech channel that I was basically a subagent, I wrote back \"im just a taste.md\". It was a joke, and it was also the job." },
           { kind: 'p', text: "On 19 November I wrote Mesa's first design system as a single markdown file: tokens, colour, type, corners, components, and the patterns that make an answer trustworthy, like a cited value with its source card. I wrote it for whoever built the landing page's product shots next, a person or an AI. Values the founders had signed off were marked agreed and the rest proposed, so anyone could build from it before every decision was made." },
           { kind: 'p', text: "Five rules sat at the top, among them \"White is the only ground.\" and \"Only Oxide acts.\" (Oxide is the brand red.)" },
           { kind: 'p', text: "Five days later Collin pointed his own AI at the file. The screen came back with the headline face the doc named, and his first thought was that the AI had picked a font at random. \"that design system doc doing work,\" I wrote back. \"im so suprised it never falls apart.\"" },
@@ -888,7 +843,10 @@ export const caseStudies: Record<string, CaseStudy> = {
             { text: 'same names, other mode', to: [55.5, 6.5], at: 76 },
           ] },
           { kind: 'image', src: '/work/mesa/figma-components.jpg', caption: 'The Figma components built on those variables: nine sets, 73 variants, on sample data' },
-          { kind: 'p', text: "The guard has ten rules. Nine are patterns, and they're the ones running at the top of this page, copied from the test file: edit the line, or pick another. The tenth asks Tailwind's own compiler whether a class exists, so it needs the real build." },
+          { kind: 'p', text: "The guard has ten rules. Nine are patterns, and they're running below, copied from the test file: it types four lines a designer or an AI might write, and you can click in and write your own. The tenth asks Tailwind's own compiler whether a class exists, so it needs the real build." },
+          { kind: 'stage', demo: 'guard', caption: "Nine of the guard's ten rules, live, as they're written in the test file", notes: [
+            { text: 'click in and type your own', to: '.gd-editor', x: 72, at: 80 },
+          ] },
           { kind: 'code', file: 'apps/web/tests/designGuard.test.ts', code: `  {
     id: "raw-colour",
     rule: "Writes a colour by hand (hex, rgb(), hsl()). Use a token from tokens.css.",
@@ -906,10 +864,13 @@ export const caseStudies: Record<string, CaseStudy> = {
       {
         title: 'Did it work?',
         blocks: [
-          { kind: 'p', text: "Mostly. The system is in the team's main development branch. Mesa's company spec, which Collin keeps, lists the design system and its guard under my name, and tells every AI agent to run the guard before merging." },
-          { kind: 'p', text: "The real test came two days later, when the next big feature, a map, tripped the guard on its style names. The fix was to teach the guard those names, not to switch it off, and no number in the baseline has gone up since." },
-          { kind: 'p', text: "What isn't done: the check still runs by hand, not on every pull request, so on 14 December one hand-typed white slipped in. Running it on every pull request was the first thing I asked for, and it's still open." },
+          { kind: 'p', text: "Too early to say from the outside. Neither the app nor the landing page has launched, so no customer has used them yet. What I can show is what made it into the product. The clean-up from 8 and 9 December (the grey ground, one page header, the cover that folds, the sidebar rows, the menus) reached the app's main branch on 9 December. The upload controls and the design system followed on 14 December." },
+          { kind: 'p', text: "Mesa's company spec, which Collin keeps, lists the design system and its guard under my name, and tells every AI agent to run the guard before merging. Its real test came two days after that night, when the next big feature, a map, tripped the guard on its style names. The fix was to teach the guard those names, not to switch it off, and no number in the baseline has gone up since." },
+          { kind: 'p', text: "On 14 December Collin called the app basically done apart from small things like settings. The same day I wrote down what I still wanted from it: \"i wanna dial in some interactions and the software until its all good, ik the logo needs to be done, and the landing page showing the features better\"." },
+          { kind: 'p', text: "What isn't done: in a few places, mostly the inbox, you can open a document and still not see its scan, which breaks the whole promise of proof one click away. Collin's original motion still runs at timings outside the three speeds; the guard lets those stay until someone moves them, and stops any new ones. And the guard still runs by hand, not on every pull request, so on 14 December one hand-typed white slipped in. Running it on every pull request was the first thing I asked for, and it's still open." },
           { kind: 'table', head: ['What', 'Count'], rows: [
+            ["My commits in the app's main branch", '71'],
+            ["My commits on the landing page's development branch", '104 of 298'],
             ['Colour contrast pairs checked, light and dark', '54, three still short'],
             ['Sample screens under pixel and accessibility checks', '12'],
             ['Figma component variants', '73'],
@@ -919,10 +880,11 @@ export const caseStudies: Record<string, CaseStudy> = {
       {
         title: "What I'd tell another designer",
         blocks: [
-          { kind: 'p', text: "If AI is building your product, it will build from whatever it can find, including everything you already decided against. Deleting the old files was as much design work as making the new ones." },
-          { kind: 'p', text: "Write the decision down the night you make it, with the date and the reason. Then put it somewhere a test can read it, because a doc only works when someone opens it." },
+          { kind: 'p', text: "Don't sell the AI. Land teams aren't buying a chatbot, they're buying something they can check. I said it in our marketing channel in November: \"they dont really sell it as ai they sell it as software\", because \"were dealing with not light paperwork / so like they really gotta trust and be able to see everything\"." },
+          { kind: 'p', text: "Chat bots \"ultimately always look the same no matter how hard you try\", so don't spend your design on the chat. Spend it around the chat: the proof under every answer, the first three steps, the half second after a click." },
+          { kind: 'p', text: "Keep a person in the loop. A lot of our competitors are setting up huge agent workflows, and as I put it on a call in December, \"there's no human loop at all\". Mesa's bet is the opposite: you see the page, you make the call." },
+          { kind: 'p', text: "If AI is building your product, it will build from whatever it can find, including everything you already decided against. Deleting the old files was as much design work as making the new ones. Write each decision down the night you make it, with the date and the reason, then put it somewhere a test can read it, because a doc only works when someone opens it." },
           { kind: 'p', text: "And take the AI's recommendations seriously, but not automatically. Of the eight it gave me that night, the one I overruled, keeping each surface's own icons, is the call I'd defend hardest." },
-          { kind: 'todo', text: "These three paragraphs are drafted in your voice from what you said that night. Rewrite them in your own words before this ships." },
           { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
         ],
       },

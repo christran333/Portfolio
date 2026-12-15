@@ -11,8 +11,11 @@ import { caseStudies } from './caseStudies'
 import { profile, projects } from './data'
 
 // "/" → work, "/exploration" → exploration, "/info" → info, "/work/<id>" → that case study (unknown ids fall back to work)
+// Old case-study addresses that now live inside another one
+const MOVED: Record<string, string> = { 'mesa-system': 'mesa-product' }
 const pageFor = (path: string) => {
-  const id = path.match(/^\/work\/([\w-]+)\/?$/)?.[1]
+  const raw = path.match(/^\/work\/([\w-]+)\/?$/)?.[1]
+  const id = raw && (MOVED[raw] ?? raw)
   if (id && caseStudies[id]) return { page: 'case' as const, id }
   const clean = path.replace(/\/$/, '')
   if (clean === '/info') return { page: 'info' as const, id: '' }
