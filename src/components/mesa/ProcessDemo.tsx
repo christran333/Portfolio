@@ -6,8 +6,8 @@ import './process.css'
 // caption says what changed and why (quotes are Chris's own words from the work log). Steps through while on screen;
 // pick any step to stop there. The structure follows Benji Taylor's stepped figures on benji.org/stageshow.
 const STEPS = [
-  { name: 'Sketch', say: 'Low fidelity first: the answer, the number and where it came from, before any colour.' },
-  { name: 'Glass', say: 'A frosted glass card over colour. My call: “Back to flat.”' },
+  { name: 'Sketch', say: 'Low fidelity first: the answer, the number and where it came from, before any color.' },
+  { name: 'Glass', say: 'A frosted glass card over color. My call: “Back to flat.”' },
   { name: 'Sand', say: 'Flat, but on the warm sand of the first brand. “Feels tacky.”' },
   { name: 'Neutral', say: 'Neutral greys, a white card, a hairline edge and a tight shadow. The numbers were still in a mono face: “so ugly.”' },
   { name: 'Type', say: 'One typeface with even-width digits, and “Page 3”, never “p.3”. No shorthand.' },

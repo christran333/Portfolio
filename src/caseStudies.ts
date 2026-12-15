@@ -12,6 +12,7 @@ const S = '/work/scout/'
 const T = '/work/tactile/'
 const P = '/work/priority/'
 const F = '/work/fit-check/'
+const B = '/work/mesa-brand/'
 
 export type Card = { title: string; body?: string; points?: string[] }
 
@@ -23,6 +24,10 @@ export type Note = { text: string; to: [number, number] | string; side?: 'top' |
 // One screen recording: an mp4 with a same-named .jpg poster beside it. size is the video's pixel size; wide takes the
 // whole row (the others share one, sized so they match in height)
 export type Clip = { src: string; size: [number, number]; title: string; text: string; credit?: string; wide?: boolean; focus?: string; crop?: string; notes?: Note[] } // focus: object-position for the phone crop of a wide clip; crop: its aspect there (default 4 / 3)
+
+// One picture in a labelled set (components/Plates): `label` reads bright, `sub` after it in grey. pos: object-position
+// when the set is cropped to one ratio
+export type Plate = { src: string; label: string; sub?: string; pos?: string }
 
 export type Block =
   | { kind: 'p'; text: string }
@@ -42,8 +47,11 @@ export type Block =
   | { kind: 'todo'; text: string } // a gap only Christopher can fill; shows as a dashed box so it can't ship unnoticed
   | { kind: 'clips'; items: Clip[] } // screen recordings of real interactions, two to a row unless wide (components/Clips)
   | { kind: 'studies'; ids: string[] } // cards that open other case studies (a company's own page lists its stories this way)
+  | { kind: 'plates'; items: Plate[]; columns?: 2 | 3 | 4 | 5; ratio?: string; contain?: boolean; pair?: boolean; caption?: string } // a labelled set of pictures; ratio crops them all to one shape
+  | { kind: 'compare'; before: string; after: string; labels: [string, string]; ratio?: string; caption?: string; notes?: Note[] } // two versions of one picture under a divider you drag
+  | { kind: 'prompt'; tool: string; date: string; text: string; mark?: string[]; caption?: string } // a prompt exactly as sent to an image model; `mark` phrases read brighter
 
-export type StageDemo = 'answer' | 'upload' | 'brand' | 'process' | 'hero' | 'guard' | 'corners' | 'motion' | 'micro' | 'layers' | 'palette' | 'night' | 'rules' | 'ratchet'
+export type StageDemo = 'answer' | 'upload' | 'process' | 'hero' | 'guard' | 'corners' | 'motion' | 'micro' | 'night' | 'rules' | 'ratchet'
 
 // `title` can be a full statement ("Volume isn't value"); `nav` is the short label for the side nav.
 // When `nav` is set the title renders as a sentence-case heading instead of a small label.
@@ -466,122 +474,299 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 
 
-  // Draft on the case-study-lab branch. Sourced from ~/Portfolio/mesa-work-log/research/ (meetings.md, slack.md,
-  // figma.md): Chris's own words are quoted; teammates are paraphrased, never quoted, until they agree. Images come
-  // from the "Rebranding Mesa" Figma file.
+  // Mesa's rebrand, one of its two stories (the other is the product and design system, 'mesa-product').
+  // Sourced from ~/Portfolio/mesa-work-log/research/ (local.md, meetings.md, slack.md, figma.md): Chris's own words are
+  // quoted as said or typed; teammates are paraphrased. Every picture is a real file: slides exported from the
+  // "Rebranding Mesa" Figma file, Chris's Midjourney runs (prompts read from the files' own metadata), the 18 November
+  // landing mocks re-rendered from their HTML, and the landing page itself (dev, 11 December) captured running.
   'mesa-brand': {
     group: 'Mesa',
     siblings: ['mesa-product'],
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
-    scope: ['Brand story', 'Logo', 'Colour and type', 'Guidelines'],
-    date: 'Nov 2026',
+    scope: ['Brand story and directions', 'Logo, color and type', 'Generated photography', 'Landing page, in code'],
+    date: 'Nov → Dec 2026',
     type: 'Rebrand of a document software startup for oil and gas',
-    hero: '/work/mesa-brand/lockup-photo.jpg',
-    headline: 'Most AI brands sell magic. I\u00a0built Mesa\'s brand around proof',
+    hero: B + 'lockup-photo.jpg',
+    headline: 'Most AI brands sell magic. I built Mesa\'s brand around proof',
+    highlights: [
+      { value: '7 days', label: 'from the intake form to a locked logo and color' },
+      { value: '3 → 2 → 1', label: 'moodboards, then directions, then one brand in two layers' },
+      { value: '1', label: 'closed path for the mark, down from five logo concepts' },
+      { value: '5', label: 'regions of oil and gas country in the photography, every one generated to read as film' },
+    ],
     overview: [
-      "I joined Mesa in November 2026 as its first designer. It had a placeholder brand in white and blue that the founders weren't happy with, and a product built on a stock design system. Within a week the logo and the colour were locked, and the brand was on its way into the product.",
-      "I ran it the way I'd run it for a client: the story first, then directions, then the logo, colour and type, then guidelines. The difference is that I stayed, so this page ends where the brand met the real product and had to change.",
+      "I joined Mesa in November 2026 as its first designer. It had a placeholder brand in white and blue that the founders wanted to move on from, and a product built on a stock design system. A week later the logo and the color were locked.",
+      "I ran it the way a studio would: the story first, then moodboards, then two directions, then the logo, color and type. I generated the brand's light and photography myself and added grain until it read as film. Then I stayed to build the landing page, so this story ends where the brand met real screens and had to change.",
     ],
     sections: [
       {
-        title: 'I asked the founders what Mesa should feel like before drawing anything',
-        nav: 'The brief',
+        title: 'I wrote down what Mesa should feel like before I drew anything',
+        nav: 'The story',
         blocks: [
-          { kind: 'image', src: '/work/mesa-brand/before.jpg', caption: "Mesa the week I started: Mesa blue and a mountain mark, loaded into the brand lab I built to compare directions" },
-          { kind: 'p', text: "I wrote an intake form and had both founders fill it in. Their answers pulled two ways: one wanted Mesa to feel premium and state of the art, the other trustworthy, plain-spoken and calm. I didn't pick a side. I wrote a voice that holds both: confident, trustworthy, plain-spoken, premium, calm, dependable, thorough, clear-sighted and transparent." },
-          { kind: 'p', text: "Transparent was the one that mattered. Land teams already have tools that take documents in and hand answers back with no way to check them. At our brand review on 13 November I called it \"the winning pitch\": Mesa is \"completely transparent like you see everything.\"" },
-          { kind: 'p', text: "The story came from the name. A mesa is flat on top and steep on its sides, and from the top you can see the whole landscape at once. That's what Mesa gives a land team buried in leases, deeds and division orders: one view, where every number can be traced to the page it came from." },
+          { kind: 'p', text: "This is the mark I inherited and the one I replaced it with. The work between them started with a plan and a form." },
+          { kind: 'plates', columns: 2, items: [
+            { src: B + 'logo-before.jpg', label: 'Before.', sub: 'The mark and the blue I inherited' },
+            { src: B + 'logo-after.jpg', label: 'After.', sub: 'One closed shape in Deep Oxide, with the wordmark in ABC Areal' },
+          ] },
+          { kind: 'p', text: "I planned ten days, modeled on Primary Studio's two-week brand sprint, and wrote three rules into the plan: \"Mood boards are basically design.\" \"Show up opinionated. Two distinct directions at the mood board stage, one answer at the brand stage.\" \"Decide live.\"" },
+          { kind: 'p', text: "Then I wrote an intake form, eight questions on the business, the feel and the inspiration, and two of the founders filled it in. Their answers pulled two ways: one wanted Mesa to feel premium and state of the art, the other trustworthy, plain-spoken and calm. I wrote a voice that holds both." },
+          { kind: 'gallery', columns: 2, images: [B + 'story-voice.jpg', B + 'story-mission.jpg'], caption: 'The voice and the mission, from the exploration deck I presented on 13 November' },
+          { kind: 'p', text: "Transparent was the word that mattered. Land teams already have tools that take documents in and hand answers back with no way to check them. Presenting that deck on 13 November, I called it \"the winning pitch\": Mesa is \"completely transparent like you see everything.\"" },
+          { kind: 'p', text: "The story came from the name. A mesa is flat on top and steep on its sides, and from the top you can see the whole landscape at once. I called it \"the commanding view\". For a land team the landscape is its leases, deeds and division orders, and the view is every number traced to the page it came from." },
+          { kind: 'image', src: B + 'story-story.jpg', caption: 'The story slide. Its last paragraph became the brief for everything visual.' },
         ],
       },
       {
-        title: 'Three directions, and I dropped the first one myself',
+        title: 'I made three moodboards and cut the first one at the review',
+        nav: 'Moodboards',
+        blocks: [
+          { kind: 'p', text: "I meant the rule about mood boards. Over two days I collected 37 references of desert, the West and light on Are.na, and nine more of topographic maps and survey drawings, then cut them into three boards." },
+          { kind: 'image', src: B + 'moodboard-0.jpg', caption: 'Moodboard 0, the desert. These are references I collected, not my pictures.' },
+          { kind: 'p', text: "I called the first one direction zero. Presenting it, I said why it was out: \"it was like too like generic.\" Red rock and a horizon could belong to anybody. It \"reminds me of like a biking company or like a camping\" brand, not software that reads leases." },
+          { kind: 'image', src: B + 'moodboard-1.jpg', caption: 'Moodboard 1, the last hour of sun: low light, long shadows, flare and grain' },
+          { kind: 'image', src: B + 'moodboard-2.jpg', caption: 'Moodboard 2, the survey: contour maps, plats, cross-sections and field drawings' },
+          { kind: 'p', text: "The second board is a feeling: standing somewhere high while the light rakes across the land and shows all of it. The third is a way of drawing: the maps and plats this industry has trusted for a hundred years. Those became the two directions." },
+        ],
+      },
+      {
+        title: 'Both directions were running on a real page the day I wrote them',
         nav: 'Directions',
         blocks: [
-          { kind: 'p', text: "On 12 November I shared three directions. Direction zero was a desert horizon, and I dropped it before anyone else could. It was too generic: every company already called Mesa reaches for a mountain." },
-          { kind: 'image', src: '/work/mesa-brand/other-mesas.jpg', caption: 'Other companies called Mesa, from my research board. Nearly every one is a mountain.' },
-          { kind: 'p', text: "The other two were strong and opposite. Terrain and Horizon Light sold the feeling: standing on the mesa in the last hour of sun, everything below visible, nothing hidden. Survey & Topography sold the proof: the same land as a surveyor sees it, in lines, layers and coordinates. Contour lines were already on Mesa's old site as decoration; this direction gave them a job." },
+          { kind: 'gallery', columns: 2, images: [B + 'direction-1.jpg', B + 'direction-2.jpg'], caption: 'The two directions as I wrote them up on 12 November' },
+          { kind: 'p', text: "I didn't want anyone judging a direction from a slide, me included. The same day I asked for \"one super screen\" with \"sliders for everything\": a lab build of the landing page where every color and type value was a slider, with 18 font pickers and one preset per direction. By that evening both directions were running on the page, side by side." },
+          { kind: 'plates', columns: 2, items: [
+            { src: B + 'applied-terrain.jpg', label: 'Direction 1 on the page.', sub: 'Terrain and Horizon Light, with the sliders open' },
+            { src: B + 'applied-survey.jpg', label: 'Direction 2 on the page.', sub: 'Survey & Topography, with a contour map I had made up' },
+          ] },
+          { kind: 'p', text: "Seeing it on the page is what made me doubt it. The contour map looked right and meant nothing, and I typed: \"does the topography actually relate to what were working on like does that really display whats going on?\" The answer was no, so I replaced the made-up terrain with a unit plat: sections, a tract, and the wells that cross it. It's the drawing a land team actually reads." },
+          { kind: 'image', src: B + 'unit-plat.jpg', caption: 'The unit plat that replaced it, in the lab. Its own caption says it is illustrative and not a real location.' },
+          { kind: 'p', text: "The survey direction didn't survive whole, but one line from its slide did. I wrote it on 12 November, and the headline of this page comes from it:" },
           { kind: 'lead', text: "\"Most AI brands sell magic. Survey sells proof, with the visual language of the people who've always been trusted to measure land.\"" },
         ],
       },
       {
-        title: "I didn't choose. Light became the feeling and survey became the proof",
+        title: 'Light became the feeling and survey became the proof',
         nav: 'Two layers',
         blocks: [
-          { kind: 'p', text: "The founders liked parts of both, and so did I. By 18 November the brief was one brand with two layers. Light leads: the sun beam, golden-hour photography, grain and white space, for marketing, hero moments and empty states. Survey supports: contour and leader lines in thin Oxide, for product screens, citations and data." },
-          { kind: 'p', text: "The mission needed both. \"See every acre clearly\" is the feeling. \"Know where every number came from\" is the proof. Below, the two layers drawn from the guidelines, over the same land." },
-          { kind: 'stage', demo: 'layers', caption: 'The feeling, the proof, and both together. Pick a layer to hold it.' },
-          { kind: 'list', title: 'The rules that keep them from fighting', items: [
-            'One sun beam per view, at most.',
-            'Survey line work stays thin and quiet next to the light.',
-            'White, Mesa Oxide and the type are shared by both.',
+          { kind: 'p', text: "The founders leaned toward the light, with parts of the other boards blended in, and so did I. By 18 November the brief was one brand with two layers. Light leads: the sun beam, golden-hour photography, grain and white space, for marketing, hero moments and empty states. Survey supports: contour and leader lines in thin Oxide, for product screens, citations and data." },
+          { kind: 'image', src: B + 'together.jpg', caption: 'The page of the guidelines that keeps the two layers from fighting, with its three rules at the bottom' },
+          { kind: 'p', text: "The mission needed both. \"See every acre clearly\" is the feeling. \"Know where every number came from\" is the proof." },
+          { kind: 'image', src: B + 'visual-themes.jpg', caption: 'The four visual themes under the two layers: raking light, the commanding view, traced lines and the field record' },
+        ],
+      },
+      {
+        title: 'I generated the light, then added grain until it stopped looking generated',
+        nav: 'Making the light',
+        blocks: [
+          { kind: 'p', text: "I made the photography myself. On 12 November I messaged Collin: \"i think im gonna cop basic model of gpt and midjourney so i can generate some cool assets\". The photography prompts that followed ask for a camera and a film stock, not a style." },
+          { kind: 'p', text: "I started with the light on its own, on pure black, so it could be laid over anything: a starburst, then white shafts, then amber. The third prompt is the second one with everything I didn't like about it written into the list of what to leave out." },
+          { kind: 'plates', columns: 2, ratio: '3 / 2', pair: true, items: [
+            { src: B + 'light-star.jpg', label: 'Starburst.', sub: '17 November, 3:14 pm' },
+            { src: B + 'light-shafts.jpg', label: 'White shafts.', sub: '3:18 pm' },
+            { src: B + 'light-amber.jpg', label: 'Amber, no white.', sub: '3:50 pm. The prompt is below.' },
+            { src: B + 'beam.jpg', label: 'In the brand file.', sub: 'Paler than the amber run, with grain over it. One per view, at most.' },
+          ] },
+          { kind: 'prompt', tool: 'Midjourney', date: '17 November, 3:50 pm', text: 'broad soft shafts of deep amber orange light streaking diagonally across a pure black background, glowing saturated orange light source in the upper right corner bleeding out of frame, no white highlights, rich golden amber core, volumetric rays through haze, analog film light leak, isolated light effect, no subject, no landscape --no white, blown out highlights, lens flare ghosts, blue --ar 3:2 --raw --stylize 50 --v 8.2', mark: ['pure black background', 'no white highlights', 'isolated light effect, no subject, no landscape', 'white, blown out highlights, lens flare ghosts, blue'] },
+          { kind: 'p', text: "Then the land. One prompt, written as a film photograph shot straight into the sun, run over five places: a West Texas basin, an Oklahoma prairie, the rim of a mesa, the top of one, and a grassy bluff. The camera, the film and the light stay the same. Only the land changes." },
+          { kind: 'plates', columns: 3, ratio: '16 / 9', items: [
+            { src: B + 'film-1-west-texas.jpg', label: 'West Texas basin.', sub: '18 November, 2:07 pm' },
+            { src: B + 'film-2-oklahoma.jpg', label: 'Oklahoma prairie.', sub: '2:07 pm' },
+            { src: B + 'film-3-mesa-rim.jpg', label: 'The rim of a mesa.', sub: '2:24 pm' },
+            { src: B + 'film-4-top-of-mesa.jpg', label: 'From the top.', sub: '2:26 pm' },
+            { src: B + 'film-5-bluff.jpg', label: 'A grassy bluff.', sub: '2:27 pm' },
+            { src: B + 'film-pick.jpg', label: 'The pick.', sub: "The rim, re-run on 19 November. This page's cover." },
+          ] },
+          { kind: 'prompt', tool: 'Midjourney', date: '18 November, 2:24 pm', text: 'experimental film photograph shot straight into the sun, enormous blown-out sunburst cresting the rim of a mesa, long streaking rays across the whole frame, prism light leaks and rainbow flare ghosts, overexposed glowing highlights, heavy halation, thick dust haze lit from behind, flat-topped red sandstone mesa rising above an empty scrub plain, golden hour, red oxide and dry amber tones, hazy peach sky, medium format film, Kodak Portra 800 pushed two stops, heavy grain, wide editorial landscape photograph --no people, buildings, text, blue sky --ar 16:9 --stylize 400 --v 8.2', mark: ['shot straight into the sun', 'cresting the rim of a mesa', 'flat-topped red sandstone mesa rising above an empty scrub plain', 'red oxide and dry amber tones', 'Kodak Portra 800 pushed two stops, heavy grain'] },
+          { kind: 'p', text: "At the review that afternoon I said how little of it was the prompt: \"this is like not that much effort into prompts.\" What took the effort came after. Midjourney's pictures come out smooth, and smooth is what gives them away, so every picture gets grain on top: \"the grain is going to be important part to give like depth to everything.\" Later I put the same idea to the team in one line: \"35mm gives it that texture rather than being super like ai (smooth) looking.\"" },
+          { kind: 'compare', before: B + 'grain-off.jpg', after: B + 'grain-on.jpg', labels: ['Straight from Midjourney', 'With grain'], ratio: '16 / 10', caption: 'The photography example from the guidelines, before and after the grain', notes: [{ text: 'drag this', to: [50, 50], at: 64 }] },
+          { kind: 'p', text: "The survey layer got the same treatment from one template. SUBJECT is the only word that changes. The rest pins the drawing down: thin contour lines, one hairline weight, rust ink on white, nothing filled." },
+          { kind: 'prompt', tool: 'Midjourney', date: '18 November, 3:23 pm', text: 'minimal isometric technical line illustration of SUBJECT, drawn entirely in thin topographic contour lines, single uniform hairline weight, rust red-brown ink on a pure white background, wireframe only, no fill, no shading, precise vector diagram, centred with generous empty space around it --no text, labels, numbers, fill, gradient, shadow, 3d render, photo, blue, black --ar 1:1 --raw --edit [my reference image] --stylize 50 --v 8.2', mark: ['SUBJECT', 'drawn entirely in thin topographic contour lines, single uniform hairline weight', 'rust red-brown ink'] },
+          { kind: 'plates', columns: 2, items: [
+            { src: B + 'patterns-1.jpg', label: 'Contour rings.', sub: 'The simplest form of the survey line' },
+            { src: B + 'patterns-2.jpg', label: 'Strata.', sub: 'Stacked blocks drawn only in contour lines' },
           ] },
         ],
       },
       {
-        title: 'Five logos in black, then one tall block',
+        title: 'I drew five logos and we locked the tall block',
         nav: 'Logo',
         blocks: [
-          { kind: 'p', text: "I drew five concepts in black: a mesa throwing off the sun's rays, a crown-like mark with a serif wordmark, a slanted block, an outline arch and a split sun-star. Three made it into the guidelines." },
-          { kind: 'gallery', columns: 3, images: ['/work/mesa-brand/logo-1.jpg', '/work/mesa-brand/logo-2.jpg', '/work/mesa-brand/logo-3.jpg', '/work/mesa-brand/logo-4.jpg', '/work/mesa-brand/logo-5.jpg'], caption: 'The five concepts from my exploration deck' },
-          { kind: 'p', text: "The sun marks had the most character, and I ruled them out myself. By our review on 18 November the blocky sun \"reminds me too much of Claude\", and the serif made the crown look like Claude again. The slanted block was the one Collin and I had each picked on our own: taller, more sleek, a mesa cut down to its flat top and its steep side. We locked it that day." },
-          { kind: 'image', src: '/work/mesa-brand/merch.jpg', caption: 'The block on merch mockups, shown at the 18 November review' },
+          { kind: 'p', text: "Before drawing, I collected every other company called Mesa I could find. Nearly all of them are a mountain, usually a wide one. At the first review I said why I wouldn't draw that: a mesa \"is like it's flat on the top, but it's steep\", and a trapezoid \"is like too wide\"." },
+          { kind: 'image', src: B + 'other-mesas.jpg', caption: 'Other companies called Mesa, from my research board' },
+          { kind: 'p', text: "I drew five concepts in black: a mesa throwing off the sun's rays, a crown-like mark with a serif wordmark, a slanted block, an outline arch and a split sun-star." },
+          { kind: 'plates', columns: 5, items: [
+            { src: B + 'logo-1.jpg', label: 'A mesa throwing off rays.' },
+            { src: B + 'logo-2.jpg', label: 'A crown, with a serif.' },
+            { src: B + 'logo-3.jpg', label: 'A slanted block.' },
+            { src: B + 'logo-4.jpg', label: 'An outline arch.' },
+            { src: B + 'logo-5.jpg', label: 'A split sun-star.' },
+          ], caption: 'The five concepts from the exploration deck' },
+          { kind: 'p', text: "Three went into the guidelines: the block, the sun with its rays, and the crown. At our review on 18 November I said the sun \"reminds me too much of Claude\", and that the crown did too, because of its serif. The block was the one I liked most, and Collin had picked it too. I called it \"kind of taller, more sleek\": a mesa cut down to its flat top and its steep side. Daniel locked it that day." },
+          { kind: 'gallery', images: [B + 'merch-block.jpg', B + 'merch-sun.jpg'], caption: 'The block and the sun on the same six pieces, shown at that review: the block above, the sun below' },
+          { kind: 'p', text: "Then the proportions. I stretched the block wider and lower twice, then went back to the tall one, because a mesa is steeper than a trapezoid makes it look." },
+          { kind: 'plates', columns: 3, items: [
+            { src: B + 'logo-3-v2.jpg', label: 'Wider and lower.' },
+            { src: B + 'logo-3-v3.jpg', label: 'Wider, with a thinner top.' },
+            { src: B + 'logo-3-v4.jpg', label: 'Back to tall.', sub: 'The proportions I kept' },
+          ] },
+          { kind: 'p', text: "A locked mark still isn't a finished one. The first lockup, on 17 November, was built from separate pieces with a seam you could see where they met. I redrew it over the next three days, with a thicker right stem and then the overlaps cleaned out, until it was one closed path that holds at 16 and 32 pixels. My note when it finally worked: \"i think i fixed the random weird overlap shapes\". The latest revision went everywhere on 30 November, and on 14 December the logo was still on my list of things to finish." },
+          { kind: 'plates', columns: 2, items: [
+            { src: B + 'mark-final.jpg', label: 'The mark.', sub: 'One closed path, in Deep Oxide' },
+            { src: B + 'mark-oxide.jpg', label: 'Reversed.', sub: 'White on Mesa Oxide' },
+          ] },
         ],
       },
       {
-        title: 'Oxide, the colour of the ground Mesa is about',
+        title: "Only Oxide acts, and it's the color of the dirt",
         nav: 'Oxide',
         blocks: [
-          { kind: 'p', text: "Colour took three rounds. On 13 November it was amber and copper. On 16 November I was working with what I called a weird crimson brown. By 18 November it was Oxide, #8F4139. I named it for what it is, closer to brick or iron oxide than to a true crimson, because an accurate name helps anyone reading the system, AI coding agents included. And I knew why it worked: \"it really fits well in oil and gas because it reminds me of like the dirt.\"" },
-          { kind: 'p', text: "White comes first. I cut a warm paper colour that day because it looked too similar to Claude, and kept Oxide for the things that act, so the interface stays calm and the one thing to do is obvious." },
-          { kind: 'image', src: '/work/mesa-brand/palette-nov.jpg', caption: 'Land and light, the November palette. "White first. Oxide acts. The light stays in the beam."' },
-          { kind: 'p', text: "Oxide needed one partner, for data. The guidelines give it a single teal, the exact opposite of Oxide on the colour wheel at the same lightness, so in a chart or on a map Oxide is yours and teal is everyone else. Teal is never an action and never the brand. It never sits on Oxide, because at the same lightness the two only reach 1.1:1, and it's never the only difference, so it still works for people who are colour blind." },
-          { kind: 'image', src: '/work/mesa-brand/data-teal.jpg', caption: 'One teal, for data only, from the guidelines' },
+          { kind: 'p', text: "One founder's intake answer was clear: no more white and blue. On 13 November I asked in our design channel, \"what if it was white and something else\". That day the something else was amber and copper. Three days later it was what I called a weird crimson brown. By 18 November it was Oxide, #8F4139." },
+          { kind: 'plates', columns: 2, pair: true, items: [
+            { src: B + 'color-wip-1.jpg', label: 'A deeper Oxide.' },
+            { src: B + 'color-wip-2.jpg', label: 'A slate blue.' },
+            { src: B + 'color-wip-3.jpg', label: 'A brown.' },
+            { src: B + 'color-wip-4.jpg', label: 'Sun.' },
+          ], caption: 'The same buttons and forms four times, to find out what could sit next to Oxide as a second color' },
+          { kind: 'p', text: "None of the four stayed as a second color for buttons. The guidelines keep Sun and Amber for the light and never for a surface, and the reason I wrote down is short: \"Each of those was tried in the mocks and rejected.\" White comes first, \"white first is very important\", and Oxide is kept for the things that act. At the 18 November review I also said I was \"lowkey tossing this paper color just because it looks too similar to Claude\". It's still on the slide below, and the cream and sand around it stayed in the product until 8 December." },
+          { kind: 'image', src: B + 'palette.jpg', caption: 'Land and light, the palette as I presented it on 18 November. "White first. Oxide acts. The light stays in the beam."' },
+          { kind: 'p', text: "I named it for what it is, \"closer to brick or iron oxide than true crimson\", because an accurate name helps anyone reading the system, AI coding agents included. And I knew why it worked: \"it really fits well in like oil and gas because it reminds me of like the dirt.\" The text color is Deep Oxide, not black, \"so the type belongs to the brand colour instead of sitting beside it in neutral black\"." },
+          { kind: 'gallery', columns: 3, images: [B + 'color-primary.jpg', B + 'color-secondary.jpg', B + 'color-gradients.jpg'], caption: 'From the guidelines: white led by Oxide, the two colors of the light, and the one gradient, from Sun through Amber to Oxide' },
+          { kind: 'p', text: "Oxide needed one partner, for data. The guidelines give it a single teal, the opposite of Oxide on the color wheel at the same lightness, so in a chart or on a map Oxide is yours and teal is everyone else's. The page below carries its limits: never an action, never on Oxide, and never the only difference between two things." },
+          { kind: 'image', src: B + 'color-data.jpg', caption: 'The data color page of the guidelines' },
         ],
       },
       {
-        title: 'Three typefaces with one job each, then two',
+        title: 'Each typeface had one job, until the product cut one',
         nav: 'Type',
         blocks: [
-          { kind: 'p', text: "The guidelines gave each face one job. ABC Areal speaks for the brand, Inter does the reading and the work, and Geist Mono carried every number that has to be exact." },
-          { kind: 'image', src: '/work/mesa-brand/type-three.jpg', caption: 'Type, from the November guidelines' },
-          { kind: 'p', text: "Then the type met the product. A screen full of mono numbers next to Inter looked wrong, and on 7 December I cut mono from Mesa entirely: \"the mono numbers are so ugly.\" Exact values now use Inter with even-width digits. Two faces, and no third." },
+          { kind: 'p', text: "The guidelines gave each face one job. ABC Areal speaks for the brand, Inter does the reading and the work, and Geist Mono carried every number that has to be exact. Areal is a rebuild of Arial: plain and familiar, so it reads as confident without decoration. Most people will never notice it, and I said so when I showed it: \"if anyone ever like pays attention to the detail, they will appreciate that\"." },
+          { kind: 'gallery', columns: 2, images: [B + 'type-fonts.jpg', B + 'type-areal.jpg'] },
+          { kind: 'image', src: B + 'type-in-use.jpg', caption: 'Type in use, from the guidelines: one Areal headline a screen at most, and everything else in Inter' },
+          { kind: 'p', text: "Then the type met the product. I took mono out of the product's design doc on 24 November, and it was still on screens two weeks later. A screen full of mono numbers next to Inter looked wrong, and on 7 December I cut it for good, numbers included: \"the mono numbers are so ugly.\" Exact values now use Inter with even-width digits." },
         ],
       },
       {
-        title: 'I stopped polishing guidelines and put the brand to work',
-        nav: 'Applying it',
+        title: 'I stopped polishing guidelines and built the landing page',
+        nav: 'Landing page',
         blocks: [
-          { kind: 'p', text: "Halfway through the guidelines I caught myself: \"I'm looking at the application too much.\" So on 18 November I went straight to a wireframe of the landing page and started applying the brand where it would actually be tested." },
-          { kind: 'image', src: '/work/mesa-brand/site-components.jpg', caption: 'Website components from the guidelines: the email field, buttons, icon tiles and tags, all in Oxide' },
-          { kind: 'p', text: "The first public pieces went up the same week: the new mark on Mesa's LinkedIn page and a new account on X, with a cover built from the light layer." },
-          { kind: 'image', src: '/work/mesa-brand/linkedin-cover.jpg', caption: "Mesa's LinkedIn cover. The photography is generated, then graded with grain." },
-          { kind: 'p', text: "Light came first everywhere. The main interface and the landing page stay white, and Mesa's Dark is an option inside the product. Here is the brand as the product runs it today." },
-          { kind: 'stage', demo: 'brand', caption: 'The brand in the product, light and dark. Copy a colour, or type in the box.' },
+          { kind: 'p', text: "Halfway through presenting the guidelines I caught myself: \"I'm looking at the application too much.\" What I wanted was to \"hop into building out the landing page and then making those like assets and then putting it in there and seeing like what's missing\". The same day I mocked the page twice." },
+          { kind: 'plates', columns: 2, items: [
+            { src: B + 'mock-v1.jpg', label: '18 November, 2:51 pm.', sub: 'A serif headline, pills and a wash of the beam' },
+            { src: B + 'mock-v2.jpg', label: '5:02 pm.', sub: 'Areal, no pills, and the photograph with the product laid over it' },
+          ] },
+          { kind: 'p', text: "The second mock is the brand as written. The light leads at the top and the bottom, and the survey layer carries the white sections between them." },
+          { kind: 'plates', columns: 2, ratio: '2 / 1', pair: true, items: [
+            { src: B + 'mock-v2-survey.jpg', label: 'Contour lines', sub: 'behind a result card' },
+            { src: B + 'mock-v2-grid.jpg', label: 'A section grid', sub: 'in Oxide and data teal' },
+            { src: B + 'mock-v2-source.jpg', label: 'Leader lines', sub: 'from the question to the page it came from' },
+            { src: B + 'mock-v2-close.jpg', label: 'A halftone edge', sub: 'into the closing photograph' },
+          ] },
+          { kind: 'p', text: "That mock set how the page opens: the product over a photograph of the land. On 18 and 19 November I wireframed the whole page around it, with two other ways to open it for comparison." },
+          { kind: 'link', href: '/work/mesa-product', label: 'The wireframes and the build are in the product story' },
+          { kind: 'p', text: "On 26 November Collin moved my lab build into the landing page's repository in place of the old site, and it has been the page we build on since. It hasn't launched. This is how it stands on 11 December, recorded running." },
+          { kind: 'clips', items: [
+            { src: B + 'lp-tour.mp4', size: [1440, 900], wide: true, crop: '1440 / 900', title: 'The landing page, top to bottom.', text: "The hero plays the real product over the view from the mesa. The feature cards and the conflict card each sit on a piece of land, there is one dark band in Deep Oxide, and the page closes on a photograph. Three sections are left out of this recording.", credit: '11 Dec' },
+          ] },
         ],
       },
       {
-        title: 'The brand lost its warmth to the product, but kept its colour',
+        title: 'One film look had to hold over five kinds of oil and gas country',
+        nav: 'Five regions',
+        blocks: [
+          { kind: 'p', text: "At the 18 November review I'd said the first pictures were \"a bit deserty, but the idea is like it can be over anything\". A week later I tested that: one film look over five kinds of oil and gas country. Each prompt asks for a pumpjack, a well site or a well flare somewhere in the frame, small and far off." },
+          { kind: 'plates', columns: 3, ratio: '16 / 9', items: [
+            { src: B + 'region-oklahoma.jpg', label: 'Oklahoma.', sub: 'Winter wheat, and a pumpjack beside a gravel road' },
+            { src: B + 'region-south-texas.jpg', label: 'South Texas.', sub: 'Brush country, sun flaring through live oaks' },
+            { src: B + 'region-north-texas.jpg', label: 'North Texas.', sub: 'Pasture, a creek line, a fence' },
+            { src: B + 'region-north-dakota.jpg', label: 'North Dakota.', sub: 'Snow-dusted prairie at dawn' },
+            { src: B + 'region-permian.jpg', label: 'The Permian.', sub: 'A pumpjack dissolving in heat shimmer' },
+          ] },
+          { kind: 'prompt', tool: 'Midjourney', date: '25 November, 9:27 pm', text: 'red dirt Oklahoma farmland with winter wheat fields, a pumpjack beside a gravel road, wide open sky with soft clouds, warm late afternoon glow, intentional camera motion blur, low sun backlighting, light leaks and soft halation, expired 35mm film, heavy grain, faded warm tones, dreamy and quiet, wide negative space --ar 16:9 --raw --v 8.2', mark: ['intentional camera motion blur, low sun backlighting, light leaks and soft halation, expired 35mm film, heavy grain, faded warm tones, dreamy and quiet, wide negative space'], caption: 'The bright half is word for word the same in all five. The place in front of it is the part I rewrote.' },
+          { kind: 'p', text: "Two of them are on the page now. The South Texas oaks sit behind the conflict card, and the Oklahoma road closes the page." },
+          { kind: 'plates', columns: 2, ratio: '2 / 1', items: [
+            { src: B + 'lp-source.jpg', label: 'The conflict card', sub: 'over the South Texas oaks', pos: '100% 50%' },
+            { src: B + 'lp-close.jpg', label: 'The close', sub: 'over the Oklahoma road' },
+          ] },
+          { kind: 'p', text: "On 4 December I shot the hero again, this time from the top edge of the mesa looking down, and asked for a \"faint grid of dirt lease roads and a few tiny distant pumpjacks on the plain\". It's the story slide as a photograph: the whole landscape at once, with the work in it." },
+          { kind: 'plates', columns: 2, ratio: '16 / 10', items: [
+            { src: B + 'film-hero-dec.jpg', label: 'The view from the top.', sub: '4 December' },
+            { src: B + 'lp-hero.jpg', label: 'In the hero.', sub: 'Behind the product, on sample data', pos: '50% 0%' },
+          ] },
+          { kind: 'plates', columns: 3, items: [
+            { src: B + 'lp-feature-workflows.jpg', label: 'Workflows' },
+            { src: B + 'lp-feature-threads.jpg', label: 'Threads' },
+            { src: B + 'lp-feature-search.jpg', label: 'Search' },
+          ], caption: 'Each feature card opens a page of its own, with the real product on its own ground' },
+        ],
+      },
+      {
+        title: 'The beam had to stop looking like a gradient',
+        nav: 'The beam',
+        blocks: [
+          { kind: 'p', text: "The beam was the hardest part of the brand to bring across. Built from CSS gradients it had edges, and on 7 December I wrote: \"the beam is sooo clunky … way softer and smooth\". It became a small WebGL shader. The light falls off on a bell curve, so it has no edge anywhere. Slow streaks of haze run through it, a few specks of dust catch it, and film grain sits on top, which also hides the bands a dark gradient shows. Three more notes that day shaped it: \"it feels very direct but it should be bigger wider\", \"too many dots\", and \"give it that gradient though so its not just white\", which is why it runs from cream through terracotta to Oxide. It follows the pointer." },
+          { kind: 'clips', items: [
+            { src: B + 'beam-live.mp4', size: [1680, 720], wide: true, focus: '0% 50%', title: 'The beam, drawn live.', text: "Recorded in my color lab, in the one dark band a page is allowed. It comes in from the corner and swings toward the pointer.", credit: '7–8 Dec', notes: [
+              { text: 'it swings toward the pointer', to: [70, 30], at: 78 },
+            ] },
+          ] },
+          { kind: 'code', file: 'Mesa-Landing-Page/src/page/Beam.tsx', code: `  // 1 + 2: a bell-curve cross-section, wide from the start and widening as it travels, dimming slowly. Wider and
+  // softer-sided than it was (Chris, 2026-12-07: "it feels very direct but it should be bigger wider").
+  float spread = 0.34 + max(along, 0.0) * 0.38;
+  float cone = exp(-pow(across / spread, 2.0) * 1.3) * smoothstep(-0.1, 0.1, along);
+  float fade = exp(-max(along, 0.0) * 0.32);
+
+  // 3: slow haze streaks that fan out with the cone.
+  float a = across / spread;
+  float haze = 0.78 + 0.22 * noise(vec2(a * 2.6, along * 1.4 - u_time * 0.04));
+
+  // A soft glow in the corner the light comes from.
+  float glow = 0.3 * exp(-dot(r, r) * 3.0);
+
+  // Cream near the corner, terracotta further out, Oxide where it fades; a touch lighter along the beam's middle.
+  float t = smoothstep(0.0, 1.6, max(along, 0.0));
+  vec3 cream = vec3(1.0, 0.9, 0.8), terracotta = vec3(0.84, 0.52, 0.38), oxide = vec3(0.56, 0.22, 0.17);
+  vec3 tint = t < 0.5 ? mix(cream, terracotta, t * 2.0) : mix(terracotta, oxide, t * 2.0 - 1.0);`, caption: "The middle of the shader. My notes from that day are kept in the comments, next to the line each one changed." },
+          { kind: 'p', text: "White-first has a cost: a page can go flat. On 8 December I built a color lab, off the live page, to \"add more color using gradients and images\" in three ways: a Deep Oxide band lit by the beam, mesa shapes in the beam's colors, and a color field or a photograph behind the product. Two rules came out of it. A page gets one dark band. And \"Words stay on white or on Deep Oxide, never on Sun or Amber.\"" },
+          { kind: 'plates', columns: 2, ratio: '2.1 / 1', items: [
+            { src: B + 'lab-shapes.jpg', label: 'Mesa shapes', sub: "in the beam's colors, at the end of a cell" },
+            { src: B + 'lab-tiles.jpg', label: 'A color field or a photograph', sub: 'behind the product' },
+          ] },
+        ],
+      },
+      {
+        title: 'On real screens the brand lost its warmth and kept its color',
         nav: 'What changed',
         blocks: [
-          { kind: 'p', text: "The product tested the brand harder than any review. The warm sand greys looked right in a deck and wrong on a screen full of cards. In early December I wrote: \"i lowkey hate this like sand color for cards and stuff feels tacky.\" On 8 December I swapped them for neutral greys." },
-          { kind: 'p', text: "The contour lines came off the landing page on 7 December, and the terrain behind the pilot page went the same week. Oxide never moved." },
-          { kind: 'stage', demo: 'palette', caption: "November is the landing page's own code before 8 December; 12 December is the design system's tokens" },
+          { kind: 'p', text: "The product tested the brand harder than any review. The warm sand greys looked right in a deck and wrong on a screen full of cards. On 4 December I wrote \"i lowkey hate this like sand color for cards and stuff feels tacky\", tried grey, and went back to a lighter sand the same day: \"just use the sand color bc it fits branding\". Four days later I cut it, \"since were killing the weird creme sand color\", and the product has sat on neutral greys since." },
+          { kind: 'p', text: "The survey layer lost the most. The contour lines came off the landing page on 7 December, and the terrain behind the pilot page went the same week, with a note that just says \"just the light for now\". The proof didn't leave with the drawings. It's in the product on the page: the hero plays the real app on sample data, and the conflict card puts a lease and a division order side by side with the two royalties that disagree marked." },
+          { kind: 'table', head: ['In the guidelines', 'On real screens', 'When'], rows: [
+            ['Warm paper and sand greys', 'Neutral greys', '4 to 8 December'],
+            ['Contour lines across the white sections', 'Off the landing page', '7 December'],
+            ['Terrain behind the pilot page', 'The beam on its own', '7 December'],
+            ['Geist Mono for exact numbers', 'Inter with even-width digits', '7 December'],
+            ['White first, and only Oxide acts', 'Unchanged', ''],
+          ] },
         ],
       },
       {
         title: 'Did it work?',
         blocks: [
-          { kind: 'p', text: "The mark and Oxide went public on Mesa's LinkedIn on 18 November and on X the next day, and they haven't changed since. The same colours, written as tokens, now run the product and the landing page. Neither has launched yet, so there's no outside reaction to measure." },
-          { kind: 'p', text: "Inside the team, the reaction came first. At the 13 November review Daniel said the process had given the brand a depth it had been missing. On 18 November he locked the logo and said he'd never seen anyone use a colour like Oxide. The next day, once the new mark was up in Slack, Collin said the rebrand had an AI-lab feel and that the Oxide was growing on him." },
+          { kind: 'p', text: "The new mark went up on Mesa's LinkedIn late on 18 November. The next morning I changed the rest of the page, and the X account opened the same day. Oxide hasn't changed since. The mark has: I kept redrawing it until 30 November. The same colors, written as tokens, now run the product and the landing page. Neither has launched, so there's no outside reaction to measure." },
+          { kind: 'image', src: B + 'linkedin.jpg', caption: 'The company page as I mocked it up on 19 November, to test the mark as a profile picture over the cover I had made' },
+          { kind: 'p', text: "Inside the team, the reaction came first. At the 13 November review Daniel said the process had given the brand a depth it had been missing. On 18 November he locked the logo and said he'd never seen anyone use a color like Oxide. The next day, once the new mark was up in Slack, Collin said the rebrand had an AI-lab feel and that the Oxide was growing on him. That night I wrote: \"i finished branding basically quickest sprint ever and it feels very human.\"" },
+          { kind: 'p', text: "I had planned ten days. This is how they went, and what the product changed afterwards." },
           { kind: 'table', head: ['What', 'When'], rows: [
-            ['First day in Mesa\'s Slack, brand sprint starts', '11 November'],
-            ['Three directions shared', '12 November'],
+            ['First day: the sprint plan and the intake form', '11 November'],
+            ['Three moodboards and two directions, both on a real page', '12 November'],
             ['Brand review with the founders', '13 November'],
-            ['Logo and Oxide locked', '18 November'],
-            ['New mark live on LinkedIn', '18 November'],
-            ['The mono typeface out', '7 December'],
-            ['Sand out, neutral greys in', '8 December'],
+            ['The light, generated on black', '17 November'],
+            ['The film series, the logo and Oxide locked, two landing mocks', '18 November'],
+            ['New mark live on LinkedIn, then X', '18 and 19 November'],
+            ['My lab build becomes the landing page', '26 November'],
+            ['Latest logo revision', '30 November'],
+            ['The beam as a shader; mono and contour lines out', '7 December'],
+            ['Sand out, neutral greys in; the color lab', '8 December'],
           ] },
         ],
       },
@@ -589,8 +774,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: "What I'd tell another designer",
         blocks: [
           { kind: 'p', text: "Put the story in place before you draw anything. A tech logo nearly always ends up abstract, and the story is what lets you tie an abstract shape back to the company. Mesa's mark holds up because the name already meant something: flat on top, with a view of everything." },
-          { kind: 'p', text: "Pick a colour that belongs to you, not to the category. Most software in this space is white and blue, and I wanted Mesa to look \"unlike all these white and blue and [boring] companies\". Oxide was the bet, and it hasn't changed since." },
-          { kind: 'p', text: "Then protect it. When off-brand posts started going out in December, my answer was \"no [nonsense] esp if we want to sell this as the best\" and \"quality > quantity FOREVER\". Most of a brand is what you refuse to put out." },
+          { kind: 'p', text: "Judge a direction on the real page, not on a slide. The survey direction looked finished in the deck. On the landing page it took one honest question to see that the topography was decoration." },
+          { kind: 'p', text: "If you generate your pictures, direct them like a shoot. Name the camera, the film, the place, and everything you don't want. Then add the grain yourself." },
+          { kind: 'p', text: "Pick a color that belongs to you, not to the category. Most software in this space is white and blue, and I wanted Mesa to look \"unlike all these white and blue and [boring] companies\". Oxide was the bet." },
+          { kind: 'p', text: "Then protect it. When off-brand posts started going out in December, my answer was \"no [nonsense] esp if we want to sell this as the best\" and \"quality > quantity FOREVER\". A post graphic is brand work too: it \"cant come across as slop in any way\"." },
           { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
         ],
       },
@@ -665,7 +852,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'Motion',
         blocks: [
           { kind: 'p', text: "Collin built the app's first motion layer in late November: the press, the menu pop, the panel slide, the toast. My part was making it one system: one curve, three speeds, a written table of what moves and how, and a check that fails anything off it. These are those moves at the values I wrote down." },
-          { kind: 'stage', demo: 'micro', caption: 'The micro-interactions from the design document, each labelled with its spec' },
+          { kind: 'stage', demo: 'micro', caption: 'The micro-interactions from the design document, each labeled with its spec' },
           { kind: 'code', file: 'apps/web/src/styles/tokens.css', code: `  /* Motion: one curve, three speeds (docs/design/MESA-DESIGN.md §7, Chris 2026-12-11). Exits run at three quarters
      of the entry time. In class names: duration-120 / duration-200 / duration-320 with ease-mesa. */
   --mesa-ease: cubic-bezier(0.15, 0.35, 0.05, 1);
@@ -687,7 +874,14 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: 'The landing page shows the product instead of describing it',
         nav: 'Landing page',
         blocks: [
-          { kind: 'p', text: "I built the landing page in its own codebase, and I held it to a higher bar than the audience probably would: \"i dont think oil and gas people gaf but i want to make it look nice for our sake... show off our site without being embarassed\". My first version put the founders near the top, \"so people see it's made by humans\"." },
+          { kind: 'p', text: "I built the landing page in its own codebase, and I held it to a higher bar than the audience probably would: \"i dont think oil and gas people gaf but i want to make it look nice for our sake... show off our site without being embarassed\"." },
+          { kind: 'p', text: "It started on 18 November as a mock, the product over a photograph of the land, which is in the rebrand story. That day and the next I wireframed the whole page in order, with three ways to open it and a note beside each one on its risk." },
+          { kind: 'plates', columns: 3, items: [
+            { src: '/work/mesa/wire-hero-a.jpg', label: 'A. Product on the land.', sub: 'The one I recommended, and the closest to the mock. Its risk: "needs one finished product screen."' },
+            { src: '/work/mesa/wire-hero-b.jpg', label: 'B. People first.', sub: 'A founder talking to camera, with one product card' },
+            { src: '/work/mesa/wire-hero-c.jpg', label: 'C. Ask it.', sub: 'A question box that types itself. Its risk: it "looks like every AI product".' },
+          ] },
+          { kind: 'p', text: "A won, and the hero today is still that idea: the real product over a photograph of the land. My first build also put the founders near the top, \"so people see it's made by humans\". Two notes from those wireframes outlasted every version since: \"No invented numbers.\" and \"Only claim what is true today. Anything unfinished stays off the page.\"" },
           { kind: 'p', text: "Then an advisor saw the product on 3 December. His advice, roughly: show the problem before the demo, and tie each part of the product to the problem it solves. The next day I reworked the page around what Mesa actually does, \"trying to show some more of the features like collaboration aspect, importing\": a grid of capabilities, numbered steps, and a tab that shows the inbox at work. Later, each feature card opened onto the real thing: \"when clicking into cards the page should show the actual software animation not the simpflifed verison\"." },
           { kind: 'clips', items: [
             { src: '/work/mesa/ix-hero.mp4', size: [1720, 852], wide: true, title: 'The hero film is the live app.', text: "On the landing page this isn't a video: it's the product's own screens on someone's first day, played in chapters by one clock. Collin started it. I made the pointer land before every click, and the loop dissolve from its last frame into its first.", credit: '8 Dec' },
@@ -695,6 +889,7 @@ export const caseStudies: Record<string, CaseStudy> = {
               { text: 'leave, and it folds back up', to: [17.5, 6], at: 30 },
             ] },
           ] },
+          { kind: 'link', href: '/work/mesa-brand', label: 'How the photographs and the light on that page were made' },
           { kind: 'p', text: "Not every call went my way. On 30 November I argued in our marketing channel that Mesa should be sold as software, not as AI, and that one stuck. A week later I wanted a catchier hero headline, and Collin made the case for a plain one that says what Mesa does today. He was right, and I said so." },
         ],
       },
@@ -703,7 +898,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'One doc',
         blocks: [
           { kind: 'p', text: "By the end of November, AI tools were typing most of Mesa's code, and I was the one deciding how it should look and move. My taste only counted if it was written where the AI would read it, and checked where it couldn't be skipped. When Collin joked in our tech channel that I was basically a subagent, I wrote back \"im just a taste.md\". It was a joke, and it was also the job." },
-          { kind: 'p', text: "On 19 November I wrote Mesa's first design system as a single markdown file: tokens, colour, type, corners, components, and the patterns that make an answer trustworthy, like a cited value with its source card. I wrote it for whoever built the landing page's product shots next, a person or an AI. Values the founders had signed off were marked agreed and the rest proposed, so anyone could build from it before every decision was made." },
+          { kind: 'p', text: "On 19 November I wrote Mesa's first design system as a single markdown file: tokens, color, type, corners, components, and the patterns that make an answer trustworthy, like a cited value with its source card. I wrote it for whoever built the landing page's product shots next, a person or an AI. Values the founders had signed off were marked agreed and the rest proposed, so anyone could build from it before every decision was made." },
           { kind: 'p', text: "Five rules sat at the top, among them \"White is the only ground.\" and \"Only Oxide acts.\" (Oxide is the brand red.)" },
           { kind: 'p', text: "Five days later Collin pointed his own AI at the file. The screen came back with the headline face the doc named, and his first thought was that the AI had picked a font at random. \"that design system doc doing work,\" I wrote back. \"im so suprised it never falls apart.\"" },
         ],
@@ -723,7 +918,7 @@ export const caseStudies: Record<string, CaseStudy> = {
             "Write it down the same night. My standing instruction to the AI: \"when i keep design choices at the end of the night just put them in the design system doc\".",
             'Date it and say whose call it was, so nobody argues for a rule that has already been retired.',
           ] },
-          { kind: 'p', text: "Other rules never needed a vote, because they're arithmetic. A rounded shape inside another takes the outer radius minus the gap between them, so both curves share a centre and the band between them stays even. I'd been trying to explain it for a week, then found it in a video: \"this was what i was trynna explain before with corner raidus\". It's now one formula in both repos." },
+          { kind: 'p', text: "Other rules never needed a vote, because they're arithmetic. A rounded shape inside another takes the outer radius minus the gap between them, so both curves share a center and the band between them stays even. I'd been trying to explain it for a week, then found it in a video: \"this was what i was trynna explain before with corner raidus\". It's now one formula in both repos." },
           { kind: 'stage', demo: 'corners', caption: 'A 10 px card with a control inside, drawn at four times size. The inner corner is worked out from the gap. Mesa has three corners: 3, 6 and 10 px.', notes: [
             { text: 'drag the gap', to: '.cn-slider', x: 80, side: 'bottom', at: 44 },
           ] },
@@ -750,9 +945,9 @@ export const caseStudies: Record<string, CaseStudy> = {
           { kind: 'list', title: 'Rules I had retired that came back', items: [
             'The mono typeface: gone from the doc on 24 November, still shipping in the web app until 8 December.',
             'Sand and cream: dropped on 8 December, still listed in the landing page doc three days later.',
-            'A logo file that used the old sand colour as its white.',
+            'A logo file that used the old sand color as its white.',
           ] },
-          { kind: 'p', text: "When I finally had an audit run, the numbers were worse than I thought: about 620 colours typed by hand, 244 one-off text sizes, 218 one-off corners, 182 cards built from scratch and 10 different animation timings. And the repo's instructions for AI pointed at a tokens file that didn't exist." },
+          { kind: 'p', text: "When I finally had an audit run, the numbers were worse than I thought: about 620 colors typed by hand, 244 one-off text sizes, 218 one-off corners, 182 cards built from scratch and 10 different animation timings. And the repo's instructions for AI pointed at a tokens file that didn't exist." },
           { kind: 'p', text: "On 11 December Collin said in Slack that one doc wasn't cutting it anymore, and asked for a proper design-system folder. I said I'd handle it. The question I took into that evening wasn't how to organise the files, though. It was the one I typed at 18:41: \"is one markdown strong enough?\"" },
         ],
       },
@@ -775,7 +970,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'The guard',
         blocks: [
           { kind: 'p', text: "The system has four parts: one document that says the rules in plain words, one file that holds every value, a test that fails when new code breaks a rule, and a Figma file whose variables have the same names as the code." },
-          { kind: 'image', src: '/work/mesa/figma-light-dark.jpg', caption: 'The tokens as Figma variables, light and dark, drawn from the same 51 colours', notes: [
+          { kind: 'image', src: '/work/mesa/figma-light-dark.jpg', caption: 'The tokens as Figma variables, light and dark, drawn from the same 51 colors', notes: [
             { text: 'code is the source, Figma follows', to: [24, 12.5], at: 22 },
             { text: 'same names, other mode', to: [55.5, 6.5], at: 76 },
           ] },
@@ -808,7 +1003,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           { kind: 'table', head: ['What', 'Count'], rows: [
             ["My commits in the app's main branch", '71'],
             ["My commits on the landing page's development branch", '104 of 298'],
-            ['Colour contrast pairs checked, light and dark', '54, three still short'],
+            ['Color contrast pairs checked, light and dark', '54, three still short'],
             ['Sample screens under pixel and accessibility checks', '12'],
             ['Figma component variants', '73'],
           ] },

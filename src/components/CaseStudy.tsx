@@ -9,6 +9,8 @@ import CodeBlock from './CodeBlock'
 import Clips from './Clips'
 import Annotated from './Annotated'
 import Studies from './Studies'
+import { Compare, Plates, Prompt } from './Plates'
+import { smart } from '../smart'
 import type { Note } from '../caseStudies'
 
 // Framer serves jpg/png at any size; anything else (like video) is used as-is
@@ -22,7 +24,7 @@ function Media({ src, caption, video, notes }: { src: string; caption?: string; 
           ? <video src={src} autoPlay muted loop playsInline />
           : <img src={sized(src, 2048)} alt={caption ?? ''} loading="lazy" />}
       </Annotated>
-      {caption && <figcaption>{caption}</figcaption>}
+      {caption && <figcaption>{smart(caption)}</figcaption>}
     </figure>
   )
 }
@@ -66,13 +68,13 @@ function Gallery({ images, columns }: { images: string[]; columns: number }) {
 
 function BlockView({ b }: { b: Block }) {
   switch (b.kind) {
-    case 'p': return <p className="cs-p reveal">{b.text}</p>
-    case 'lead': return <p className="cs-lead reveal">{b.text}</p>
+    case 'p': return <p className="cs-p reveal">{smart(b.text)}</p>
+    case 'lead': return <p className="cs-lead reveal">{smart(b.text)}</p>
     case 'list':
       return (
         <div className="cs-list reveal">
-          {b.title && <h4>{b.title}</h4>}
-          <ul>{b.items.map(i => <li key={i}>{i}</li>)}</ul>
+          {b.title && <h4>{smart(b.title)}</h4>}
+          <ul>{b.items.map(i => <li key={i}>{smart(i)}</li>)}</ul>
         </div>
       )
     case 'cards':
@@ -81,9 +83,9 @@ function BlockView({ b }: { b: Block }) {
           {b.items.map((c, i) => (
             <div key={c.title} className="cs-card reveal">
               {b.numbered && <span className="cs-num">{String(i + 1).padStart(2, '0')}</span>}
-              <h4>{c.title}</h4>
-              {c.body && <p>{c.body}</p>}
-              {c.points && <ul>{c.points.map(pt => <li key={pt}>{pt}</li>)}</ul>}
+              <h4>{smart(c.title)}</h4>
+              {c.body && <p>{smart(c.body)}</p>}
+              {c.points && <ul>{c.points.map(pt => <li key={pt}>{smart(pt)}</li>)}</ul>}
             </div>
           ))}
         </div>
@@ -94,10 +96,10 @@ function BlockView({ b }: { b: Block }) {
         <div className={`cs-finding reveal ${b.src ? '' : 'no-image'}`}>
           {b.src && <img src={sized(b.src, 1600)} alt="" loading="lazy" />}
           <div>
-            <h4>{b.title}</h4>
+            <h4>{smart(b.title)}</h4>
             <dl>
-              <dt>Problem</dt><dd>{b.problem}</dd>
-              <dt>Recommendation</dt><dd>{b.fix}</dd>
+              <dt>Problem</dt><dd>{smart(b.problem)}</dd>
+              <dt>Recommendation</dt><dd>{smart(b.fix)}</dd>
             </dl>
           </div>
         </div>
@@ -111,8 +113,8 @@ function BlockView({ b }: { b: Block }) {
               : <img src={sized(b.src, 1600)} alt="" loading="lazy" />}
           </div>
           <div>
-            <h4>{b.title}</h4>
-            <p>{b.text}</p>
+            <h4>{smart(b.title)}</h4>
+            <p>{smart(b.text)}</p>
           </div>
         </div>
       )
@@ -124,7 +126,7 @@ function BlockView({ b }: { b: Block }) {
       return (
         <figure className="cs-media reveal">
           <Gallery images={b.images} columns={b.columns ?? 1} />
-          {b.caption && <figcaption>{b.caption}</figcaption>}
+          {b.caption && <figcaption>{smart(b.caption)}</figcaption>}
         </figure>
       )
     case 'video': return <Media src={b.src} caption={b.caption} video />
@@ -132,25 +134,46 @@ function BlockView({ b }: { b: Block }) {
       return (
         <figure className="cs-media cs-demo reveal">
           <FitCheckDemo which={b.which} />
-          {b.caption && <figcaption>{b.caption}</figcaption>}
+          {b.caption && <figcaption>{smart(b.caption)}</figcaption>}
         </figure>
       )
     case 'stage':
       return (
         <figure className="cs-media cs-stage reveal">
           <Annotated notes={b.notes}><StageView demo={b.demo} /></Annotated>
-          {b.caption && <figcaption>{b.caption}</figcaption>}
+          {b.caption && <figcaption>{smart(b.caption)}</figcaption>}
         </figure>
       )
     case 'code':
       return (
         <figure className="cs-media cs-code reveal">
           <CodeBlock file={b.file} code={b.code} />
-          {b.caption && <figcaption>{b.caption}</figcaption>}
+          {b.caption && <figcaption>{smart(b.caption)}</figcaption>}
         </figure>
       )
     case 'clips': return <Clips items={b.items} />
     case 'studies': return <Studies ids={b.ids} />
+    case 'plates':
+      return (
+        <figure className="cs-media reveal">
+          <Plates items={b.items} columns={b.columns} ratio={b.ratio} contain={b.contain} pair={b.pair} />
+          {b.caption && <figcaption>{smart(b.caption)}</figcaption>}
+        </figure>
+      )
+    case 'compare':
+      return (
+        <figure className="cs-media reveal">
+          <Compare before={b.before} after={b.after} labels={b.labels} ratio={b.ratio} notes={b.notes} />
+          {b.caption && <figcaption>{smart(b.caption)}</figcaption>}
+        </figure>
+      )
+    case 'prompt':
+      return (
+        <figure className="cs-media cs-code reveal">
+          <Prompt tool={b.tool} date={b.date} text={b.text} mark={b.mark} />
+          {b.caption && <figcaption>{smart(b.caption)}</figcaption>}
+        </figure>
+      )
     case 'todo':
       return <p className="cs-todo reveal"><b>To fill in:</b> {b.text}</p>
     case 'table':
@@ -158,7 +181,7 @@ function BlockView({ b }: { b: Block }) {
         <div className="cs-table reveal">
           <table>
             <thead><tr>{b.head.map(h => <th key={h}>{h}</th>)}</tr></thead>
-            <tbody>{b.rows.map(r => <tr key={r[0]}>{r.map((c, i) => <td key={i} data-label={b.head[i]}>{c}</td>)}</tr>)}</tbody>
+            <tbody>{b.rows.map(r => <tr key={r[0]}>{r.map((c, i) => <td key={i} data-label={b.head[i]}>{smart(c)}</td>)}</tr>)}</tbody>
           </table>
         </div>
       )
@@ -243,7 +266,7 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
           {study.group ? <><span>{study.group}</span><span>{short(project.title, study.group)}</span></>
             : <><span>{project.title}</span><span>{study.type.split(' · ')[0]}</span></>}
         </p>
-        <h1 className="cs-title rise" style={{ animationDelay: '.08s' }}>{study.headline}</h1>
+        <h1 className="cs-title rise" style={{ animationDelay: '.08s' }}>{smart(study.headline)}</h1>
       </header>
 
       {/* The project's cover, first thing under the title (the home page lists the work as text, so this is where
@@ -267,7 +290,7 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
           {study.highlights.map(h => (
             <div key={h.label} className="cs-highlight reveal">
               <strong>{h.value}</strong>
-              <p>{h.label}</p>
+              <p>{smart(h.label)}</p>
             </div>
           ))}
         </section>
@@ -295,13 +318,13 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
         {/* Kept for screen readers and the contents list. On screen it was just an eyebrow over the first paragraph */}
         <h3 className="cs-section-title sr-only">Overview</h3>
         <div className="cs-body">
-          {study.overview.map(t => <p key={t} className="cs-lead reveal">{t}</p>)}
+          {study.overview.map(t => <p key={t} className="cs-lead reveal">{smart(t)}</p>)}
         </div>
       </section>
 
       {study.sections.map(s => (
         <section key={s.title} id={slug(s.nav ?? s.title)} className="cs-section">
-          <h3 className={`cs-section-title${s.nav ? ' is-statement' : ''}`}>{s.title}</h3>
+          <h3 className={`cs-section-title${s.nav ? ' is-statement' : ''}`}>{smart(s.title)}</h3>
           <div className="cs-body">{s.blocks.map((b, i) => <BlockView key={i} b={b} />)}</div>
         </section>
       ))}

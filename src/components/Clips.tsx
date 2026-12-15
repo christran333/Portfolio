@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Clip } from '../caseStudies'
 import Annotated from './Annotated'
+import { smart } from '../smart'
 
 // Screen recordings of real interactions, captured at 2x. Each one loads and plays only while it's on screen, so a page
 // with several of them doesn't pull every video at once. With reduced motion they wait on their poster with controls.
@@ -39,7 +40,7 @@ function ClipView({ c, sides }: { c: Clip; sides?: ('top' | 'bottom')[] }) {
         </Annotated>
       </div>
       <figcaption>
-        {c.title} {c.text}
+        {smart(c.title)} {smart(c.text)}
         {c.credit && <span className="cs-clip-credit"> {c.credit}</span>}
       </figcaption>
     </figure>

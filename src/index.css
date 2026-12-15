@@ -1249,6 +1249,7 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 .cs-clip video { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); border-radius: var(--radius); background: #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
 .cs-clip figcaption { font: 350 14px/1.5 var(--sans); letter-spacing: 0; color: var(--muted); }
+.cs-clip-credit { white-space: nowrap; }
 @media (min-width: 900px) {
   .cs-clips { grid-template-columns: var(--cols, repeat(2, minmax(0, 1fr))); }
   .cs-clip.is-wide { grid-column: 1 / -1; }
@@ -1361,13 +1362,14 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 .cs-compare:active .cs-compare-line i { scale: .92; }
 .cs-compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .cs-compare input:focus-visible + .cs-compare-line i { outline: 2px solid var(--accent); outline-offset: 3px; }
-.cs-compare-tag { position: absolute; bottom: 12px; padding: 5px 10px; border-radius: 999px; background: rgb(12 12 12 / .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; font: 350 13px/1 var(--sans); pointer-events: none; transition: opacity .2s; }
+.cs-compare-tag { position: absolute; bottom: 12px; padding: 7px 10px; border-radius: 8px; background: rgb(12 12 12 / .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; font: 350 14px/1 var(--sans); pointer-events: none; transition: opacity .2s; }
 .cs-compare-tag.is-before { left: 12px; } .cs-compare-tag.is-after { right: 12px; }
 .cs-compare-tag[data-off] { opacity: 0; }
 
 /* A prompt reads as prose, so it wraps like a paragraph inside the same dark card as a code excerpt */
-.cs-prompt p { margin: 0; padding: 16px 18px 18px; font: 13px/1.75 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0; color: #8b8b93; overflow-wrap: anywhere; text-wrap: pretty; max-width: none; }
+.cs-prompt p { margin: 0; padding: 16px 18px 18px; font: 13px/1.75 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0; color: #a1a1aa; overflow-wrap: anywhere; text-wrap: pretty; max-width: none; }
 .cs-prompt mark { background: none; color: #f1f1f3; }
-.cs-prompt-flags { color: #5b5b63; }
+.cs-prompt-flags { color: #7d7d86; }
+.cs-prompt-flag { white-space: nowrap; }
 .code-head span i { font-style: normal; }
 .code-head span i::before { content: '·'; margin: 0 .55em; }
