@@ -584,23 +584,13 @@ ul { list-style: none; }
   }
 }
 
-/* ───────── Cursor: an inverting dot that grows over anything interactive ───────── */
-.has-cursor, .has-cursor * { cursor: none !important; }
-.has-cursor input, .has-cursor textarea { cursor: text !important; }
+/* ───────── Cursor: the system pointer, plus a label that rides under it on cards that open a site ───────── */
 @media (pointer: coarse) { .cursor { display: none; } }
-.cursor { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.cursor { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .cursor.is-visible { opacity: 1; }
-/* The blend lives on the fixed element itself so it inverts the page behind it */
-.cursor-dot { mix-blend-mode: difference; }
-.cursor-dot i {
-  position: absolute; left: 0; top: 0; width: 12px; height: 12px; translate: -50% -50%; border-radius: 50%;
-  background: #fff; transition: scale .45s var(--ease);
-}
-.cursor-dot.is-grow i { scale: 3.4; }
-.cursor-dot.is-label i { scale: 0; }
-/* The label the cursor turns into (Visit site ↗): a small dark pill just below and right of the pointer */
+/* The label (Visit site ↗): a small dark pill just below and right of the pointer, clear of the hand */
 .cursor-tag span {
-  position: absolute; left: 0; top: 0; translate: 10px 10px; display: inline-flex; align-items: center; height: 32px; padding: 0 14px;
+  position: absolute; left: 0; top: 0; translate: 14px 22px; display: inline-flex; align-items: center; height: 32px; padding: 0 14px;
   border-radius: 999px; background: rgb(12 10 8 / .72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   color: #fff; font: 350 14px/1 var(--sans); white-space: nowrap; scale: .6; transition: scale .3s var(--ease);
 }
@@ -1215,7 +1205,7 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
   .card-opens { color: #fff; }
   .card-link:is(:hover, :focus-visible) .card-cap { opacity: 1; }
   .card-link:not(.is-soon):hover .card-media :is(img, video) { scale: 1.03; }
-  .has-cursor .card-link[data-cursor] .card-cap { display: none; }
+  .has-cursor .card-link[data-cursor-label] .card-cap { display: none; }
 }
 .card-link:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 html.is-scrolling .work-masonry { pointer-events: none; }
@@ -1343,3 +1333,41 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 18c-6 .5-11-2-12.5-7.5C6 8 6.2 5.5 7 3'/%3E%3Cpath d='M3.5 6.5 7 2.5l3.2 4.2'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 18c-6 .5-11-2-12.5-7.5C6 8 6.2 5.5 7 3'/%3E%3Cpath d='M3.5 6.5 7 2.5l3.2 4.2'/%3E%3C/svg%3E") center / contain no-repeat; }
 }
+
+/* ---- Labelled picture sets, the drag-to-compare slider and prompt cards (components/Plates) ---- */
+/* Rows of --cols pictures on a grid of cols x lead tracks, so the odd ones out can share a wider first row */
+.cs-plates { display: grid; grid-template-columns: repeat(calc(var(--cols) * var(--lead)), minmax(0, 1fr)); gap: 22px 12px; }
+.cs-plate { margin: 0; min-width: 0; grid-column: span var(--lead); }
+.cs-plate.is-lead { grid-column: span var(--cols); }
+.cs-media .cs-plate img { display: block; width: 100%; height: auto; outline: 1px solid var(--edge); outline-offset: -1px; }
+.cs-media .cs-plate.is-cropped img { aspect-ratio: var(--ratio); object-fit: cover; }
+.cs-media .cs-plates.is-contain .cs-plate img { object-fit: contain; background: #fff; }
+.cs-media .cs-plate figcaption { margin-top: 9px; font: 350 14px/1.45 var(--sans); letter-spacing: 0; color: var(--muted); text-wrap: pretty; }
+.cs-plate figcaption span { color: var(--fg); }
+@media (max-width: 700px) {
+  .cs-plates { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .cs-plate, .cs-plate.is-lead { grid-column: auto; }
+  .cs-plates.is-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; }
+  .cs-plates.is-photos.is-odd .cs-plate:first-child { grid-column: 1 / -1; }
+}
+
+.cs-compare { position: relative; aspect-ratio: var(--ratio, 16 / 10); overflow: hidden; border-radius: var(--radius); background: var(--surface); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.cs-media .cs-compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; cursor: inherit; pointer-events: none; }
+.cs-compare .cs-compare-before { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.cs-compare-line { position: absolute; top: 0; bottom: 0; left: var(--x); width: 1px; margin-left: -.5px; background: rgb(255 255 255 / .85); pointer-events: none; }
+.cs-compare-line i { position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: rgb(255 255 255 / .92); box-shadow: 0 2px 12px rgb(0 0 0 / .35);
+  /* two small chevrons, pointing apart */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23171717' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 13l-5 5 5 5M21 13l5 5-5 5'/%3E%3C/svg%3E"); transition: scale .2s var(--ease); }
+.cs-compare:active .cs-compare-line i { scale: .92; }
+.cs-compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.cs-compare input:focus-visible + .cs-compare-line i { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cs-compare-tag { position: absolute; bottom: 12px; padding: 5px 10px; border-radius: 999px; background: rgb(12 12 12 / .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; font: 350 13px/1 var(--sans); pointer-events: none; transition: opacity .2s; }
+.cs-compare-tag.is-before { left: 12px; } .cs-compare-tag.is-after { right: 12px; }
+.cs-compare-tag[data-off] { opacity: 0; }
+
+/* A prompt reads as prose, so it wraps like a paragraph inside the same dark card as a code excerpt */
+.cs-prompt p { margin: 0; padding: 16px 18px 18px; font: 13px/1.75 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0; color: #8b8b93; overflow-wrap: anywhere; text-wrap: pretty; max-width: none; }
+.cs-prompt mark { background: none; color: #f1f1f3; }
+.cs-prompt-flags { color: #5b5b63; }
+.code-head span i { font-style: normal; }
+.code-head span i::before { content: '·'; margin: 0 .55em; }

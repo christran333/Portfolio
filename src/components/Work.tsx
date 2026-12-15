@@ -281,7 +281,7 @@ export default function Work() {
           ? <div className="card-link is-soon">{inner}</div>
           : at >= 0
             ? <button type="button" className="card-link" onClick={() => setPeek(at)} aria-haspopup="dialog" aria-label={label}>{inner}</button>
-            : <a {...linkProps(external ? p.site! : p.href)} className="card-link" aria-label={label} data-cursor={external ? 'Visit site ↗' : undefined}>{inner}</a>}
+            : <a {...linkProps(external ? p.site! : p.href)} className="card-link" aria-label={label} data-cursor-label={external ? 'Visit site ↗' : undefined}>{inner}</a>}
       </article>
     )
   }
@@ -337,7 +337,6 @@ export default function Work() {
         <h1 className="intro-lead">
           {/* Inline, so only the words themselves (not the empty space around them) open the video */}
           <span
-            data-cursor-grow
             onPointerEnter={e => e.pointerType === 'mouse' && setPreviewing(true)}
             onPointerLeave={() => setPreviewing(false)}
           >
