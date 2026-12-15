@@ -171,6 +171,14 @@ const short = (title: string, company: string) => { const t = title.replace(`${c
 // "Principles around an idea" -> "principles-around-an-idea", for section anchors
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
+// A moving cover keeps most of its own shape (between 4:3 and 2.2:1), so a square loop isn't cut down to a strip and a
+// wide one keeps its edges. Stills stay 16:9.
+function coverRatio(p: { video?: string; aspect?: string }) {
+  if (!p.video || !p.aspect) return undefined
+  const [a, b] = p.aspect.split('/').map(Number)
+  return b ? String(Math.min(2.2, Math.max(4 / 3, a / b))) : undefined
+}
+
 export default function CaseStudy({ id, study }: { id: string; study: Study }) {
   const root = useReveal<HTMLElement>()
   // Click any image in the case study to see it full screen (handled once here, for every block type)
@@ -232,7 +240,7 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
 
       {/* The project's cover, first thing under the title (the home page lists the work as text, so this is where
           the picture lives) */}
-      <figure className={`cs-cover rise${study.coverDemo ? ' is-demo' : ''}`} style={{ animationDelay: '.16s' }}>
+      <figure className={`cs-cover rise${study.coverDemo ? ' is-demo' : ''}`} style={{ animationDelay: '.16s', aspectRatio: study.coverDemo ? undefined : coverRatio(project) }}>
         {study.coverDemo ? <StageView demo={study.coverDemo} /> : project.video
           ? <video style={{ objectPosition: project.coverPos }} src={project.video} poster={project.img} autoPlay muted loop playsInline aria-label={`${project.title} cover`} />
           : <img src={project.img.includes('framerusercontent.com/images') ? imgAt(project.img, 2000) : project.img} alt={`${project.title} cover`} style={{ objectPosition: project.coverPos }} />}

@@ -29,12 +29,13 @@ const can3D = (() => {
 const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
 // case-study-lab: Mesa has a page of its own that leads to its three stories. All and Case studies show just the one
-// Mesa card (it plays the product loop); each kind of work shows its own Mesa story, first in its list
+// Mesa card (it plays the product loop). Mesa's work is design engineering (the front end and the design system, shipped
+// in code) or brand (the rebrand); each shows first in its own list
 const MESA_PARTS = ['mesa-product', 'mesa-system', 'mesa-brand']
-const DESIGN_ENG = ['mesa-system', 'fit-check', 'toolkit', 'tactile']
+const DESIGN_ENG = ['mesa-product', 'mesa-system', 'fit-check', 'toolkit', 'tactile']
 const BRAND_CASES = ['mesa-brand']
 const BY_KIND = [
-  { id: 'product-design', label: 'Product & UX design', items: [byId('mesa-product'), ...visible.filter(p => p.featured && !MESA_PARTS.includes(p.id) && p.id !== 'mesa' && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id))] },
+  { id: 'product-design', label: 'Product & UX design', items: [...visible.filter(p => p.featured && !MESA_PARTS.includes(p.id) && p.id !== 'mesa' && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id))] },
   { id: 'design-engineering', label: 'Design engineering', items: DESIGN_ENG.map(byId) },
   { id: 'brand-visual', label: 'Branding', items: [...BRAND_CASES.map(byId), ...visible.filter(p => !p.featured)] },
 ]

@@ -601,11 +601,11 @@ export const caseStudies: Record<string, CaseStudy> = {
     locked: true,
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
-    scope: ['Brand', 'Product front end', 'Landing page', 'Design system'],
+    scope: ['Design engineering', 'Brand'],
     date: 'Nov 2026 → Present',
     type: 'Software for oil and gas land teams',
     hero: '',
-    headline: "I'm Mesa's only designer, so the brand, the product and the system that holds them together are mine to get right",
+    headline: "I made Mesa's brand, then shipped its front end, landing page and design system in code",
     highlights: [
       { value: '18 Nov', label: 'logo and Oxide locked, and live on LinkedIn the same day' },
       { value: '71', label: "of my commits in the app's main branch" },
@@ -613,11 +613,11 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
     overview: [
       "Land teams in oil and gas buy, hold and sell mineral rights on the strength of old paperwork: leases, deeds, division orders. Mesa answers questions about that paperwork and shows the page behind every answer. I joined in November 2026 as its first design hire.",
-      "The work came in three waves, each one testing the last. The brand came first. Then the product had to carry it, and showed where it was wrong. Then, with AI typing most of the code, I needed a system that kept both from drifting. Each wave is its own story below.",
+      "I'm its only designer, and I ship what I design. The work came in three waves, each one testing the last. The brand came first. Then I built the app's front end and the landing page in code, and they showed where the brand was wrong. Then I built the design system that keeps both from drifting, with tests that fail when new code breaks a rule. Each wave is its own case study below.",
     ],
     sections: [
       {
-        title: 'Three stories, in the order they happened',
+        title: 'The brand first, then everything in code',
         nav: 'Case studies',
         blocks: [
           { kind: 'studies', ids: ['mesa-brand', 'mesa-product', 'mesa-system'] },
@@ -665,12 +665,12 @@ export const caseStudies: Record<string, CaseStudy> = {
     siblings: ['mesa-brand', 'mesa-system'],
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
-    scope: ['Product front end', 'Interaction design', 'Landing page'],
+    scope: ['Front end, in code', 'Interaction design', 'Landing page, in code'],
     date: 'Nov 2026 → Present',
     type: 'Document software for oil and gas land teams',
     hero: '',
     coverDemo: 'answer',
-    headline: "Land teams don't trust a number they can't trace, so every answer in Mesa shows its page",
+    headline: "Land teams don't trust a number they can't trace, so I built every answer in Mesa to show its page",
     highlights: [
       { value: '1 click', label: 'from any claim in an answer to the page it came from' },
       { value: '6 calls', label: 'on one answer card, each changing one thing' },
@@ -678,7 +678,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       { value: '3 speeds', label: 'and one curve for every new move in the app' },
     ],
     overview: [
-      "Mesa reads the leases, deeds and division orders that oil and gas land teams work from, and answers questions about them. I redesigned its front end and built its landing page, both in code.",
+      "Mesa reads the leases, deeds and division orders that oil and gas land teams work from, and answers questions about them. I designed its front end and its landing page and shipped both in code: 71 of my commits are in the app's main branch, and 104 of the landing page's 298 are mine.",
       "I cared about two things most: whether people could trust an answer enough to act on it, and whether the app felt careful in the half second after every click. This is how I designed both, with the notes I typed while I did.",
     ],
     sections: [
