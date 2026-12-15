@@ -536,6 +536,8 @@ export const caseStudies: Record<string, CaseStudy> = {
           { kind: 'p', text: "Colour took three rounds. On 13 November it was amber and copper. On 16 November I was working with what I called a weird crimson brown. By 18 November it was Oxide, #8F4139. I named it for what it is, closer to brick or iron oxide than to a true crimson, because an accurate name helps anyone reading the system, AI coding agents included. And I knew why it worked: \"it really fits well in oil and gas because it reminds me of like the dirt.\"" },
           { kind: 'p', text: "White comes first. I cut a warm paper colour that day because it looked too similar to Claude, and kept Oxide for the things that act, so the interface stays calm and the one thing to do is obvious." },
           { kind: 'image', src: '/work/mesa-brand/palette-nov.jpg', caption: 'Land and light, the November palette. "White first. Oxide acts. The light stays in the beam."' },
+          { kind: 'p', text: "Oxide needed one partner, for data. The guidelines give it a single teal, the exact opposite of Oxide on the colour wheel at the same lightness, so in a chart or on a map Oxide is yours and teal is everyone else. Teal is never an action and never the brand. It never sits on Oxide, because at the same lightness the two only reach 1.1:1, and it's never the only difference, so it still works for people who are colour blind." },
+          { kind: 'image', src: '/work/mesa-brand/data-teal.jpg', caption: 'One teal, for data only, from the guidelines' },
         ],
       },
       {
@@ -577,7 +579,7 @@ export const caseStudies: Record<string, CaseStudy> = {
             ['Brand review with the founders', '13 November'],
             ['Logo and Oxide locked', '18 November'],
             ['New mark live on LinkedIn', '18 November'],
-            ['Mono out', '7 December'],
+            ['The mono typeface out', '7 December'],
             ['Sand out, neutral greys in', '8 December'],
           ] },
           { kind: 'todo', text: "Your start date. Slack shows 11 November, the offer letter is dated 4 November, and Mesa's 6 November site already lists you." },
@@ -619,6 +621,18 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'Case studies',
         blocks: [
           { kind: 'studies', ids: ['mesa-brand', 'mesa-product', 'mesa-system'] },
+        ],
+      },
+      {
+        title: 'Three founders, one designer, and every call written down',
+        nav: 'How I work',
+        blocks: [
+          { kind: 'list', items: [
+            "I ask before I draw. The rebrand started with an intake form both founders filled in, and their answers pulled two ways, so the brand's voice had to hold both.",
+            'I decide on real screens, then write it down the same night, with the date and whose call it was, where the AI tools will read it.',
+            "I lose some calls. Collin talked me out of a catchier landing headline, and he was right.",
+            "I credit what isn't mine. Collin built the first motion layer, came up with hover citations and started turning our AI instructions into tests. My work sits on top of all three.",
+          ] },
         ],
       },
       {

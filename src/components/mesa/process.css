@@ -80,7 +80,8 @@
 .pr-say > span[data-on] { opacity: 1; translate: 0 0; }
 @media (prefers-reduced-motion: reduce) { .pr *, .pr-plate { transition: none !important; } }
 @media (max-width: 620px) {
-  .pr-plate { min-height: 0; padding: 28px 14px; }
+  .pr-plate { min-height: 360px; padding: 28px 14px; } /* room for the last step's open proof (content box), so the plate never jumps */
   .pr-card { padding: 16px; gap: 10px; }
   .pr-steps button { padding-right: 10px; gap: 6px; }
 }
+@media (max-width: 340px) { .pr-plate { min-height: 420px; } }
