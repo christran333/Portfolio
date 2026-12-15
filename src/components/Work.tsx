@@ -30,7 +30,7 @@ const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
 // case-study-lab: Mesa has case study drafts. Its card plays the product loop and opens the design engineering story;
 // the rebrand leads the brand list and opens its own page
-const MESA: Project = { ...byId('mesa'), img: '/work/mesa/mesa-intro.jpg', video: '/work/mesa/mesa-intro.mp4', aspect: '16 / 9' }
+const MESA: Project = { ...byId('mesa'), img: '/work/mesa/mesa-landwork.jpg', video: '/work/mesa/mesa-landwork.mp4', aspect: '16 / 9' }
 const DESIGN_ENG = ['fit-check', 'toolkit', 'tactile']
 const BRAND_CASES = ['mesa-brand']
 const LISTS = [
