@@ -1130,6 +1130,9 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 /* The bar above the work: filter tabs (each with its count) on the left, the rows / cards switch on the right */
 .work-lists { grid-template-columns: minmax(0, 1fr); } /* the tabs never widen the page */
 .work-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.work-bar { opacity: 0; translate: 0 8px; visibility: hidden; transition: opacity .5s var(--ease), translate .5s var(--ease), visibility 0s .5s; }
+.work-bar.is-in { opacity: 1; translate: 0 0; visibility: visible; transition: opacity .5s var(--ease), translate .5s var(--ease), visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .work-bar, .work-bar.is-in { transition: none; translate: none; } }
 .work-filter { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .work-filter::-webkit-scrollbar { display: none; }
 .work-filter button {

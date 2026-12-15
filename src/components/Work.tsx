@@ -167,6 +167,14 @@ export default function Work() {
   const n = Math.min(useColumnCount(), 2) // cards: two big columns at most (one on phones)
   // Filter: all the work, or one kind of it (the tabs carry how many projects each holds)
   const [filter, setFilter] = useState('case')
+  // The tabs stay hidden on the first screen (they'd peek in under the intro) and fade in on the first scroll
+  const [barIn, setBarIn] = useState(() => typeof window !== 'undefined' && window.scrollY > 4)
+  useEffect(() => {
+    if (barIn) return
+    const on = () => { if (window.scrollY > 4) setBarIn(true) }
+    on(); window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [barIn])
   // Rows keep their sections (and labels) for Case studies and All; one kind shows just its own list
   const shown = filter === 'all' ? LISTS
     : filter === 'case' ? LISTS.map(g => ({ ...g, items: g.items.filter(isCase) })).filter(g => g.items.length)
@@ -337,7 +345,7 @@ export default function Work() {
       {/* The work as a short text list under the intro (it comes in last in the first screen's entrance) */}
       <div className={`work-lists hero-in is-${view}`} style={{ '--i': 6 } as CSSProperties}>
         {/* Above the work: the filter tabs on the left, the rows / cards switch on the right */}
-        <div className="work-bar">
+        <div className={`work-bar${barIn ? ' is-in' : ''}`}>
           <div className="work-filter" role="group" aria-label="Filter the work">
             {FILTERS.map(f => (
               <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
