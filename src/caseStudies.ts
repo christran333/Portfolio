@@ -809,7 +809,7 @@ export const caseStudies: Record<string, CaseStudy> = {
             { src: '/work/mesa/ix-sidebar.mp4', size: [476, 820], title: 'Sidebar rows.', text: 'Padding eases open to make room for the ⋯ menu. A cut-off name fades out instead of ending in "…", and only names that really overflow fade. My note: "why is this fading when u can obviously see the letter".', credit: '9 Dec', notes: [
               { text: 'a fade, never “…”', to: [74, 10], at: 40 },
             ] },
-            { src: '/work/mesa/ix-composer.mp4', size: [1800, 940], wide: true, focus: '100% 0%', crop: '1 / 1', title: 'Menus open where you clicked.', text: 'Every menu on the chat box drops below its button. Workflows shows three, then one row for the rest. What I wrote on the first version: "this should open from the bottom lol idk why its opening above it".', credit: '8–10 Dec', notes: [
+            { src: '/work/mesa/ix-composer.mp4', size: [1800, 1160], wide: true, focus: '100% 0%', crop: '1 / 1', title: 'Menus open where you clicked.', text: 'Every menu on the chat box drops below its button. Workflows shows three, then one row for the rest. What I wrote on the first version: "this should open from the bottom lol idk why its opening above it".', credit: '8–10 Dec', notes: [
               { text: 'always below its button', to: [82, 20], at: 73 },
             ] },
           ] },

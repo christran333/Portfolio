@@ -1236,6 +1236,13 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 }
 .card-link:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 html.is-scrolling .work-masonry { pointer-events: none; }
+/* Interaction design: a wall of looping clips, each with its title and where it ships underneath (no link, no hover
+   band), three across on laptops */
+.work-view[hidden] { display: none; }
+.ix-tile { margin: 0; }
+.ix-cap { display: flex; flex-direction: column; gap: 2px; padding: 10px 2px 2px; }
+.ix-title { font-size: 16px; font-weight: 500; letter-spacing: -.01em; color: var(--fg); }
+.ix-where { font-size: 14px; font-weight: 350; color: var(--muted); }
 html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 
 /* ───────── Soft corners, everywhere ───────── */

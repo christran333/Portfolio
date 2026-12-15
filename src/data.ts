@@ -120,3 +120,26 @@ export const playground: Shot[] = [
 // External links open in a new tab; internal ones are handled by the router in App.tsx
 export const linkProps = (href: string) =>
   href.startsWith('http') ? { href, target: '_blank', rel: 'noreferrer' } : { href }
+
+// Interaction design: short looping clips of interactions I designed and built, no case study behind them. Every clip
+// is recorded from the newest shipped code (the Mesa app's main branch, the landing page's dev branch, this site),
+// on sample data, with teammates' photos hidden. Strongest first, opening on Mesa (the Polaroid is already on screen above the wall). Where someone else built the thing the interaction
+// sits on, the title names only my part
+// aspect is the tile's shape; a very wide clip is shown cut to a narrower one, held at `focus` (object-position)
+export type Interaction = { id: string; title: string; where: string; src: string; poster: string; aspect: string; focus?: string }
+const IX = '/work/interactions/', MX = '/work/mesa/'
+export const interactions: Interaction[] = [
+  { id: 'sidebar', title: 'Sidebar rows that make room for their menu', where: 'Mesa app', src: IX + 'sidebar.mp4', poster: IX + 'sidebar.jpg', aspect: '1040 / 820' },
+  { id: 'beam', title: 'A light beam that swings toward the pointer', where: 'Mesa landing page', src: '/work/mesa-brand/beam-live.mp4', poster: '/work/mesa-brand/beam-live.jpg', aspect: '1440 / 720' },
+  { id: 'nav', title: 'A menu that folds back into the bar', where: 'Mesa landing page', src: MX + 'ix-nav.mp4', poster: MX + 'ix-nav.jpg', aspect: '2 / 1', focus: '0% 30%' },
+  { id: 'polaroid', title: 'A print that tilts with the pointer', where: 'This site', src: IX + 'polaroid.mp4', poster: IX + 'polaroid.jpg', aspect: '960 / 1200' },
+  { id: 'cover', title: 'A cover that folds away off Home', where: 'Mesa app', src: MX + 'ix-cover.mp4', poster: MX + 'ix-cover.jpg', aspect: '2 / 1', focus: '0% 50%' },
+  { id: 'drop', title: 'Drop files anywhere in the window', where: 'Mesa app', src: IX + 'drop.mp4', poster: IX + 'drop.jpg', aspect: '1512 / 920' },
+  { id: 'systems', title: 'Tiles that lift under the pointer', where: 'Mesa landing page', src: IX + 'systems.mp4', poster: IX + 'systems.jpg', aspect: '1800 / 700' },
+  { id: 'composer', title: 'Menus that open below their button', where: 'Mesa app', src: MX + 'ix-composer.mp4', poster: MX + 'ix-composer.jpg', aspect: '1800 / 1160' },
+  { id: 'cards', title: 'The full name on hover, only when it’s cut off', where: 'Mesa app', src: IX + 'cards.mp4', poster: IX + 'cards.jpg', aspect: '792 / 428' },
+  { id: 'hero', title: 'A pointer that lands before every click', where: 'Mesa landing page', src: MX + 'ix-hero.mp4', poster: MX + 'ix-hero.jpg', aspect: '1720 / 852' },
+  { id: 'usecases', title: 'Use cases that slide under their arrows', where: 'Mesa landing page', src: IX + 'usecases.mp4', poster: IX + 'usecases.jpg', aspect: '2040 / 1038' },
+  { id: 'steps', title: 'Get-started steps, each with a drawing', where: 'Mesa app', src: MX + 'ix-steps.mp4', poster: MX + 'ix-steps.jpg', aspect: '1380 / 728' },
+  { id: 'features', title: 'Feature cards that open their own page', where: 'Mesa landing page', src: IX + 'features.mp4', poster: IX + 'features.jpg', aspect: '1440 / 900' },
+]

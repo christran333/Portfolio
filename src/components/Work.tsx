@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useReveal } from '../useReveal'
 import { balance, useColumnCount } from '../layout'
-import { imgAt, linkProps, profile, projects, type Project } from '../data'
+import { imgAt, interactions, linkProps, profile, projects, type Interaction, type Project } from '../data'
 import { caseStudies } from '../caseStudies'
 import Peek from './Peek'
 import Polaroid from './Polaroid'
@@ -58,6 +58,9 @@ const FILTERS = [
   // Tab order: design engineering first, then product, then branding
   ...['design-engineering', 'product-design', 'brand-visual'].map(id => BY_KIND.find(g => g.id === id)!).map(g => ({ id: g.id, label: g.label, items: g.items })),
 ]
+// The last tab isn't projects: it's a wall of interaction clips (data.ts, `interactions`), no case study behind them
+const IX_TAB = { id: 'interactions', label: 'Interaction design', n: interactions.length }
+const TABS = [...FILTERS.map(f => ({ id: f.id, label: f.label, n: f.items.length })), IX_TAB]
 const peekable = BY_KIND.find(g => g.id === 'brand-visual')!.items.filter(p => !p.site && !p.soon && caseStudies[p.id] && !caseStudies[p.id].locked) // quick view would show a locked page's pictures
 const year = (when?: string) => when?.match(/\d{4}/)?.[0] ?? ''
 
@@ -82,6 +85,29 @@ function Cover({ p }: { p: Project }) {
   return p.video
     ? <video ref={ref} src={p.video} poster={p.img} muted loop playsInline preload="metadata" aria-label={`${p.title} preview`} />
     : <img src={p.img.includes('framerusercontent.com/images') ? imgAt(p.img, 1200) : p.img} alt={`${p.title} preview`} loading="lazy" />
+}
+
+// One interaction: the clip loops, muted, while it's on screen (with reduced motion it stays on its poster), and the
+// title and where it ships sit under it. Nothing to open: the clip is the whole thing
+function IxTile({ x }: { x: Interaction }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    v.muted = true
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause() }, { threshold: 0.2 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <figure className="card ix-tile reveal">
+      <span className="card-media" style={{ aspectRatio: x.aspect }}>
+        <video ref={ref} src={x.src} poster={x.poster} muted loop playsInline preload="metadata" style={x.focus ? { objectPosition: x.focus } : undefined} />
+      </span>
+      <figcaption className="ix-cap"><span className="ix-title">{x.title}</span><span className="ix-where">{x.where}</span></figcaption>
+    </figure>
+  )
 }
 
 // Which hero the home page opens with: 'about' = the short intro paragraphs (like the old portfolio),
@@ -190,7 +216,11 @@ export default function Work() {
     : filter === 'case' ? LISTS.map(g => ({ ...g, items: g.items.filter(isCase) })).filter(g => g.items.length)
     : BY_KIND.filter(g => g.id === filter)
   // Cards in rank order: the first two open the two columns, so the strongest work is the top row
-  const columns = useMemo(() => balance(FILTERS.find(f => f.id === filter)!.items, n), [filter, n])
+  const columns = useMemo(() => balance(FILTERS.find(f => f.id === filter)?.items ?? [], n), [filter, n])
+  // The interaction wall is denser: three columns on laptops, like a wall of clips, two on tablets, one on phones
+  const nIx = useColumnCount()
+  const ixColumns = useMemo(() => balance(interactions, nIx, 0.2), [nIx]) // 0.2: each tile's two-line caption
+  const isIx = filter === IX_TAB.id
 
   // Hovering the headline (or a company name) pops up a small window that trails the cursor.
   // Near the right edge it flips to the left of the cursor so it never runs off screen; the site
@@ -353,17 +383,18 @@ export default function Work() {
       )}
 
       {/* The work as a short text list under the intro (it comes in last in the first screen's entrance) */}
-      <div className={`work-lists hero-in is-${view}`} style={{ '--i': 6 } as CSSProperties}>
+      <div className={`work-lists hero-in is-${isIx ? 'cards' : view}`} style={{ '--i': 6 } as CSSProperties}>
         {/* Above the work: the filter tabs on the left, the rows / cards switch on the right */}
         <div className={`work-bar${barIn ? ' is-in' : ''}`}>
           <div className="work-filter" role="group" aria-label="Filter the work">
-            {FILTERS.map(f => (
+            {TABS.map(f => (
               <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-                {f.label}<span className="work-filter-n">{f.items.length}</span>
+                {f.label}<span className="work-filter-n">{f.n}</span>
               </button>
             ))}
           </div>
-          <div className="work-view" role="group" aria-label="Show the work as">
+          {/* Clips have no list form, so the rows / cards switch steps aside on the interaction wall */}
+          <div className="work-view" role="group" aria-label="Show the work as" hidden={isIx}>
             <button type="button" aria-pressed={view === 'rows'} aria-label="List" title="List" onClick={() => pickView('rows')}>
               <svg viewBox="0 0 16 16" aria-hidden><path d="M2 4h12M2 8h12M2 12h12" /></svg>
             </button>
@@ -372,7 +403,13 @@ export default function Work() {
             </button>
           </div>
         </div>
-        {view === 'rows'
+        {isIx
+          ? (
+            <div key="ix" className="work-masonry ix-wall" style={{ '--cols': nIx } as CSSProperties}>
+              {ixColumns.map((col, i) => <div key={i} className="work-masonry-col">{col.map(x => <IxTile key={x.id} x={x} />)}</div>)}
+            </div>
+          )
+          : view === 'rows'
           ? shown.map(g => (
             <section key={g.id} id={g.id} className="work-list" aria-labelledby={`${g.id}-label`}>
               {/* With one kind picked, its tab already names it: the label stays for screen readers only */}
