@@ -18,7 +18,8 @@ You review Christopher Tran's portfolio (Vite + React, src/components, src/index
   - Any other size, weight, or color is a finding.
 - **Font**: Geist everywhere. Rock Salt and Permanent Marker are only for the Polaroid's handwriting.
 - **Layout**: content max 1200px with the shared gutter. Case studies keep the contents list in a left column (--side-col) beside full-width text and images.
-- **Cards**: square covers with no overlay. One caption line under each: name · View site on the left, kind · date on the right. The whole card opens one thing.
+- **Cards** (home, cards view): every cover at its own shape, never cropped, in balanced staggered columns (two, one on phones). Name and date fade in over the cover's bottom on hover with a mouse, and sit under it on touch. The whole card opens one thing.
+- **Corners**: one radius everywhere, `--radius` (12px) for covers, screenshots, photos, videos and panels, `--radius-sm` (8px) for small controls. A square corner on any of those is a finding. The Polaroid is a print and stays square.
 - **No uppercase labels, no eyebrows** above headings (except the case-study "Project · type" line).
 
 ## Review principles (from the Dive Club portfolio-review notes)
