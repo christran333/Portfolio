@@ -156,7 +156,7 @@ export default function Work() {
   const [peek, setPeek] = useState<number | null>(null) // index into `peekable` of the open quick view
   const [view, setView] = useState<View>(savedView)
   const pickView = (v: View) => { setView(v); try { localStorage.setItem(VIEW_KEY, v) } catch { /* private mode */ } }
-  const n = useColumnCount()
+  const n = Math.min(useColumnCount(), 2) // cards: two big columns at most (one on phones)
   // Filter: all the work, or one kind of it (the tabs carry how many projects each holds)
   const [filter, setFilter] = useState('all')
   const shown = filter === 'all' ? LISTS : LISTS.filter(g => g.id === filter)
