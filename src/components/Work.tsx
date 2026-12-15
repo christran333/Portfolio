@@ -33,9 +33,9 @@ const DESIGN_ENG = ['mesa', 'fit-check', 'toolkit', 'tactile']
 // Mesa's rebrand is a full case study, so it leads the brand list but opens its own page
 const BRAND_CASES = ['mesa-brand']
 const LISTS = [
-  { id: 'product-design', label: 'Product design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id)) },
+  { id: 'product-design', label: 'Product & UX design', items: visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id)) },
   { id: 'design-engineering', label: 'Design engineering', items: DESIGN_ENG.map(byId) },
-  { id: 'brand-visual', label: 'Brand & visual', items: [...BRAND_CASES.map(byId), ...visible.filter(p => !p.featured)] },
+  { id: 'brand-visual', label: 'Branding', items: [...BRAND_CASES.map(byId), ...visible.filter(p => !p.featured)] },
 ]
 // Brand and visual work without a site of its own opens a quick look
 // Cards show everything as one wall, in the same order as the lists
@@ -157,7 +157,10 @@ export default function Work() {
   const [view, setView] = useState<View>(savedView)
   const pickView = (v: View) => { setView(v); try { localStorage.setItem(VIEW_KEY, v) } catch { /* private mode */ } }
   const n = useColumnCount()
-  const columns = useMemo(() => balance(ALL, n), [n])
+  // Filter: all the work, or one kind of it (the tabs carry how many projects each holds)
+  const [filter, setFilter] = useState('all')
+  const shown = filter === 'all' ? LISTS : LISTS.filter(g => g.id === filter)
+  const columns = useMemo(() => balance(filter === 'all' ? ALL : LISTS.find(g => g.id === filter)!.items, n), [filter, n])
 
   // Hovering the headline (or a company name) pops up a small window that trails the cursor.
   // Near the right edge it flips to the left of the cursor so it never runs off screen; the site
@@ -314,24 +317,34 @@ export default function Work() {
 
       {/* The work as a short text list under the intro (it comes in last in the first screen's entrance) */}
       <div className={`work-lists hero-in is-${view}`} style={{ '--i': 6 } as CSSProperties}>
-        {/* Rows or cards: a small switch at the top right (on the first section's label line in rows) */}
-        <div className="work-view" role="group" aria-label="Show the work as">
-          <button type="button" aria-pressed={view === 'rows'} aria-label="List" title="List" onClick={() => pickView('rows')}>
-            <svg viewBox="0 0 16 16" aria-hidden><path d="M2 4h12M2 8h12M2 12h12" /></svg>
-          </button>
-          <button type="button" aria-pressed={view === 'cards'} aria-label="Cards" title="Cards" onClick={() => pickView('cards')}>
-            <svg viewBox="0 0 16 16" aria-hidden><rect x="2" y="2" width="5" height="5" rx="1" /><rect x="9" y="2" width="5" height="5" rx="1" /><rect x="2" y="9" width="5" height="5" rx="1" /><rect x="9" y="9" width="5" height="5" rx="1" /></svg>
-          </button>
+        {/* Above the work: the filter tabs on the left, the rows / cards switch on the right */}
+        <div className="work-bar">
+          <div className="work-filter" role="group" aria-label="Filter the work">
+            {[{ id: 'all', label: 'All', count: ALL.length }, ...LISTS.map(g => ({ id: g.id, label: g.label, count: g.items.length }))].map(f => (
+              <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
+                {f.label}<span className="work-filter-n">{f.count}</span>
+              </button>
+            ))}
+          </div>
+          <div className="work-view" role="group" aria-label="Show the work as">
+            <button type="button" aria-pressed={view === 'rows'} aria-label="List" title="List" onClick={() => pickView('rows')}>
+              <svg viewBox="0 0 16 16" aria-hidden><path d="M2 4h12M2 8h12M2 12h12" /></svg>
+            </button>
+            <button type="button" aria-pressed={view === 'cards'} aria-label="Cards" title="Cards" onClick={() => pickView('cards')}>
+              <svg viewBox="0 0 16 16" aria-hidden><rect x="2" y="2" width="5" height="5" /><rect x="9" y="2" width="5" height="5" /><rect x="2" y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>
+            </button>
+          </div>
         </div>
         {view === 'rows'
-          ? LISTS.map(g => (
+          ? shown.map(g => (
             <section key={g.id} id={g.id} className="work-list" aria-labelledby={`${g.id}-label`}>
-              <h2 id={`${g.id}-label`} className="work-list-label">{g.label}</h2>
+              {/* With one kind picked, its tab already names it: the label stays for screen readers only */}
+              <h2 id={`${g.id}-label`} className={filter === 'all' ? 'work-list-label' : 'sr-only'}>{g.label}</h2>
               <ul>{g.items.map(renderRow)}</ul>
             </section>
           ))
           : (
-            <div className="work-masonry" style={{ '--cols': n } as CSSProperties}>
+            <div key={filter} className="work-masonry" style={{ '--cols': n } as CSSProperties}>
               {columns.map((col, i) => <div key={i} className="work-masonry-col">{col.map(renderCard)}</div>)}
             </div>
           )}
