@@ -1176,7 +1176,7 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 :root { --radius: 12px; --radius-sm: 8px; }
 .card-media, .tile-media, .cs-cover, .zoom img, .peek-media :is(img, video),
 .cs-media :is(img, video), .cs-finding img, .cs-feature-media :is(img, video), .cs-gallery-row img,
-.cs-highlight, .cs-card, .cs-table, .peek-panel, .stage-hold, .code { border-radius: var(--radius); }
+.cs-highlight, .cs-card, .cs-table, .peek-panel { border-radius: var(--radius); }
 .cs-cover { overflow: hidden; }
 .peek-panel::before, .card-empty { border-radius: inherit; }
 @media (max-width: 640px) { .cs-table { border-radius: 0; } .cs-table tr { border-radius: var(--radius); } }
