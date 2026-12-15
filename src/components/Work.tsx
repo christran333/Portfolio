@@ -34,16 +34,22 @@ const byId = (id: string) => visible.find(p => p.id === id)!
 const MESA_PARTS = ['mesa-product', 'mesa-brand']
 const DESIGN_ENG = ['mesa-product', 'fit-check', 'toolkit', 'tactile']
 const BRAND_CASES = ['mesa-brand']
+// Strongest first: the order a hiring manager should meet the work in, everywhere it's listed. Mesa leads (the
+// founding role, shipped in code, the deepest story), then the live client app, then the rest by depth. Anything not
+// named keeps its place after these
+const RANK = ['mesa', 'mesa-product', 'fit-check', 'scout', 'cosign', 'tactile', 'backtrack', 'toolkit', 'mesa-brand']
+const rank = (p: Project) => { const i = RANK.indexOf(p.id); return i < 0 ? RANK.length : i }
+const byRank = (list: Project[]) => list.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(x => x.p)
 const BY_KIND = [
-  { id: 'product-design', label: 'Product & UX design', items: [...visible.filter(p => p.featured && !MESA_PARTS.includes(p.id) && p.id !== 'mesa' && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id))] },
-  { id: 'design-engineering', label: 'Design engineering', items: DESIGN_ENG.map(byId) },
+  { id: 'design-engineering', label: 'Design engineering', items: byRank(DESIGN_ENG.map(byId)) },
+  { id: 'product-design', label: 'Product & UX design', items: byRank(visible.filter(p => p.featured && !MESA_PARTS.includes(p.id) && p.id !== 'mesa' && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id))) },
   { id: 'brand-visual', label: 'Branding', items: [...BRAND_CASES.map(byId), ...visible.filter(p => !p.featured)] },
 ]
 // The same lists with Mesa's stories folded into its one card, at the top of design engineering
 const LISTS = BY_KIND.map(g => ({ ...g, items: [...(g.id === 'design-engineering' ? [byId('mesa')] : []), ...g.items.filter(p => !MESA_PARTS.includes(p.id))] }))
 // Brand and visual work without a site of its own opens a quick look
 // Cards show everything as one wall, in the same order as the lists
-const ALL = LISTS.flatMap(g => g.items)
+const ALL = byRank(LISTS.flatMap(g => g.items))
 // A full case study: its own page on this site (not a quick look, an outside site, or a demo video)
 const isCase = (p: Project) => !!p.featured && !p.soon && p.href.startsWith('/work/')
 // The tabs: the home page opens on the case studies; All and the three kinds sit beside it
@@ -53,7 +59,7 @@ const FILTERS = [
   // Tab order: design engineering first, then product, then branding
   ...['design-engineering', 'product-design', 'brand-visual'].map(id => BY_KIND.find(g => g.id === id)!).map(g => ({ id: g.id, label: g.label, items: g.items })),
 ]
-const peekable = BY_KIND[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id] && !caseStudies[p.id].locked) // quick view would show a locked page's pictures
+const peekable = BY_KIND.find(g => g.id === 'brand-visual')!.items.filter(p => !p.site && !p.soon && caseStudies[p.id] && !caseStudies[p.id].locked) // quick view would show a locked page's pictures
 const year = (when?: string) => when?.match(/\d{4}/)?.[0] ?? ''
 
 // The work shows as cards with covers (the default) or as text rows; the switch above the work remembers the choice
@@ -184,6 +190,7 @@ export default function Work() {
   const shown = filter === 'all' ? LISTS
     : filter === 'case' ? LISTS.map(g => ({ ...g, items: g.items.filter(isCase) })).filter(g => g.items.length)
     : BY_KIND.filter(g => g.id === filter)
+  // Cards in rank order: the first two open the two columns, so the strongest work is the top row
   const columns = useMemo(() => balance(FILTERS.find(f => f.id === filter)!.items, n), [filter, n])
 
   // Hovering the headline (or a company name) pops up a small window that trails the cursor.
