@@ -64,9 +64,9 @@ export type CaseStudy = {
   overview: string[]
   sections: Section[]
   locked?: boolean // behind the passcode screen (components/Lock); for pages that aren't public yet
-  // One of several stories about the same company: `parent` is that company's own page, which the page's crumb and
-  // back link go to; `siblings` are the other stories, shown as cards at the end
-  parent?: string
+  // One of several stories about the same company: `group` is the company's name (the page's meta line starts with
+  // it), and `siblings` are its other stories, shown as cards at the end ("More from Mesa")
+  group?: string
   siblings?: string[]
 }
 
@@ -471,7 +471,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   // from the "Rebranding Mesa" Figma file. Collin has to OK this before it reaches main.
   'mesa-brand': {
     locked: true,
-    parent: 'mesa',
+    group: 'Mesa',
     siblings: ['mesa-product'],
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
@@ -597,73 +597,12 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     ],
   },
-  // Mesa's own page: who Mesa is, what I do there, and its two stories (mesa-product, mesa-brand).
-  // Every date below is from those pages.
-  mesa: {
-    locked: true,
-    role: ['Founding Design Engineer', 'Mesa'],
-    team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
-    scope: ['Design engineering', 'Brand'],
-    date: 'Nov 2026 → Present',
-    type: 'Software for oil and gas land teams',
-    hero: '',
-    headline: "I made Mesa's brand, then shipped its front end, landing page and design system in code",
-    highlights: [
-      { value: '18 Nov', label: 'logo and Oxide locked, and live on LinkedIn the same day' },
-      { value: '71', label: "of my commits in the app's main branch" },
-      { value: '104', label: "of the landing page's 298 commits are mine" },
-    ],
-    overview: [
-      "Land teams in oil and gas buy, hold and sell mineral rights on the strength of old paperwork: leases, deeds, division orders. Mesa answers questions about that paperwork and shows the page behind every answer. I joined in November 2026 as its first design hire.",
-      "I'm its only designer, and I ship what I design. The work came in three waves, each one testing the last. The brand came first. Then I built the app's front end and the landing page in code, and they showed where the brand was wrong. Then I built the design system that keeps both from drifting, with tests that fail when new code breaks a rule. The brand is one story below. The product, the landing page and the design system are the other, because each grew out of the one before it.",
-    ],
-    sections: [
-      {
-        title: 'The brand first, then everything in code',
-        nav: 'Case studies',
-        blocks: [
-          { kind: 'studies', ids: ['mesa-product', 'mesa-brand'] },
-        ],
-      },
-      {
-        title: 'Three founders, one designer, and every call written down',
-        nav: 'How I work',
-        blocks: [
-          { kind: 'list', items: [
-            "I ask before I draw. The rebrand started with an intake form both founders filled in, and their answers pulled two ways, so the brand's voice had to hold both.",
-            'I decide on real screens, then write it down the same night, with the date and whose call it was, where the AI tools will read it.',
-            "I lose some calls. Collin talked me out of a catchier landing headline, and he was right.",
-            "I credit what isn't mine. Collin built the first motion layer, came up with hover citations and started turning our AI instructions into tests. My work sits on top of all three.",
-          ] },
-        ],
-      },
-      {
-        title: 'Five weeks, one timeline',
-        nav: 'Timeline',
-        blocks: [
-          { kind: 'table', head: ['When', 'What happened'], rows: [
-            ['12 Nov', 'Three brand directions shared with the founders'],
-            ['18 Nov', 'Logo and Oxide locked, and the new mark live on LinkedIn'],
-            ['19 Nov', "Mesa's first design system, written as one markdown file"],
-            ['23 Nov', 'The team agrees the product has one job: answer, with the proof one click away'],
-            ['4–8 Dec', "The landing page's nav menu and turning headline"],
-            ['7 Dec', 'The mono typeface cut from the brand'],
-            ['8 Dec', 'Cream and sand out, neutral greys in'],
-            ['8–10 Dec', 'The cover, sidebar and chat-box menus in the app'],
-            ['11 Dec', 'One evening turns the doc into a design system with tests'],
-            ['13 Dec', 'The next big feature trips the guard, and the guard stays'],
-          ] },
-          { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
-        ],
-      },
-    ],
-  },
-  // Draft on the case-study-lab branch, Mesa's design engineering story (the page 'mesa' leads to it and the rebrand).
+  // Mesa's design engineering story, one of its two (the other is the rebrand, 'mesa-brand').
   // Built from ~/Portfolio/mesa-work-log/ (research/interactions.md, design-system-local.md, design-system-sources.md,
   // meetings.md, slack.md). Chris's words are quoted as typed; teammates are paraphrased.
   'mesa-product': {
     locked: true,
-    parent: 'mesa',
+    group: 'Mesa',
     siblings: ['mesa-brand'],
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],

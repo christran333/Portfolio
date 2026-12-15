@@ -1290,10 +1290,7 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 @media (hover: hover) and (pointer: fine) {
   .cs-study:hover .cs-study-media img, .cs-study:hover .cs-study-media video { scale: 1.03; }
   .cs-study:hover .cs-study-go span { translate: 4px 0; }
-  .cs-crumb:hover { color: var(--fg); }
 }
-/* The company's name in a story's meta line goes back to its page */
-.cs-meta .cs-crumb { color: inherit; white-space: nowrap; transition: color .2s; }
 
 /* ───────── Passcode screen (components/Lock) ───────── */
 .lock { min-height: 72vh; display: grid; place-items: center; padding: 96px var(--gutter) 64px; }

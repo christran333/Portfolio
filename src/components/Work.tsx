@@ -28,25 +28,22 @@ const can3D = (() => {
 // there's no site). Hidden projects (school work) stay off the list; their pages still work
 const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
-// case-study-lab: Mesa has a page of its own that leads to its three stories. All and Case studies show just the one
-// Mesa card (it plays the product loop). Mesa's work is design engineering (the front end and the design system, shipped
-// in code) or brand (the rebrand); each shows first in its own list
-const MESA_PARTS = ['mesa-product', 'mesa-brand']
+// Mesa's two stories are cards of their own: the product and design system (design engineering, shipped in code) and
+// the rebrand (branding)
 const DESIGN_ENG = ['mesa-product', 'fit-check', 'toolkit', 'tactile']
 const BRAND_CASES = ['mesa-brand']
 // Strongest first: the order a hiring manager should meet the work in, everywhere it's listed. Mesa leads (the
 // founding role, shipped in code, the deepest story), then the live client app, then the rest by depth. Anything not
 // named keeps its place after these
-const RANK = ['mesa', 'mesa-product', 'fit-check', 'scout', 'cosign', 'tactile', 'backtrack', 'toolkit', 'mesa-brand']
+const RANK = ['mesa-product', 'mesa-brand', 'fit-check', 'scout', 'cosign', 'tactile', 'backtrack', 'toolkit']
 const rank = (p: Project) => { const i = RANK.indexOf(p.id); return i < 0 ? RANK.length : i }
 const byRank = (list: Project[]) => list.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(x => x.p)
 const BY_KIND = [
   { id: 'design-engineering', label: 'Design engineering', items: byRank(DESIGN_ENG.map(byId)) },
-  { id: 'product-design', label: 'Product & UX design', items: byRank(visible.filter(p => p.featured && !MESA_PARTS.includes(p.id) && p.id !== 'mesa' && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id))) },
+  { id: 'product-design', label: 'Product & UX design', items: byRank(visible.filter(p => p.featured && !DESIGN_ENG.includes(p.id) && !BRAND_CASES.includes(p.id))) },
   { id: 'brand-visual', label: 'Branding', items: [...BRAND_CASES.map(byId), ...visible.filter(p => !p.featured)] },
 ]
-// The same lists with Mesa's stories folded into its one card, at the top of design engineering
-const LISTS = BY_KIND.map(g => ({ ...g, items: [...(g.id === 'design-engineering' ? [byId('mesa')] : []), ...g.items.filter(p => !MESA_PARTS.includes(p.id))] }))
+const LISTS = BY_KIND
 // Brand and visual work without a site of its own opens a quick look
 // Cards show everything as one wall, in the same order as the lists
 const ALL = byRank(LISTS.flatMap(g => g.items))
@@ -262,7 +259,7 @@ export default function Work() {
   const renderCard = (p: Project) => {
     const at = peekable.indexOf(p)
     const external = !p.featured && !!p.site
-    const opens = !p.href ? null : at >= 0 ? 'Quick look' : external ? 'Visit site ↗' : p.href.startsWith('http') ? 'Watch demo ↗' : p.opens ?? 'Case study →'
+    const opens = !p.href ? null : at >= 0 ? 'Quick look' : external ? 'Visit site ↗' : p.href.startsWith('http') ? 'Watch demo ↗' : p.opens ?? (caseStudies[p.id]?.locked ? 'Private · Case study →' : 'Case study →')
     const inner = (
       <>
         <span className="card-media" style={{ aspectRatio: p.aspect }}>

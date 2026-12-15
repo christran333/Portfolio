@@ -191,8 +191,7 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
     setZoom({ src: img.currentSrc.replace(/\?scale-down-to=\d+$/, ''), alt: img.alt })
   }
   const project = projects.find(p => p.id === id)!
-  const parent = study.parent ? projects.find(p => p.id === study.parent) : undefined
-  const more = parent && study.siblings?.length ? `More from ${parent.title}` : null
+  const more = study.group && study.siblings?.length ? `More from ${study.group}` : null
 
   // Sections listed in the sticky "on this page" nav
   const toc = ['Overview', ...study.sections.map(s => s.nav ?? s.title), ...(more ? [more] : []), 'Want to learn more?'].map(t => ({ title: t, id: slug(t) }))
@@ -240,8 +239,8 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
       <header className="cs-head">
         <p className="cs-meta rise">
           {/* Just the project and what it is. The rest of the old label ("UX audit · Design system") repeated Scope below */}
-          {/* One of a company's stories: the crumb goes back to the company's page */}
-          {parent ? <><a href={parent.href} className="cs-crumb">{parent.title}</a><span>{short(project.title, parent.title)}</span></>
+          {/* One of a company's stories: the company, then which story this is */}
+          {study.group ? <><span>{study.group}</span><span>{short(project.title, study.group)}</span></>
             : <><span>{project.title}</span><span>{study.type.split(' · ')[0]}</span></>}
         </p>
         <h1 className="cs-title rise" style={{ animationDelay: '.08s' }}>{study.headline}</h1>
@@ -277,9 +276,7 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
       <div className="cs-main">
       <nav ref={tocRef} className="cs-toc" aria-label="On this page">
         {/* Way back to all the work, above the contents (the home page remembers where you were) */}
-        {parent
-          ? <a href={parent.href} className="cs-back"><span aria-hidden>←</span> {parent.title}</a>
-          : <a href="/" className="cs-back"><span aria-hidden>←</span> Work</a>}
+        <a href="/" className="cs-back"><span aria-hidden>←</span> Work</a>
         <ul>
           {toc.map((t, i) => (
             // Progress line: sections you've passed are checked off, the one you're in is checked and bright,
