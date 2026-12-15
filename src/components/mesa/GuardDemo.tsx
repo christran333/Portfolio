@@ -54,7 +54,7 @@ export default function GuardDemo() {
   // it has to be, so the window never jumps while the code is typed.
   return (
     <div ref={root} className="gd" onPointerDown={e => { if (e.isTrusted) setManual(true) }}>
-      <TermWindow title="web — zsh">
+      <TermWindow title="apps/web">
         <p><Ps /><span className="term-dim">cat Screen.tsx</span></p>
         <textarea className="gd-input" value={code} spellCheck={false} rows={1} aria-label="A line of JSX to check. Click in and write your own." onChange={e => { setManual(true); setCode(e.target.value) }} />
         <p><Ps />npm test -- designGuard</p>

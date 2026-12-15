@@ -1,16 +1,16 @@
 /* The baseline ratchet, in a macOS Terminal window (../term.css), with its actions underneath */
 .rt { font-family: var(--sans); }
 .rt-bars { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 2px; }
-.rt-bars li { white-space: nowrap; display: grid; grid-template-columns: 20ch minmax(0, 1fr) 5ch; gap: 1.5ch; align-items: center; color: #9a9a9a; transition: color .2s; }
-.rt-bar { position: relative; height: 7px; border-radius: 2px; background: #2a2a2a; overflow: hidden; }
-.rt-bar s { position: absolute; inset: 0 auto 0 0; border-right: 1px solid #555; }  /* where the count started on 11 Dec */
-.rt-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: #6e6e6e; transition: width .32s cubic-bezier(.15, .35, .05, 1), background-color .2s; }
-.rt-n { text-align: right; font-variant-numeric: tabular-nums; color: #d6d6d6; }
-.rt-bars li[data-hot] { color: #f0f0f0; }
-.rt-bars li[data-hot] .rt-bar i { background: #5fd068; }
-.rt-bars li[data-bad] { color: #ff8f8f; }
-.rt-bars li[data-bad] .rt-bar i { background: #ff6b6b; }
-.rt-total { margin-bottom: 12px !important; color: #f0f0f0; font-variant-numeric: tabular-nums; }
+.rt-bars li { white-space: nowrap; display: grid; grid-template-columns: 20ch minmax(0, 1fr) 5ch; gap: 1.5ch; align-items: center; color: var(--code-dim); transition: color .2s; }
+.rt-bar { position: relative; height: 7px; border-radius: 2px; background: var(--code-line); overflow: hidden; }
+.rt-bar s { position: absolute; inset: 0 auto 0 0; border-right: 1px solid var(--code-dim); }  /* where the count started on 11 Dec */
+.rt-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--code-dim); transition: width .32s cubic-bezier(.15, .35, .05, 1), background-color .2s; }
+.rt-n { text-align: right; font-variant-numeric: tabular-nums; color: var(--code-fg); }
+.rt-bars li[data-hot] { color: var(--code-hi); }
+.rt-bars li[data-hot] .rt-bar i { background: var(--tk-s); }
+.rt-bars li[data-bad] { color: var(--tk-bad); }
+.rt-bars li[data-bad] .rt-bar i { background: var(--tk-bad); }
+.rt-total { margin-bottom: 12px !important; color: var(--code-hi); font-variant-numeric: tabular-nums; }
 /* the output keeps room for its longest run, so the window never changes height */
 .rt-out { min-height: calc(5 * 1.65em); }
 .rt-pre { white-space: pre-wrap; }

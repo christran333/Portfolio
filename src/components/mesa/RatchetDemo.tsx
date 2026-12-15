@@ -54,7 +54,7 @@ export default function RatchetDemo() {
 
   return (
     <div className="rt">
-      <TermWindow title="web — zsh">
+      <TermWindow title="apps/web">
         <p className="term-dim"># designGuard.baseline.json, as committed on 11 December: breaks already in the code</p>
         <ul className="rt-bars">
           {BASE.map((b, i) => (

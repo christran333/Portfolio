@@ -2,7 +2,8 @@ import { useState, type CSSProperties } from 'react'
 import type { Note, Plate } from '../caseStudies'
 import Annotated from './Annotated'
 import { Seg } from './Term'
-import { smart } from '../smart'
+import { CopyButton } from './CodeBlock'
+import { rich } from '../smart'
 
 // A set of pictures that belong together (one prompt run over five places, three logo widths), each with its own label
 // underneath. Rows hold `columns` pictures. When the count doesn't divide evenly the odd ones go first, in a wider row
@@ -17,7 +18,7 @@ export function Plates({ items, columns = 3, ratio, contain, pair }: { items: Pl
       {items.map((p, i) => (
         <figure key={p.src} className={`cs-plate${i < lead ? ' is-lead' : ''}${ratio ? ' is-cropped' : ''}`}>
           <img src={p.src} alt={p.label} loading="lazy" style={p.pos ? { objectPosition: p.pos } : undefined} />
-          <figcaption><span>{smart(p.label)}</span>{p.sub && <> {smart(p.sub)}</>}</figcaption>
+          <figcaption><span>{rich(p.label)}</span>{p.sub && <> {rich(p.sub)}</>}</figcaption>
         </figure>
       ))}
     </div>
@@ -42,8 +43,6 @@ export function Compare({ before, after, labels, ratio, notes }: { before: strin
 // A prompt exactly as it was sent to an image model. The phrases in `mark` are the ones that did the work and read
 // brighter; the model's own flags (--ar 16:9 and so on) sit dimmer at the end.
 export function Prompt({ tool, date, text, mark = [] }: { tool: string; date: string; text: string; mark?: string[] }) {
-  const [copied, setCopied] = useState(false)
-  const copy = () => navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1400) })
   const cut = text.search(/\s--\w/)
   const body = cut < 0 ? text : text.slice(0, cut), flags = cut < 0 ? '' : text.slice(cut)
   // split on the marked phrases, keeping them
@@ -55,8 +54,8 @@ export function Prompt({ tool, date, text, mark = [] }: { tool: string; date: st
   return (
     <div className="code cs-prompt">
       <div className="code-head">
-        <span>{tool}<i>{date}</i></span>
-        <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+        <span className="code-label"><b>{tool}</b><span>{date}</span></span>
+        <CopyButton text={text} />
       </div>
       <p>
         {lit(body)}

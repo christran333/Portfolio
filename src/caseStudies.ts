@@ -43,7 +43,7 @@ export type Block =
   | { kind: 'table'; head: string[]; rows: string[][] }
   | { kind: 'demo'; which: 'athlete' | 'coach'; caption?: string } // a live, animated rebuild of product screens (FitCheckDemo)
   | { kind: 'stage'; demo: StageDemo; caption?: string; notes?: Note[] } // a live Stageshow demo (components/mesa), loaded only on its page
-  | { kind: 'code'; file: string; code: string; caption?: string } // a real excerpt from a codebase, highlighted
+  | { kind: 'code'; file: string; code: string; lang?: string; caption?: string } // a real excerpt from a codebase, highlighted; `lang` when the code isn't the file's own language (a shader in a .tsx)
   | { kind: 'todo'; text: string } // a gap only Christopher can fill; shows as a dashed box so it can't ship unnoticed
   | { kind: 'clips'; items: Clip[] } // screen recordings of real interactions, two to a row unless wide (components/Clips)
   | { kind: 'studies'; ids: string[] } // cards that open other case studies (a company's own page lists its stories this way)
@@ -588,7 +588,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           { kind: 'p', text: "A locked mark still isn't a finished one. The first lockup, on 17 November, was built from separate pieces with a seam you could see where they met. I redrew it over the next three days, with a thicker right stem and then the overlaps cleaned out, until it was one closed path that holds at 16 and 32 pixels. My note when it finally worked: \"i think i fixed the random weird overlap shapes\". The latest revision went everywhere on 30 November, and on 14 December the logo was still on my list of things to finish." },
           { kind: 'plates', columns: 2, items: [
             { src: B + 'mark-final.jpg', label: 'The mark.', sub: 'One closed path. Deep Oxide in the landing page’s nav, Oxide in the app’s sidebar.' },
-            { src: B + 'app-icon.jpg', label: 'The app icon.', sub: 'White on Oxide, from the app’s own mesa-icon.svg' },
+            { src: B + 'app-icon.jpg', label: 'The app icon.', sub: 'White on Oxide, from the app’s own `mesa-icon.svg`' },
           ] },
         ],
       },
@@ -598,12 +598,13 @@ export const caseStudies: Record<string, CaseStudy> = {
         blocks: [
           { kind: 'p', text: "One founder's intake answer was clear: no more white and blue. On 13 November I asked in our design channel, \"what if it was white and something else\". That day the something else was amber and copper. Three days later it was what I called a weird crimson brown. By 18 November it was Oxide, #8F4139, with one rule over it: white comes first, \"white first is very important\", and Oxide is kept for the things that act." },
           { kind: 'p', text: "I named it for what it is, \"closer to brick or iron oxide than true crimson\", because an accurate name helps anyone reading the system, AI coding agents included. And I knew why it worked: \"it really fits well in like oil and gas because it reminds me of like the dirt.\"" },
+          { kind: 'p', text: "In the app it's five values in `tokens.css`, and the landing page uses the same Oxide, hover and tint:" },
           { kind: 'code', file: 'apps/web/src/styles/tokens.css', code: `  /* Brand and active app state — Mesa Oxide (refined architectural rust-red on pure white) */
   --mesa-oxide: #8F4139;
   --mesa-oxide-hover: #76352F;
   --mesa-oxide-pressed: #5E2A25;
   --mesa-oxide-subtle: #F8EEEC;
-  --mesa-on-oxide: #FFFFFF;`, caption: "Oxide in the app's tokens today. The landing page uses the same Oxide, hover and tint." },
+  --mesa-on-oxide: #FFFFFF;`,  },
           { kind: 'p', text: "Oxide has come under pressure once. On 8 December, in a palette pass that swapped the sand greys for neutral ones, the app's Oxide was swapped for a crimson red at 3:54 pm. It was back at 4:13 pm." },
           { kind: 'p', text: "The words got their own call. On 27 November I asked for \"the text should be that accent color\", everywhere, so headings on the landing page are Deep Oxide, #2E1512, not black. The app went the other way: its text went to near-black with the neutral greys on 8 December." },
         ],
@@ -679,7 +680,8 @@ export const caseStudies: Record<string, CaseStudy> = {
               { text: 'it follows the pointer', to: [80, 33], at: 70 },
             ] },
           ] },
-          { kind: 'code', file: 'Mesa-Landing-Page/src/page/Beam.tsx', code: `  // 1 + 2: a bell-curve cross-section, wide from the start and widening as it travels, dimming slowly. Wider and
+          { kind: 'p', text: "The middle of the shader, in `Beam.tsx`. My notes from that day are the comments, next to the line each one changed:" },
+          { kind: 'code', file: 'Mesa-Landing-Page/src/page/Beam.tsx', lang: 'GLSL', code: `  // 1 + 2: a bell-curve cross-section, wide from the start and widening as it travels, dimming slowly. Wider and
   // softer-sided than it was (Chris, 2026-12-07: "it feels very direct but it should be bigger wider").
   float spread = 0.34 + max(along, 0.0) * 0.38;
   float cone = exp(-pow(across / spread, 2.0) * 1.3) * smoothstep(-0.1, 0.1, along);
@@ -695,7 +697,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   // Cream near the corner, terracotta further out, Oxide where it fades; a touch lighter along the beam's middle.
   float t = smoothstep(0.0, 1.6, max(along, 0.0));
   vec3 cream = vec3(1.0, 0.9, 0.8), terracotta = vec3(0.84, 0.52, 0.38), oxide = vec3(0.56, 0.22, 0.17);
-  vec3 tint = t < 0.5 ? mix(cream, terracotta, t * 2.0) : mix(terracotta, oxide, t * 2.0 - 1.0);`, caption: "The middle of the shader. My notes from that day are kept in the comments, next to the line each one changed." },
+  vec3 tint = t < 0.5 ? mix(cream, terracotta, t * 2.0) : mix(terracotta, oxide, t * 2.0 - 1.0);` },
         ],
       },
       {
@@ -819,12 +821,13 @@ export const caseStudies: Record<string, CaseStudy> = {
         blocks: [
           { kind: 'p', text: "Collin built the app's first motion layer in late November: the press, the menu pop, the panel slide, the toast. My part was making it one system: one curve, three speeds, a written table of what moves and how, and a check that fails anything off it. These are those moves at the values I wrote down." },
           { kind: 'stage', demo: 'micro', caption: 'The micro-interactions from the design document, each labeled with its spec' },
+          { kind: 'p', text: "In `tokens.css` that's one curve and three times. Fast is for hover and press, base for menus, slow for panels, and exits run at three quarters of the time:" },
           { kind: 'code', file: 'apps/web/src/styles/tokens.css', code: `  /* Motion: one curve, three speeds (docs/design/MESA-DESIGN.md §7, Chris 2026-12-11). Exits run at three quarters
      of the entry time. In class names: duration-120 / duration-200 / duration-320 with ease-mesa. */
   --mesa-ease: cubic-bezier(0.15, 0.35, 0.05, 1);
   --mesa-t-fast: 120ms;  /* hover, press, colour, small toggles */
   --mesa-t-base: 200ms;  /* menus, popovers, chips, list items arriving */
-  --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Fast for hover and press, base for menus, slow for panels. Exits fade, at three quarters of the time. Anything else fails the design check, which the second half of this story covers.' },
+  --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Any other timing fails the design check, which the second half of this story covers.' },
         ],
       },
       {
@@ -888,6 +891,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           { kind: 'stage', demo: 'corners', caption: 'A 10 px card with a control inside, drawn at four times size. The inner corner is worked out from the gap. Mesa has three corners: 3, 6 and 10 px.', notes: [
             { text: 'drag the gap', to: '.cn-slider', x: 80, side: 'bottom', at: 44 },
           ] },
+          { kind: 'p', text: "On the landing page it's done in CSS, in the email field:" },
           { kind: 'code', file: 'Mesa-Landing-Page/src/page/page.css', code: `/* Nested corners: a shape inside a rounded box takes the box's radius less the gap between their edges, so the two
    curves share one centre and the band between them stays the same width round the corner. Here that is
    10 - 1 (border) - 4 (padding) = 5 px. It is worked out from the same three numbers, so changing one keeps it true. */
@@ -899,7 +903,7 @@ export const caseStudies: Record<string, CaseStudy> = {
 }
 .lp-access[data-big] .lp-access-box > * {
   border-radius: var(--box-inner-r);
-}`, caption: "The rule in the landing page's email field, worked out from the same three numbers" },
+}` },
           { kind: 'p', text: "Meanwhile the file itself sat on a branch that was never merged. Its own commit message said \"Reference only; nothing reads it.\" It grew to 741 lines over 22 commits, and the new web app copied its first values from it, then drifted on its own." },
         ],
       },
@@ -936,18 +940,19 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'The guard',
         blocks: [
           { kind: 'p', text: "The system that works is three things in the code: one document that says the rules in plain words, one file that holds every value, and a test that fails when new code breaks a rule." },
-          { kind: 'compare', before: '/work/mesa/app-light.jpg', after: '/work/mesa/app-dark.jpg', labels: ['Light', 'Dark'], ratio: '2546 / 1520', caption: "The newest app, one inbox in both themes. Dark mode is one block in tokens.css that gives the same token names new values. Sample data." },
-          { kind: 'p', text: "The guard has ten rules. Nine are patterns, and they're running below, copied from the test file: it types four lines a designer or an AI might write, and you can click in and write your own. The tenth asks Tailwind's own compiler whether a class exists, so it needs the real build." },
+          { kind: 'compare', before: '/work/mesa/app-light.jpg', after: '/work/mesa/app-dark.jpg', labels: ['Light', 'Dark'], ratio: '2546 / 1520', caption: "The newest app, one inbox in both themes. Dark mode is one block in `tokens.css` that gives the same token names new values. Sample data." },
+          { kind: 'p', text: "The guard has ten rules. Nine are patterns, and they're running below, copied from `designGuard.test.ts`: it types four lines a designer or an AI might write, and you can click in and write your own. The tenth asks Tailwind's own compiler whether a class exists, so it needs the real build." },
           { kind: 'stage', demo: 'guard', caption: "Nine of the guard's ten rules, live, as they're written in the test file", notes: [
             { text: 'click in and type your own', to: '.gd-input', x: 40, at: 62 },
           ] },
+          { kind: 'p', text: "Each rule is a plain sentence a person can read and a pattern a test can run. The first one, from `designGuard.test.ts`:" },
           { kind: 'code', file: 'apps/web/tests/designGuard.test.ts', code: `  {
     id: "raw-colour",
     rule: "Writes a colour by hand (hex, rgb(), hsl()). Use a token from tokens.css.",
     find: (text) => all(text, /(?<![\\w&%-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\\w-])|\\b(?:rgba?|hsla?)\\(/g),
-  },`, caption: 'One of the ten rules. Each is a plain sentence a person can read, and a pattern a test can run.' },
+  },` },
           { kind: 'p', text: "The hard part was the 1,897 breaks already in the code. Fixing them all meant restyling screens the founders were happy with, and I'd promised not to destroy anything. So the guard counts them per file, and a count can only go down. Old screens are left alone. New code follows the system." },
-          { kind: 'stage', demo: 'ratchet', caption: "The baseline as committed on 11 December. The update only ever lowers a number. A real exception is raised by hand, and it's my call.", notes: [
+          { kind: 'stage', demo: 'ratchet', caption: "`designGuard.baseline.json`, as committed on 11 December. The update only ever lowers a number. A real exception is raised by hand, and it's my call.", notes: [
             { text: 'try the second one', to: '.cs-tray button:nth-of-type(2)', side: 'bottom', at: 34 },
           ] },
           { kind: 'p', text: "Right after that night I tried to break it. I asked for a throwaway page built only from the shared parts: \"can we test lik emake a random page and apply our design system\". It passed all 66 guard and contrast tests, and added nothing to the baseline. A second throwaway on the landing page, which has no guard yet, was checked against its doc instead." },

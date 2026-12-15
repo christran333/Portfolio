@@ -1131,18 +1131,39 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 /* ---- Case study lab: live demos, code and gaps to fill (Mesa) ---- */
 .cs-cover.is-demo { aspect-ratio: auto; overflow: visible; background: none; }
 .stage-hold { width: 100%; border-radius: var(--radius); background: var(--surface); }
-.code { border: 1px solid var(--line); border-radius: var(--radius); background: #0d0d0e; overflow: hidden; }
-.code-head { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 0 8px 0 16px; border-bottom: 1px solid #1f1f22; font: 13px var(--sans); color: var(--muted); }
-.code-head button { height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, background-color .2s; }
-@media (hover: hover) and (pointer: fine) { .code-head button:hover { color: var(--fg); background: #1c1c1f; } }
-.code pre { margin: 0; padding: 16px; overflow-x: auto; font: 13px/1.65 ui-monospace, 'SF Mono', Menlo, monospace; color: #d4d4d8; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; } /* wraps, so no line is ever cut off at the edge */
-.code .tk-c { color: #6b6b73; }
-.code .tk-s { color: #a5d6a7; }
-.code .tk-r { color: #fbbf77; }
-.code .tk-v { color: #f0a59b; }
-.code .tk-k { color: #c4b5fd; }
-.code .tk-n { color: #fde68a; }
-.code .tk-f { color: #93c5fd; }
+/* ───────── Code: one surface for every excerpt, prompt and terminal on the site ─────────
+   A soft panel a step off the page, no border, a slim header (what it is, where it's from, a copy button), then
+   monospace. Code gets line numbers. Syntax colours are quiet: purple keywords, green strings, teal numbers, amber
+   names and patterns, blue calls, grey comments. Light and dark each have their own set. */
+:root {
+  --code-bg: #1f1f1e; --code-line: rgb(255 255 255 / .06); --code-fg: #d9d9d5; --code-dim: #72726d; --code-hi: #f2f2ef;
+  --tk-k: #b8a2ee; --tk-s: #8fcca3; --tk-n: #79c4ca; --tk-v: #deac72; --tk-f: #8db3ee; --tk-c: #6f6f6a;
+}
+:root[data-theme='light'] {
+  --code-bg: #f3f3f1; --code-line: rgb(0 0 0 / .06); --code-fg: #2b2b2b; --code-dim: #9b9b98; --code-hi: #111110;
+  --tk-k: #7b53c9; --tk-s: #2a7f52; --tk-n: #18797f; --tk-v: #a8601c; --tk-f: #2866c2; --tk-c: #9b9b98;
+}
+.code { border-radius: 12px; background: var(--code-bg); color: var(--code-fg); overflow: hidden; }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 40px; padding: 0 6px 0 16px; border-bottom: 1px solid var(--code-line); font: 350 13px var(--sans); color: var(--code-dim); }
+.code-label { display: flex; align-items: baseline; gap: 10px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.code-label b { flex: none; font-weight: 500; color: var(--code-fg); }
+.code-label span { overflow: hidden; text-overflow: ellipsis; }
+.code-copy { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--code-dim); cursor: pointer; transition: color .2s, background-color .2s; }
+.code-copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.code-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+@media (hover: hover) and (pointer: fine) { .code-copy:hover { color: var(--code-fg); background: var(--code-line); } }
+.code pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font: 13px/1.7 ui-monospace, 'SF Mono', Menlo, monospace; font-variant-ligatures: none; color: var(--code-fg); tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; } /* wraps, so no line is ever cut off at the edge */
+.code-line { display: grid; grid-template-columns: 3ch minmax(0, 1fr); column-gap: 2ch; }
+@media (max-width: 640px) { .code pre { padding: 12px 12px 14px; font-size: 11.5px; } .code-line { grid-template-columns: 2ch minmax(0, 1fr); column-gap: 1.5ch; } .code-head { padding-left: 12px; } }
+.code-n { text-align: right; color: var(--code-dim); opacity: .7; user-select: none; -webkit-user-select: none; }
+.code .tk-c { color: var(--tk-c); }
+.code .tk-s { color: var(--tk-s); }
+.code .tk-r, .code .tk-v { color: var(--tk-v); }
+.code .tk-k { color: var(--tk-k); }
+.code .tk-n { color: var(--tk-n); }
+.code .tk-f { color: var(--tk-f); }
+/* a name from the code inside a sentence: monospace, a touch smaller, in the sentence's own color, no box */
+.ic { font: 400 .84em/1 ui-monospace, 'SF Mono', Menlo, monospace; font-variant-ligatures: none; color: inherit; overflow-wrap: anywhere; }
 .cs-todo { margin: 0; padding: 14px 16px; border: 1px dashed #6b5a1e; border-radius: 10px; font-size: 15px; line-height: 1.55; color: #e7d38f; max-width: 62ch; }
 .cs-todo b { font-weight: 500; }
 
@@ -1223,7 +1244,7 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 :root { --radius: 12px; --radius-sm: 8px; }
 .card-media, .tile-media, .cs-cover, .zoom img, .peek-media :is(img, video),
 .cs-media :is(img, video), .cs-finding img, .cs-feature-media :is(img, video), .cs-gallery-row img,
-.cs-highlight, .cs-card, .cs-table, .peek-panel, .stage-hold, .code { border-radius: var(--radius); }
+.cs-highlight, .cs-card, .cs-table, .peek-panel, .stage-hold { border-radius: var(--radius); }
 .cs-cover { overflow: hidden; }
 /* A hairline inside every cover, so a dark cover (a terminal, a camera feed) still has an edge on the dark page */
 :root { --edge: rgb(255 255 255 / .07); } :root[data-theme='light'] { --edge: rgb(0 0 0 / .07); }
@@ -1365,9 +1386,7 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 @media (prefers-reduced-motion: reduce) { .cs-media .cs-compare img { transition: none; } }
 
 /* A prompt reads as prose, so it wraps like a paragraph inside the same dark card as a code excerpt */
-.cs-prompt p { margin: 0; padding: 16px 18px 18px; font: 13px/1.75 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0; color: #a1a1aa; overflow-wrap: anywhere; text-wrap: pretty; max-width: none; }
-.cs-prompt mark { background: none; color: #f1f1f3; }
-.cs-prompt-flags { color: #7d7d86; }
+.cs-prompt p { margin: 0; padding: 14px 16px 16px; font: 13px/1.7 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0; color: var(--code-dim); overflow-wrap: anywhere; text-wrap: pretty; max-width: none; }
+.cs-prompt mark { background: none; color: var(--code-hi); }
+.cs-prompt-flags { color: var(--code-dim); opacity: .8; }
 .cs-prompt-flag { white-space: nowrap; }
-.code-head span i { font-style: normal; }
-.code-head span i::before { content: '·'; margin: 0 .55em; }
