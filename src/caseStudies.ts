@@ -936,12 +936,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         nav: 'The guard',
         blocks: [
           { kind: 'p', text: "The system that works is three things in the code: one document that says the rules in plain words, one file that holds every value, and a test that fails when new code breaks a rule." },
-          { kind: 'compare', before: '/work/mesa/app-light.jpg', after: '/work/mesa/app-dark.jpg', labels: ['Light', 'Dark'], ratio: '2546 / 1520', caption: "The newest app, one inbox in both themes. Dark mode is one block in tokens.css that gives the same token names new values. Sample data.", notes: [
-            { text: 'drag to switch theme', to: [50, 50], at: 30 },
-          ] },
+          { kind: 'compare', before: '/work/mesa/app-light.jpg', after: '/work/mesa/app-dark.jpg', labels: ['Light', 'Dark'], ratio: '2546 / 1520', caption: "The newest app, one inbox in both themes. Dark mode is one block in tokens.css that gives the same token names new values. Sample data." },
           { kind: 'p', text: "The guard has ten rules. Nine are patterns, and they're running below, copied from the test file: it types four lines a designer or an AI might write, and you can click in and write your own. The tenth asks Tailwind's own compiler whether a class exists, so it needs the real build." },
           { kind: 'stage', demo: 'guard', caption: "Nine of the guard's ten rules, live, as they're written in the test file", notes: [
-            { text: 'click in and type your own', to: '.gd-editor', x: 72, at: 80 },
+            { text: 'click in and type your own', to: '.gd-input', x: 40, at: 62 },
           ] },
           { kind: 'code', file: 'apps/web/tests/designGuard.test.ts', code: `  {
     id: "raw-colour",
@@ -949,8 +947,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     find: (text) => all(text, /(?<![\\w&%-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\\w-])|\\b(?:rgba?|hsla?)\\(/g),
   },`, caption: 'One of the ten rules. Each is a plain sentence a person can read, and a pattern a test can run.' },
           { kind: 'p', text: "The hard part was the 1,897 breaks already in the code. Fixing them all meant restyling screens the founders were happy with, and I'd promised not to destroy anything. So the guard counts them per file, and a count can only go down. Old screens are left alone. New code follows the system." },
-          { kind: 'stage', demo: 'ratchet', caption: 'The baseline as committed on 11 December. The update script refuses to raise a number; a real exception is my call.', notes: [
-            { text: 'try the second one', to: '.rt-actions button:nth-of-type(2)', side: 'bottom', at: 38 },
+          { kind: 'stage', demo: 'ratchet', caption: "The baseline as committed on 11 December. The update only ever lowers a number. A real exception is raised by hand, and it's my call.", notes: [
+            { text: 'try the second one', to: '.cs-tray button:nth-of-type(2)', side: 'bottom', at: 34 },
           ] },
           { kind: 'p', text: "Right after that night I tried to break it. I asked for a throwaway page built only from the shared parts: \"can we test lik emake a random page and apply our design system\". It passed all 66 guard and contrast tests, and added nothing to the baseline. A second throwaway on the landing page, which has no guard yet, was checked against its doc instead." },
           { kind: 'p', text: "What mattered more was what they exposed: no shared table, summary card or page header yet, so those still get built by hand; one motion constant at 150 ms where the doc says 120; three different chip styles in the landing page's product drawings. Each is now written down as a decision for later." },

@@ -1,30 +1,20 @@
-/* The baseline ratchet: the portfolio's dark tool surface, like the guard demo above it */
-.rt { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius, 12px); background: #0d0d0e; font-family: var(--sans); }
-.rt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-.rt-head span { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12.5px; }
-.rt-head b { font-weight: 500; font-size: 22px; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.rt-head small { font-size: 13px; font-weight: 350; color: var(--muted); letter-spacing: 0; }
-.rt-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.rt-bars li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; gap: 12px; align-items: center; font: 12.5px ui-monospace, 'SF Mono', Menlo, monospace; color: #8a8a90; transition: color .2s; }
-.rt-bar { position: relative; height: 8px; border-radius: 3px; background: #161618; overflow: hidden; }
-.rt-bar s { position: absolute; inset: 0 auto 0 0; border-right: 1px dashed #3f3f46; }  /* where the count started on 11 Dec */
-.rt-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: #3f3f46; transition: width .32s cubic-bezier(.15, .35, .05, 1), background-color .2s; }
-.rt-n { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); }
-.rt-bars li[data-hot] { color: var(--fg); }
-.rt-bars li[data-hot] .rt-bar i { background: #4ade80; }
-.rt-bars li[data-bad] { color: #fca5a5; }
-.rt-bars li[data-bad] .rt-bar i { background: #f87171; }
-.rt-out { margin: 0; min-height: 44px; padding: 10px 12px; border-radius: 8px; background: #111113; font: 12.5px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; white-space: pre-wrap; color: #8a8a90; }
-.rt-out.is-ok { color: #4ade80; }
-.rt-out.is-bad { color: #fca5a5; }
-.rt-out.is-no { color: #fbbf77; }
-.rt-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.rt-actions button { height: 32px; padding: 0 14px; border: 1px solid #2a2a2d; border-radius: 999px; background: #161618; color: var(--fg); font: 13px var(--sans); cursor: pointer; transition: border-color .2s, background-color .2s, scale .12s; }
-@media (hover: hover) and (pointer: fine) { .rt-actions button:hover { border-color: #3a3a3e; background: #1c1c1f; } }
-.rt-actions button:active { scale: .97; }
-.rt-actions .rt-reset { margin-left: auto; background: transparent; color: var(--muted); }
-.rt-actions button:disabled { opacity: .4; cursor: default; }
+/* The baseline ratchet, in a macOS Terminal window (../term.css), with its actions underneath */
+.rt { font-family: var(--sans); }
+.rt-bars { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 2px; }
+.rt-bars li { white-space: nowrap; display: grid; grid-template-columns: 20ch minmax(0, 1fr) 5ch; gap: 1.5ch; align-items: center; color: #9a9a9a; transition: color .2s; }
+.rt-bar { position: relative; height: 7px; border-radius: 2px; background: #2a2a2a; overflow: hidden; }
+.rt-bar s { position: absolute; inset: 0 auto 0 0; border-right: 1px solid #555; }  /* where the count started on 11 Dec */
+.rt-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: #6e6e6e; transition: width .32s cubic-bezier(.15, .35, .05, 1), background-color .2s; }
+.rt-n { text-align: right; font-variant-numeric: tabular-nums; color: #d6d6d6; }
+.rt-bars li[data-hot] { color: #f0f0f0; }
+.rt-bars li[data-hot] .rt-bar i { background: #5fd068; }
+.rt-bars li[data-bad] { color: #ff8f8f; }
+.rt-bars li[data-bad] .rt-bar i { background: #ff6b6b; }
+.rt-total { margin-bottom: 12px !important; color: #f0f0f0; font-variant-numeric: tabular-nums; }
+/* the output keeps room for its longest run, so the window never changes height */
+.rt-out { min-height: calc(5 * 1.65em); }
+.rt-pre { white-space: pre-wrap; }
 @media (max-width: 640px) {
-  .rt-bars li { grid-template-columns: 116px minmax(0, 1fr) 36px; gap: 8px; font-size: 11.5px; }
-  .rt-actions .rt-reset { margin-left: 0; }
+  .rt .term-body { font-size: 11px; padding: 10px 12px 14px; }
+  .rt-bars li { grid-template-columns: 18ch minmax(0, 1fr) 4ch; gap: 1ch; }
 }

@@ -249,6 +249,20 @@ export default function CaseStudy({ id, study }: { id: string; study: Study }) {
     if (r.top < n.top + 24 || r.bottom > n.bottom - 24) nav.scrollTo({ top: nav.scrollTop + r.top - n.top - n.height / 2 + r.height / 2, behavior: 'smooth' })
   }, [activeIndex])
 
+  // Mark which edges of the list are cut off, so the CSS can fade them (and nobody mistakes a cut list for the whole one)
+  useEffect(() => {
+    const nav = tocRef.current
+    if (!nav) return
+    const mark = () => {
+      nav.classList.toggle('is-more-below', nav.scrollTop + nav.clientHeight < nav.scrollHeight - 2)
+      nav.classList.toggle('is-more-above', nav.scrollTop > 2)
+    }
+    mark()
+    nav.addEventListener('scroll', mark, { passive: true })
+    window.addEventListener('resize', mark)
+    return () => { nav.removeEventListener('scroll', mark); window.removeEventListener('resize', mark) }
+  }, [])
+
   const jump = (e: React.MouseEvent, to: string) => {
     e.preventDefault()
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches

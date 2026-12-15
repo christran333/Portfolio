@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { RULES } from './guardRules'
 import './guard.css'
+import { TermWindow, Ps, Seg } from '../Term'
 
 // The design guard, live: a line of JSX is checked against the guard's real patterns on every keystroke. While it's on
 // screen and untouched, it types four lines a designer or an AI might write, the last one the Mesa way. Clicking in
 // stops it; from then on it's yours.
 const PRESETS = [
-  { label: 'A sand card', code: '<div style={{ background: "#FAF8F6", borderRadius: 12 }}>' },
-  { label: 'Mono numbers', code: '<span className="font-mono text-[11px]">0.01562500</span>' },
-  { label: 'Frosted glass', code: '<div className="backdrop-blur bg-gradient-to-b duration-300 ease-in-out">' },
-  { label: 'The Mesa way', code: '<div className="rounded-container bg-surface shadow-card duration-200 ease-mesa">' },
+  { label: 'Sand card', code: '<div style={{ background: "#FAF8F6", borderRadius: 12 }}>' },
+  { label: 'Mono', code: '<span className="font-mono text-[11px]">0.01562500</span>' },
+  { label: 'Glass', code: '<div className="backdrop-blur bg-gradient-to-b duration-300 ease-in-out">' },
+  { label: 'Mesa way', code: '<div className="rounded-container bg-surface shadow-card duration-200 ease-mesa">' },
 ]
 
 const sleep = (ms: number, t: { dead: boolean }) => new Promise<void>((res, rej) => setTimeout(() => (t.dead ? rej() : res()), ms))
@@ -49,33 +50,32 @@ export default function GuardDemo() {
 
   const pick = (i: number) => { setManual(true); setPreset(i); setCode(PRESETS[i].code) }
 
+  // One line per test, as vitest prints them. A failing test keeps to its line: the test's own message, cut short if
+  // it has to be, so the window never jumps while the code is typed.
   return (
     <div ref={root} className="gd" onPointerDown={e => { if (e.isTrusted) setManual(true) }}>
-      <div className="gd-presets" role="tablist" aria-label="Examples">
-        {PRESETS.map((p, i) => (
-          <button key={p.label} type="button" role="tab" aria-selected={preset === i} className="gd-chip" onClick={() => pick(i)}>{p.label}</button>
-        ))}
-      </div>
-      <label className="gd-editor">
-        <span className="gd-file">Screen.tsx</span>
-        <textarea value={code} spellCheck={false} rows={2} aria-label="A line of JSX to check" onChange={e => { setManual(true); setCode(e.target.value) }} />
-      </label>
-      <div className="gd-run" aria-live="polite">
-        <div className="gd-sum">
-          <span className="gd-cmd">npm test -- designGuard</span>
-          <span className={failed.length ? 'gd-bad' : 'gd-good'}>{failed.length ? `${failed.length} failed` : 'all passed'}</span>
-          <span className="gd-dim">{RULES.length - failed.length} passed</span>
-        </div>
-        <ul className="gd-list">
+      <TermWindow title="web — zsh">
+        <p><Ps /><span className="term-dim">cat Screen.tsx</span></p>
+        <textarea className="gd-input" value={code} spellCheck={false} rows={1} aria-label="A line of JSX to check. Click in and write your own." onChange={e => { setManual(true); setCode(e.target.value) }} />
+        <p><Ps />npm test -- designGuard</p>
+        <ul className="gd-list" aria-live="polite">
           {results.map(r => (
             <li key={r.id} data-fail={r.hits.length > 0 || undefined}>
-              <span className="gd-mark" aria-hidden>{r.hits.length ? '✕' : '✓'}</span>
+              <span className={r.hits.length ? 'term-bad' : 'term-good'} aria-hidden>{r.hits.length ? '×' : '✓'}</span>
               <span className="gd-id">no new: {r.id}</span>
-              {r.hits.length > 0 && <span className="gd-why">{r.rule} <code>{r.hits.slice(0, 3).join('  ')}</code></span>}
+              {r.hits.length > 0 && <span className="gd-why">Screen.tsx: {r.hits.length} (allowed 0) e.g. {r.hits.slice(0, 3).join(' | ')}</span>}
             </li>
           ))}
         </ul>
-      </div>
+        <p className="gd-sum">
+          <span className="term-dim">Tests</span>{'  '}
+          {failed.length > 0 && <><span className="term-bad">{failed.length} failed</span><span className="term-dim"> | </span></>}
+          <span className="term-good">{RULES.length - failed.length} passed</span>
+          <span className="term-dim"> ({RULES.length})</span>
+        </p>
+        <p><Ps /><span className="term-cursor" aria-hidden /></p>
+      </TermWindow>
+      <Seg options={PRESETS.map(p => p.label)} value={preset} onPick={pick} label="Examples" />
     </div>
   )
 }

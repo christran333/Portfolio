@@ -1,0 +1,33 @@
+import type { CSSProperties, ReactNode } from 'react'
+import './term.css'
+
+// A macOS Terminal window (dark): title bar with the three traffic lights and a centred title, then a monospace body.
+// The mesa demos that show the command line (the design guard, its baseline) sit in one, so they read as a terminal and
+// not as a made-up dashboard.
+export function TermWindow({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={`term ${className}`}>
+      <div className="term-bar">
+        <span className="term-lights" aria-hidden><i /><i /><i /></span>
+        <span className="term-title">{title}</span>
+      </div>
+      <div className="term-body">{children}</div>
+    </div>
+  )
+}
+
+// The zsh prompt, as macOS prints it in a folder called web
+export const Ps = () => <span className="term-ps">web %</span>
+
+// A segmented control: equal options with a thumb that slides under the chosen one. Used for the light/dark switch and
+// for picking the guard's examples, so every "pick one" on the page looks and moves the same.
+export function Seg({ options, value, onPick, label }: { options: string[]; value: number; onPick: (i: number) => void; label: string }) {
+  return (
+    <div className="cs-switch" role="group" aria-label={label} style={{ '--n': options.length } as CSSProperties}>
+      <span className="cs-switch-thumb" aria-hidden style={{ translate: `${value * 100}% 0` }} />
+      {options.map((o, i) => (
+        <button key={o} type="button" aria-pressed={value === i} onClick={e => { e.stopPropagation(); onPick(i) }}>{o}</button>
+      ))}
+    </div>
+  )
+}

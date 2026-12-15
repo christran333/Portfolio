@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import './ratchet.css'
+import { TermWindow, Ps } from '../Term'
 
 // The guard's baseline, as it was committed on 11 December 2026 (apps/web/tests/designGuard.baseline.json): every
 // break already in the code, counted per rule, so old screens are left alone. The three buttons do what the real
-// tooling does: a fix lowers a count for good, new code that breaks a rule fails, and the update script refuses to
-// raise a number. The failure line uses the test's own message format.
+// tooling does: a fix lowers a count for good, new code that breaks a rule fails, and the update (DESIGN_GUARD_UPDATE=1)
+// keeps the lower of the two numbers, so it can't raise one. Commands and failure lines are the test's own.
 const BASE = [
   { id: 'raw-colour', n: 672, files: 39, example: '#ffffff' },
   { id: 'off-scale-text', n: 410, files: 68, example: 'text-[13px]' },
@@ -18,49 +19,68 @@ const BASE = [
   { id: 'gradient', n: 20, files: 6, example: 'bg-gradient-to-b' },
 ]
 const MAX = BASE[0].n
-type Line = { kind: 'ok' | 'bad' | 'no'; text: string }
+const TEST = 'npm test -- designGuard'
+const UPDATE = 'DESIGN_GUARD_UPDATE=1 npm test -- designGuard'
+// What the terminal shows after each button: the command, then its output as lines ([class, text])
+type Run = { cmd: string; out: [string, string][] }
+const PASS: [string, string] = ['term-good', ' Tests  12 passed (12)']
+const START: Run = { cmd: TEST, out: [PASS] }
 
 export default function RatchetDemo() {
   const [counts, setCounts] = useState(() => BASE.map(b => b.n))
-  const [hot, setHot] = useState<number | null>(null)
-  const [line, setLine] = useState<Line>({ kind: 'ok', text: '12 passed · baseline 1,897 across 108 files' })
+  const [hot, setHot] = useState<{ i: number; bad: boolean } | null>(null)
+  const [run, setRun] = useState<Run>(START)
   const total = counts.reduce((a, b) => a + b, 0)
 
+  // Fixing old code and running the update lowers that rule's number for good
   const fix = () => {
     const i = Math.floor(Math.random() * BASE.length)
     const by = Math.min(counts[i], 1 + Math.floor(Math.random() * 4))
     if (!by) return
-    setCounts(c => c.map((n, j) => (j === i ? n - by : n))); setHot(i)
-    setLine({ kind: 'ok', text: `guard:update  ${BASE[i].id} ${counts[i]} → ${counts[i] - by}. Lowered for good.` })
+    setCounts(c => c.map((n, j) => (j === i ? n - by : n))); setHot({ i, bad: false })
+    setRun({ cmd: UPDATE, out: [PASS, ['term-dim', ` # baseline: ${BASE[i].id} ${counts[i]} → ${counts[i] - by}`]] })
   }
+  // New code that breaks a rule fails the test, in the test's own words
   const breakIt = () => {
-    const i = Math.floor(Math.random() * BASE.length); setHot(i)
-    setLine({ kind: 'bad', text: `✕ no new: ${BASE[i].id}\n  app/NewScreen.tsx: 1 (allowed 0) e.g. ${BASE[i].example}` })
+    const i = Math.floor(Math.random() * BASE.length); setHot({ i, bad: true })
+    setRun({ cmd: TEST, out: [['term-bad', ` × no new: ${BASE[i].id}`], ['term-dim', `   app/NewScreen.tsx: 1 (allowed 0) e.g. ${BASE[i].example}`], ['', ' Tests  '], ] })
   }
-  const raise = () => { setHot(null); setLine({ kind: 'no', text: 'guard:update  refused. Counts only go down; a real exception is Chris’s call.' }) }
-  const reset = () => { setCounts(BASE.map(b => b.n)); setHot(null); setLine({ kind: 'ok', text: '12 passed · baseline 1,897 across 108 files' }) }
+  // Running the update over new breaks keeps the lower number, so the test still fails
+  const raise = () => {
+    const i = hot?.i ?? 0; setHot({ i, bad: true })
+    setRun({ cmd: UPDATE, out: [['term-bad', ` × no new: ${BASE[i].id}`], ['term-dim', ` # baseline: ${BASE[i].id} stays ${counts[i]}. The update only ever lowers a number.`], ['term-dim', ' # A real exception is raised by hand, in its own commit, and Chris approves it.']] })
+  }
+  const reset = () => { setCounts(BASE.map(b => b.n)); setHot(null); setRun(START) }
 
   return (
     <div className="rt">
-      <div className="rt-head">
-        <span>designGuard.baseline.json</span>
-        <b>{total.toLocaleString('en-US')}<small> breaks already in the code</small></b>
-      </div>
-      <ul className="rt-bars">
-        {BASE.map((b, i) => (
-          <li key={b.id} data-hot={hot === i || undefined} data-bad={hot === i && line.kind === 'bad' || undefined}>
-            <span className="rt-id">{b.id}</span>
-            <span className="rt-bar"><i style={{ width: `${(counts[i] / MAX) * 100}%` }} /><s style={{ width: `${(b.n / MAX) * 100}%` }} /></span>
-            <span className="rt-n">{counts[i]}</span>
-          </li>
-        ))}
-      </ul>
-      <pre className={`rt-out is-${line.kind}`} aria-live="polite">{line.text}</pre>
-      <div className="rt-actions">
-        <button type="button" onClick={fix}>Fix an old screen</button>
-        <button type="button" onClick={breakIt}>Write new code the old way</button>
-        <button type="button" onClick={raise}>Raise a number</button>
-        <button type="button" className="rt-reset" onClick={reset} disabled={total === 1897 && hot === null}>Reset</button>
+      <TermWindow title="web — zsh">
+        <p className="term-dim"># designGuard.baseline.json, as committed on 11 December: breaks already in the code</p>
+        <ul className="rt-bars">
+          {BASE.map((b, i) => (
+            <li key={b.id} data-hot={hot?.i === i || undefined} data-bad={(hot?.i === i && hot.bad) || undefined}>
+              <span className="rt-id">{b.id}</span>
+              <span className="rt-bar"><i style={{ width: `${(counts[i] / MAX) * 100}%` }} /><s style={{ width: `${(b.n / MAX) * 100}%` }} /></span>
+              <span className="rt-n">{counts[i]}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="rt-total"><span className="term-dim"># total</span> {total.toLocaleString('en-US')} <span className="term-dim">across 108 files</span></p>
+        <div className="rt-out" aria-live="polite">
+          <p><Ps />{run.cmd}</p>
+          {run.out.map(([c, t], k) => t === ' Tests  '
+            ? <p key={k} className="rt-pre"><span className="term-dim"> Tests  </span><span className="term-bad">1 failed</span><span className="term-dim"> | </span><span className="term-good">11 passed</span><span className="term-dim"> (12)</span></p>
+            : <p key={k} className={`rt-pre ${c}`}>{t}</p>)}
+          <p><Ps /><span className="term-cursor" aria-hidden /></p>
+        </div>
+      </TermWindow>
+      <div className="cs-actions">
+        <span className="cs-tray">
+          <button type="button" onClick={fix}>Fix an old screen</button>
+          <button type="button" onClick={breakIt}>Write new code the old way</button>
+          <button type="button" onClick={raise}>Try to raise a number</button>
+        </span>
+        <button type="button" className="cs-quiet" onClick={reset} disabled={total === 1897 && hot === null}>Reset</button>
       </div>
     </div>
   )
