@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Clip } from '../caseStudies'
 
 // Screen recordings of real interactions, captured at 2x. Each one loads and plays only while it's on screen, so a page
@@ -32,11 +32,11 @@ function ClipView({ c }: { c: Clip }) {
           preload="none"
           controls={still}
           aria-label={c.title}
-          style={{ aspectRatio: `${w} / ${h}`, maxWidth: c.max ? `${c.max}px` : undefined }}
+          style={{ '--ar': `${w} / ${h}`, '--focus': c.focus, maxWidth: c.max ? `${c.max}px` : undefined } as CSSProperties}
         />
       </div>
       <figcaption>
-        <span className="cs-clip-title">{c.title}</span> {c.text}
+        {c.title} {c.text}
         {c.credit && <span className="cs-clip-credit"> {c.credit}</span>}
       </figcaption>
     </figure>

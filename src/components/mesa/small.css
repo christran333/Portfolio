@@ -1,6 +1,6 @@
 /* The corners and motion figures: a Mesa plate, with the portfolio's own controls under it */
 .cn, .mo { display: flex; flex-direction: column; gap: 12px; }
-.cn .ss-stage, .mo .ss-stage { position: relative; border-radius: 14px; background: var(--m-ground); overflow: hidden; }
+.cn .ss-stage, .mo .ss-stage { position: relative; border-radius: var(--radius); background: var(--m-ground); overflow: hidden; }
 
 .cn-plate { display: grid; place-items: center; height: 340px; }
 .cn-card {

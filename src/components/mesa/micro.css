@@ -1,7 +1,8 @@
 /* Mesa's micro-interactions, eight tiles on one ground. Values are the design document's: one curve, 120/200/320 ms,
    exits at three quarters and fade only. Tiles share hairline edges instead of sitting in boxes of their own. */
 .mi { display: flex; flex-direction: column; gap: 12px; }
-.mi-plate { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border-radius: 14px; overflow: hidden; background: var(--m-line); }
+.mi .ss-stage { position: relative; user-select: auto; }
+.mi-plate { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border-radius: var(--radius); overflow: hidden; background: var(--m-line); }
 .mi-tile { position: relative; display: flex; flex-direction: column; min-height: 228px; background: var(--m-ground); color: var(--m-text); font-family: var(--ss-font); }
 .mi-scene { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 22px 16px 6px; }
 .mi-label { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0 16px 16px; font-size: 12.5px; line-height: 1.4; }

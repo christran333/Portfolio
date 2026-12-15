@@ -1,7 +1,7 @@
 /* The brand specimen. The plate carries Mesa's real tokens under their real names, Light by default and Mesa's Dark
    under data-theme="dark" (values from tokens.css). Every colour change crosses over at the slow speed on the one curve. */
 .br { display: flex; flex-direction: column; container-type: inline-size; }
-.br-plate { border-radius: 14px; overflow: hidden;
+.br-plate { border-radius: var(--radius); overflow: hidden;
   --mesa-ground: #ECECED; --mesa-white: #FFFFFF; --mesa-surface: #FFFFFF; --mesa-stone-1: #F4F4F5; --mesa-stone-2: #E9E9EC;
   --mesa-line: #E4E4E7; --mesa-line-strong: #D4D4D8; --mesa-text: #111113; --mesa-text-label: #3F3F46;
   --mesa-text-muted: #63636B; --mesa-text-placeholder: #8E8E93; --mesa-oxide: #8F4139; --mesa-sun: #F5C518;

@@ -1,6 +1,6 @@
 /* The process figure: one card, six states. data-step on the plate decides the look; every change is a transition. */
 .pr { display: flex; flex-direction: column; gap: 14px; }
-.pr .ss-stage { position: relative; overflow: hidden; border-radius: 14px; }
+.pr .ss-stage { position: relative; overflow: hidden; border-radius: var(--radius); }
 .pr-plate { display: grid; place-items: center; min-height: 400px; padding: 36px 20px; background: var(--m-ground); transition: background-color 600ms var(--m-ease); }
 .pr-orbs { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--m-ease);
   background: radial-gradient(30% 45% at 30% 40%, #f4b9a8, transparent 70%), radial-gradient(32% 50% at 70% 62%, #b9c4f4, transparent 70%), radial-gradient(22% 34% at 58% 22%, #f5dc8a, transparent 70%); }

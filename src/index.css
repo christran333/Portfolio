@@ -1240,16 +1240,21 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 .work-view button { border-radius: 999px; width: 32px; height: 28px; }
 
 /* ───────── Interaction clips (components/Clips) ───────── */
-/* Each recording floats on a quiet panel, two to a row on wide screens. The panels in a row share a height and the
-   videos sit centred in them, so a tall clip and a wide one still line up */
+/* Wide recordings fill the column like the live demos around them. A pair (one tall, one wide) shares a row: the
+   columns are sized so both videos come out the same height, and subgrid keeps the two panels and the two captions
+   on the same lines whatever the captions wrap to. On phones a wide clip crops to its focus so the UI stays legible */
 .cs-clips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 16px; }
-.cs-clip { margin: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.cs-clip-stage { flex: 1; display: grid; place-items: center; padding: clamp(14px, 3vw, 36px); background: var(--surface); border-radius: var(--radius); }
-.cs-clip video { display: block; width: 100%; height: auto; border-radius: var(--radius); background: #fff;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 18px 40px -22px rgb(0 0 0 / .55); }
+.cs-clip { margin: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; min-width: 0; }
+.cs-clip-stage { display: grid; place-items: center; padding: clamp(14px, 3vw, 36px); background: var(--surface); border-radius: var(--radius); }
+.cs-clip.is-wide .cs-clip-stage { padding: 0; background: none; }
+.cs-clip video { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); border-radius: var(--radius); background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
 .cs-clip figcaption { font: 350 14px/1.5 var(--sans); letter-spacing: 0; color: var(--muted); max-width: 62ch; }
-.cs-clip-title { color: var(--fg); font-weight: 500; }
 @media (min-width: 900px) {
-  .cs-clips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-clips { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
   .cs-clip.is-wide { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .cs-clip-stage { padding: 0; background: none; }
+  .cs-clip.is-wide video { aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--focus, 50% 50%); }
 }

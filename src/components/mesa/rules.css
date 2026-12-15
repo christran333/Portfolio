@@ -1,7 +1,7 @@
 /* Every rule has a history: a small Mesa screen on the left, redrawn per version, and the rule's dated steps on the
    right. Every change animates on Mesa's one curve at its slow speed, so the difference between versions is visible. */
 .rd .ss-stage { position: relative; user-select: auto; }
-.rd-plate { display: flex; flex-direction: column; gap: 0; border-radius: 14px; overflow: hidden; background: var(--m-white); color: var(--m-text); font-family: var(--ss-font); }
+.rd-plate { display: flex; flex-direction: column; gap: 0; border-radius: var(--radius); overflow: hidden; background: var(--m-white); color: var(--m-text); font-family: var(--ss-font); }
 .rd button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 .rd-tabs { display: flex; gap: 2px; padding: 10px 12px; border-bottom: 1px solid var(--m-line); }
 .rd-tabs button { height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font-size: 13px !important; font-weight: 500; color: var(--m-muted) !important; cursor: pointer; transition: background-color var(--m-fast) var(--m-ease), color var(--m-fast) var(--m-ease); }

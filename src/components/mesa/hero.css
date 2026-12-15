@@ -1,5 +1,5 @@
 /* Port of the landing page's turning headline (Mesa-Landing-Page page.css .lp-turn), on a white plate like the page */
-.hd .ss-stage { position: relative; border-radius: 14px; background: #fff; overflow: hidden; }
+.hd .ss-stage { position: relative; border-radius: var(--radius); background: #fff; overflow: hidden; }
 .hd-plate { display: flex; flex-direction: column; gap: 18px; padding: clamp(28px, 7vw, 64px) clamp(22px, 6vw, 60px); }
 .hd-h1 {
   display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
