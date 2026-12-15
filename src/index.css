@@ -1130,12 +1130,12 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 
 /* ---- Case study lab: live demos, code and gaps to fill (Mesa) ---- */
 .cs-cover.is-demo { aspect-ratio: auto; overflow: visible; background: none; }
-.stage-hold { width: 100%; border-radius: 14px; background: var(--surface); }
-.code { border: 1px solid var(--line); border-radius: 14px; background: #0d0d0e; overflow: hidden; }
+.stage-hold { width: 100%; border-radius: var(--radius); background: var(--surface); }
+.code { border: 1px solid var(--line); border-radius: var(--radius); background: #0d0d0e; overflow: hidden; }
 .code-head { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 0 8px 0 16px; border-bottom: 1px solid #1f1f22; font: 13px var(--sans); color: var(--muted); }
 .code-head button { height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 13px var(--sans); cursor: pointer; transition: color .2s, background-color .2s; }
-.code-head button:hover { color: var(--fg); background: #1c1c1f; }
-.code pre { margin: 0; padding: 16px; overflow-x: auto; font: 13px/1.65 ui-monospace, 'SF Mono', Menlo, monospace; color: #d4d4d8; tab-size: 2; }
+@media (hover: hover) and (pointer: fine) { .code-head button:hover { color: var(--fg); background: #1c1c1f; } }
+.code pre { margin: 0; padding: 16px; overflow-x: auto; font: 13px/1.65 ui-monospace, 'SF Mono', Menlo, monospace; color: #d4d4d8; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; } /* wraps, so no line is ever cut off at the edge */
 .code .tk-c { color: #6b6b73; }
 .code .tk-s { color: #a5d6a7; }
 .code .tk-r { color: #fbbf77; }
@@ -1256,7 +1256,7 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
   .cs-clip.is-wide { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
-  .cs-clip.is-wide video { aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--focus, 50% 50%); }
+  .cs-clip.is-wide video { aspect-ratio: var(--crop, 4 / 3); object-fit: cover; object-position: var(--focus, 50% 50%); }
 }
 
 /* ───────── Passcode screen (components/Lock) ───────── */
@@ -1285,7 +1285,7 @@ html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
 .ann.has-top { padding-top: var(--band); }
 .ann.has-bottom { padding-bottom: var(--band); }
 .ann-note {
-  position: absolute; z-index: 2; max-width: min(260px, 70%); pointer-events: none; transform-origin: center;
+  position: absolute; z-index: 2; max-width: min(340px, 90%); pointer-events: none; transform-origin: center;
   font: 700 17px/1.15 'Daniel', 'Marker Felt', cursive; color: var(--muted); text-wrap: balance;
   opacity: 0; transition: opacity .5s var(--ease) calc(.25s + var(--i) * .18s);
 }

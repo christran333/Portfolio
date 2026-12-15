@@ -156,7 +156,7 @@ export default function BrandDemo() {
       </div>
       <div className="mesa-demo-bar">
         {manual ? <button type="button" onClick={replay}>Replay</button>
-          : <span className="hint">Switch the theme, copy a colour, or type in the box</span>}
+          : <span className="hint">switch the theme, copy a colour, or type in the box</span>}
       </div>
     </div>
   )

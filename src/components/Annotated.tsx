@@ -55,7 +55,7 @@ export default function Annotated({ notes, sides, children }: { notes?: Note[]; 
             tx = t.left + (t.width * (n.x ?? 50)) / 100 - B.left; ty = (n.side === 'bottom' ? t.bottom - 2 : t.top + 2) - B.top
           } else { tx = M.left - B.left + (M.width * n.to[0]) / 100; ty = M.top - B.top + (M.height * n.to[1]) / 100 }
           const el = labels.current[i]
-          const lw = el?.offsetWidth ?? 120, lh = el?.offsetHeight ?? 20
+          const lw = el?.offsetWidth || 120, lh = el?.offsetHeight || 20 // 0 while hidden: use a sane size until it shows
           const want = n.at !== undefined ? (B.width * n.at) / 100 : tx
           const left = Math.max(0, Math.min(B.width - lw, want - lw / 2))
           const top = n.side === 'bottom' ? M.bottom - B.top + BAND - lh - 8 : 6
@@ -71,7 +71,9 @@ export default function Annotated({ notes, sides, children }: { notes?: Note[]; 
     draw()
     const ro = new ResizeObserver(draw)
     ro.observe(b); ro.observe(m)
-    document.fonts?.ready.then(draw)
+    labels.current.forEach(l => l && ro.observe(l)) // a label changes size once the hand font lands or it unhides
+    // fonts.ready can settle before the hand font has even started loading, so ask for it by name
+    document.fonts?.load('700 17px Daniel').then(draw, draw)
     return () => { ro.disconnect(); cancelAnimationFrame(frame) }
     // notes come from static case-study data, so their identity is stable for the life of the page
   }, [notes])

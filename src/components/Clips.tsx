@@ -34,7 +34,7 @@ function ClipView({ c, sides }: { c: Clip; sides?: ('top' | 'bottom')[] }) {
           preload="none"
           controls={still}
           aria-label={c.title}
-          style={{ '--ar': `${w} / ${h}`, '--focus': c.focus, } as CSSProperties}
+          style={{ '--ar': `${w} / ${h}`, '--focus': c.focus, '--crop': c.crop } as CSSProperties}
         />
         </Annotated>
       </div>

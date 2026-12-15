@@ -302,7 +302,7 @@ export default function UploadDemo() {
       <div className="mesa-demo-bar">
         {manual
           ? <button type="button" onClick={() => setManual(null)}>Replay</button>
-          : <span className="hint">{TOUCH ? 'Tap Pause to try it' : 'Click Pause, or drag a file from your desktop onto the window'}</span>}
+          : <span className="hint">{TOUCH ? 'tap Pause to try it' : 'click Pause, or drag a file from your desktop onto the window'}</span>}
       </div>
     </div>
   )

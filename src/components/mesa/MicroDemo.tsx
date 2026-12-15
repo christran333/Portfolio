@@ -3,6 +3,8 @@ import { Check, ChevronDown, FileText } from 'lucide-react'
 import './look.css'
 import './micro.css'
 
+const TOUCH = typeof window !== 'undefined' && matchMedia('(hover: none)').matches
+
 // Mesa's micro-interactions, one per tile, from the "What moves, and how" table in docs/design/MESA-DESIGN.md §7,
 // with the keyframe shapes from apps/web/src/styles/index.css (mesa-pop, mesa-sheet, mesa-rise, mesa-sink, mesa-glow,
 // mesa-check). While on screen they play one at a time, because that's a rule too ("one thing moves at a time");
@@ -161,7 +163,7 @@ export default function MicroDemo() {
       <div className="mesa-demo-bar">
         {manual
           ? <button type="button" onClick={() => { setManual(false); setCurrent(-1) }}>Play them in turn</button>
-          : <span className="hint">Press, hover and open any of them</span>}
+          : <span className="hint">{TOUCH ? 'press and open any of them' : 'press, hover and open any of them'}</span>}
       </div>
     </div>
   )

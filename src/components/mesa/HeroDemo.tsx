@@ -66,7 +66,7 @@ export default function HeroDemo() {
           <p className="hd-note" role="status">{sent ? 'Preview only. Your email hasn’t been submitted.' : 'Pilot access is open. Set up with a founder in minutes.'}</p>
         </form>
       </div>
-      <div className="mesa-demo-bar"><span className="hint">Click the headline to turn the word, or try the form</span></div>
+      <div className="mesa-demo-bar"><span className="hint">click the headline to turn the word, or try the form</span></div>
     </div>
   )
 }

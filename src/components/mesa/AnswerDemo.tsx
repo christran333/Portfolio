@@ -160,7 +160,7 @@ export default function AnswerDemo() {
         }}
       </Stage>
       <div className="mesa-demo-bar">
-        {manual ? <button type="button" onClick={replay}>Replay</button> : <span className="hint">{TOUCH ? 'Tap' : 'Click'} a highlighted claim to try it</span>}
+        {manual ? <button type="button" onClick={replay}>Replay</button> : <span className="hint">{TOUCH ? 'tap' : 'click'} a highlighted claim to try it</span>}
       </div>
     </div>
   )
