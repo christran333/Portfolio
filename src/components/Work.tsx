@@ -43,9 +43,10 @@ const ALL = LISTS.flatMap(g => g.items)
 const isCase = (p: Project) => !!p.featured && !p.soon && p.href.startsWith('/work/')
 // The tabs: the home page opens on the case studies; All and the three kinds sit beside it
 const FILTERS = [
-  { id: 'case', label: 'Case studies', items: ALL.filter(isCase) },
   { id: 'all', label: 'All', items: ALL },
-  ...LISTS.map(g => ({ id: g.id, label: g.label, items: g.items })),
+  { id: 'case', label: 'Case studies', items: ALL.filter(isCase) },
+  // Tab order: design engineering first, then product, then branding
+  ...['design-engineering', 'product-design', 'brand-visual'].map(id => LISTS.find(g => g.id === id)!).map(g => ({ id: g.id, label: g.label, items: g.items })),
 ]
 const peekable = LISTS[2].items.filter(p => !p.site && !p.soon && caseStudies[p.id])
 const year = (when?: string) => when?.match(/\d{4}/)?.[0] ?? ''
