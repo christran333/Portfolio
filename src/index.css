@@ -1127,13 +1127,33 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 .work-view svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 @media (hover: hover) and (pointer: fine) { .work-view button:hover { color: var(--fg); } }
 .work-view button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-/* Cards: the label, then the covers in two columns (one on phones), inside the lists' own margins */
-.work-lists.is-cards .work-list-label { margin-bottom: 14px; }
-.work-cards.grid { padding: 0; }
-.work-cards .tile-tags { margin-top: 12px; }
-.work-cards .tile-summary { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--text); }
-.work-cards .tile-name.is-external::after { content: ' ↗'; color: var(--muted); font-weight: 350; }
-.work-cards .tile.is-soon .tile-media :is(img, video) { opacity: .7; }
-/* A card with no cover yet (Mesa): the empty square says so */
-.work-cards .tile-media:has(> .tile-empty) { display: grid; place-items: center; aspect-ratio: 1 / 1; box-shadow: inset 0 0 0 1px var(--line); }
-.tile-empty { font-size: 15px; color: var(--muted); }
+/* Cards: every cover at its own shape, never cropped, in staggered columns (3 on laptops, 2 on tablets, 1 on phones) */
+.work-lists.is-cards { padding-top: 44px; }
+.work-masonry { --mg: clamp(12px, 1.4vw, 20px); display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--mg); align-items: start; }
+.work-masonry-col { display: flex; flex-direction: column; gap: var(--mg); min-width: 0; }
+.card-link { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.card-link.is-soon { cursor: default; }
+.card-link.is-soon .card-cap { display: none; } /* the empty cover already says what it is */
+.card-media { position: relative; display: block; overflow: hidden; border-radius: 12px; background: var(--surface); }
+.card-media :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.04; transition: scale 1s var(--ease); }
+.card.is-in .card-media :is(img, video) { scale: 1; }
+.card-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; color: var(--muted); border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); }
+/* Touch: the name and date under the cover */
+.card-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 2px 4px; }
+.card-name { font-size: 16px; font-weight: 500; letter-spacing: -.01em; color: var(--fg); }
+.card-name.is-external::after { content: ' ↗'; font-weight: 350; opacity: .6; }
+.card-when { font-size: 14px; color: var(--muted); white-space: nowrap; }
+/* Mouse: they fade in over the bottom of the cover on hover, on a soft dark fade */
+@media (hover: hover) and (pointer: fine) {
+  .card-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 56px 20px 16px; border-radius: 0 0 12px 12px;
+    background: linear-gradient(transparent, rgb(0 0 0 / .6)); opacity: 0; transition: opacity .3s var(--ease); pointer-events: none;
+  }
+  .card-name { color: #fff; }
+  .card-when { color: rgb(255 255 255 / .75); }
+  .card-link:is(:hover, :focus-visible) .card-cap { opacity: 1; }
+  .card-link:not(.is-soon):hover .card-media :is(img, video) { scale: 1.03; }
+}
+.card-link:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 12px; }
+html.is-scrolling .work-masonry { pointer-events: none; }
+html.is-scrolling .card.is-in .card-media :is(img, video) { scale: 1; }
