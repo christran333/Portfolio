@@ -488,7 +488,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     scope: ['Brand story and directions', 'Logo, color and type', 'Generated photography', 'Landing page, in code'],
     date: 'Nov → Dec 2026',
     type: 'Rebrand of a document software startup for oil and gas',
-    hero: B + 'cover.jpg',
+    hero: B + 'cover-sun.jpg',
     headline: 'Most AI brands sell magic. I built Mesa\'s brand around proof',
     highlights: [
       { value: '7 days', label: 'from the intake form to a locked logo and color' },
