@@ -246,23 +246,35 @@ ul { list-style: none; }
 .intro-hello .hero-in { display: block; }
 .intro-about .intro-para.hero-in { display: block; }
 .header.hero-in { animation-name: hero-fade; }
-/* First visit only (Work.tsx): a film-leader countdown, 3 2 1, in the hand from the Polaroid, while the 3D print
-   and its photos load. Each number pops in and fades; the whole layer fades out as the hero comes in */
+/* First visit only (Work.tsx): a 3 2 1 countdown while the 3D print and its photos load. Geist, like every heading,
+   each digit centred in one slot (no tilt, no handwriting), so it sits dead centre. One slot, and each number rolls up into
+   the next with a light blur, so the screen is never empty between them; the last one holds until the hero is ready,
+   then rolls out as the layer fades */
 .intro-count {
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; pointer-events: none;
-  background: var(--bg); transition: opacity .45s var(--hero-ease);
+  background: var(--bg); transition: opacity .5s var(--hero-ease) .12s;
 }
 .intro-count.is-done { opacity: 0; }
-.intro-count span {
-  grid-area: 1 / 1; font: 700 clamp(64px, 9vw, 120px)/1 'Daniel', 'Marker Felt', cursive; color: var(--fg);
-  opacity: 0; animation: intro-count .46s var(--hero-ease) both; animation-delay: calc(var(--n) * .46s);
+.intro-count-slot {
+  display: grid; place-items: center; height: 1.3em; overflow: clip;
+  font: 500 clamp(56px, 6vw, 88px)/1 var(--sans); letter-spacing: -.04em; color: var(--fg);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
 }
-@keyframes intro-count {
-  0% { opacity: 0; transform: scale(.86) rotate(-4deg); }
-  25% { opacity: 1; transform: none; }
-  80% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: scale(1.06); }
-} /* the nav only fades: it's pinned to the top */
+.intro-count-slot span {
+  grid-area: 1 / 1; text-box: trim-both cap alphabetic;
+  animation: intro-count-roll .66s var(--hero-ease) both; animation-delay: calc(var(--n) * .46s);
+}
+.intro-count-slot span:last-child { animation-name: intro-count-in; }
+.intro-count.is-done .intro-count-slot span:last-child { animation: intro-count-out .5s var(--hero-ease) both; }
+@keyframes intro-count-roll {
+  0% { opacity: 0; transform: translateY(.55em); filter: blur(6px); }
+  45%, 70% { opacity: 1; transform: none; filter: none; }
+  100% { opacity: 0; transform: translateY(-.55em); filter: blur(6px); }
+}
+@keyframes intro-count-in { from { opacity: 0; transform: translateY(.55em); filter: blur(6px); } }
+@keyframes intro-count-out { to { opacity: 0; transform: translateY(-.55em); filter: blur(6px); } }
+/* the nav only fades: it's pinned to the top */
 @keyframes hero-fade { from { opacity: 0; } }
 .intro-para { display: block; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.6; letter-spacing: -.01em; max-width: 62ch; text-wrap: pretty; }
 /* Brand marks in front of a link in the hero copy: about cap height, sitting on the baseline */
@@ -1134,7 +1146,7 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 .cs-cover.is-demo { aspect-ratio: auto; overflow: visible; background: none; }
 .stage-hold { width: 100%; aspect-ratio: var(--hold, 16 / 9); border-radius: var(--radius); background: var(--surface); }
 /* the loop demo stacks its screen over its file on phones, so it holds a tall room there */
-@media (max-width: 700px) { .stage-hold.is-loop { aspect-ratio: 350 / 740; } }
+@media (max-width: 700px) { .stage-hold.is-loop { aspect-ratio: 350 / 762; } }
 /* ───────── Code: one surface for every excerpt, prompt and terminal on the site ─────────
    A soft panel a step off the page, no border, a slim header (what it is, where it's from, a copy button), then
    monospace. Code gets line numbers. Syntax colours are quiet: purple keywords, green strings, teal numbers, amber

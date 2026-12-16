@@ -4,10 +4,12 @@
 .lp { --lp-ease: cubic-bezier(.15, .35, .05, 1); --lp-in-r: max(calc(var(--radius, 12px) - 8px), 4px); --lp-dim: color-mix(in srgb, var(--code-fg) 66%, var(--code-bg)); container: lp / inline-size; width: 100%; display: flex; flex-direction: column; border-radius: var(--radius, 12px); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-family: var(--sans); overflow: hidden; }
 
 /* The steps, in a row, ending in the arrow back to the first */
-.lp-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 28px; gap: 4px; margin: 0; padding: 8px 8px 0; list-style: none; }
-.lp-rail button { position: relative; display: flex; gap: 10px; align-items: flex-start; width: 100%; height: 100%; padding: 10px 10px 14px; border: 0; border-radius: var(--lp-in-r); background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: background-color .2s, color .2s; }
-.lp-rail button[aria-current] { background: var(--raised); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
-.lp-n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-variant-numeric: tabular-nums; transition: background-color .2s, color .2s, box-shadow .2s; }
+.lp-rail { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 28px; gap: 4px; margin: 0; padding: 8px 8px 0; list-style: none; }
+.lp-rail button { position: relative; z-index: 1; display: flex; gap: 10px; align-items: flex-start; width: 100%; height: 100%; padding: 10px 10px 14px; border: 0; border-radius: var(--lp-in-r); background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: background-color .3s, color .45s var(--lp-ease); }
+.lp-rail button[aria-current] { color: var(--fg); }
+/* the one highlight, slid under the current step (LoopDemo places it) */
+.lp-pill { position: absolute; left: 0; top: 0; z-index: 0; border-radius: var(--lp-in-r); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; transition: transform .55s var(--lp-ease), width .55s var(--lp-ease), height .55s var(--lp-ease); }
+.lp-n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-variant-numeric: tabular-nums; transition: background-color .45s var(--lp-ease), color .45s var(--lp-ease), box-shadow .45s var(--lp-ease); }
 .lp-rail button[data-past] .lp-n { box-shadow: inset 0 0 0 1px var(--muted); }
 .lp-rail button[aria-current] .lp-n { background: #8F4139; color: #fff; box-shadow: none; }
 .lp-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -24,7 +26,20 @@
 /* The stage: the screen on the left, the file on the right */
 .lp-stage { display: grid; padding: 8px; }
 .lp-layer { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 8px; min-height: 360px; visibility: hidden; }
-.lp-layer[data-on] { visibility: visible; animation: lp-in .4s var(--lp-ease) both; }
+/* Changing step is a crossfade: the new step fades in on top while the one it replaces stays solid underneath, so the
+   panels never dim and nothing cuts; the new file's lines also rise into place */
+.lp-layer[data-out] { visibility: visible; z-index: 1; }
+.lp-layer[data-on] { visibility: visible; z-index: 2; animation: lp-fade .6s cubic-bezier(.25, .6, .25, 1) both; }
+.lp-layer[data-on] :is(.lp-pane-body, .lp-pane-head) { animation: lp-rise .65s var(--lp-ease) .08s both; }
+.lp-layer[data-on] .lp-tiles { animation: lp-rise .7s var(--lp-ease) both; }
+/* the old file's text clears quickly, so the two files barely overlap (the screen itself just crossfades: it's the
+   same screen from step to step) */
+.lp-layer[data-out] :is(.lp-pane-body, .lp-pane-head) { animation: lp-clear .26s cubic-bezier(.4, 0, 1, 1) both; }
+/* the four screens of step 3 aren't the same picture as the one screen either side of them: those clear quickly too */
+.lp-layer[data-out] .lp-tiles, .lp-stage[data-to='2'] .lp-layer[data-out] .lp-visual > * { animation: lp-clear .22s cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes lp-fade { from { opacity: 0; } }
+@keyframes lp-rise { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
+@keyframes lp-clear { to { opacity: 0; translate: 0 -4px; filter: blur(2px); } }
 @keyframes lp-in { from { opacity: 0; translate: 0 6px; } }
 .lp-visual { display: grid; place-items: center; padding: clamp(14px, 2.4vw, 28px); border-radius: var(--lp-in-r); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
 
@@ -45,14 +60,16 @@
 .lp-cards > i[data-old] { border-radius: 12px; background: #FAF8F6; box-shadow: inset 0 0 0 1px #E7E1DA, 0 0 0 2px rgb(240 178 58 / .55); }
 .lp-cards > i[data-old] b { background: #F0B23A; color: #2a1f05; }
 /* new code: in the old grey and hand-set corners until the guard sends it back, then on the tokens */
-.lp-rogue[data-state='bad'] { border-radius: 12px !important; background: #F7F7F8 !important; box-shadow: 0 0 0 2px #e2554a !important; animation: lp-shake .4s var(--lp-ease) .2s both; }
+.lp-rogue[data-state='bad'] { border-radius: 12px !important; background: #F7F7F8 !important; box-shadow: 0 0 0 2px #e2554a !important; }
+.lp-layer[data-on] .lp-rogue[data-state='bad'] { animation: lp-shake .4s var(--lp-ease) .2s both; }
 .lp-rogue[data-state='bad'] b { background: #e2554a; color: #fff; }
 .lp-rogue[data-state='good'] { background: #ECECED !important; box-shadow: 0 0 0 2px rgb(74 222 128 / .8) !important; }
 .lp-rogue[data-state='good'] b { background: #1f7a43; color: #fff; }
 @keyframes lp-shake { 25% { translate: -3px 0; } 50% { translate: 3px 0; } 75% { translate: -2px 0; } }
 .lp-box { display: flex; justify-content: flex-end; align-items: flex-end; height: 26px; padding: 4px; border-radius: 6px; box-shadow: inset 0 0 0 1px #D4D4D8; }
 .lp-send { display: block; width: 16px; height: 16px; border-radius: 3px; background: #8F4139; }
-.lp-tag { position: absolute; right: 8px; top: -12px; padding: 4px 8px; border-radius: 6px; background: #111113; color: #fff; font: 500 11.5px/1.2 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 4px 12px rgb(0 0 0 / .2); animation: lp-in .3s var(--lp-ease) both; }
+.lp-tag { position: absolute; right: 8px; top: -12px; padding: 4px 8px; border-radius: 6px; background: #111113; color: #fff; font: 500 11.5px/1.2 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 4px 12px rgb(0 0 0 / .2); }
+.lp-layer[data-on] .lp-tag { animation: lp-in .4s var(--lp-ease) both; }
 
 /* Step 3: four screens that all read the token */
 .lp-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; width: 100%; max-width: 440px; }
@@ -80,8 +97,8 @@
 .lp-bad { color: var(--tk-bad, #f08a80); }
 .lp-warn { color: #e0a43a; }
 .lp-ps { margin-right: .6em; }
-.lp-in { opacity: 0; translate: 0 4px; transition: opacity .35s var(--lp-ease) var(--d, 0ms), translate .35s var(--lp-ease) var(--d, 0ms); }
-.lp-in[data-on] { opacity: 1; translate: 0 0; }
+.lp-in { opacity: 0; translate: 0 4px; filter: blur(2px); transition: opacity .5s var(--lp-ease) var(--d, 0ms), translate .5s var(--lp-ease) var(--d, 0ms), filter .5s var(--lp-ease) var(--d, 0ms); }
+.lp-in[data-on] { opacity: 1; translate: 0 0; filter: none; }
 .lp-msg { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .lp-who { font: 350 13px var(--sans); color: var(--lp-dim); }
 .lp-who em { font-style: normal; margin-left: 4px; }
@@ -94,14 +111,16 @@
 .lp-count { font-family: var(--sans); font-size: 15px; }
 .lp-count b, .lp-total b { font-weight: 500; color: var(--code-hi); font-variant-numeric: tabular-nums; }
 .lp-files { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.lp-code-line { padding: 6px 8px; border-radius: 4px; background: rgb(127 127 127 / .1); color: var(--code-hi); animation: lp-type .5s steps(24) both; }
+.lp-code-line { padding: 6px 8px; border-radius: 4px; background: rgb(127 127 127 / .1); color: var(--code-hi); }
+.lp-layer[data-on] .lp-code-line { animation: lp-type .5s steps(24) both; }
 @keyframes lp-type { from { clip-path: inset(0 100% 0 0); } }
 .lp-check[data-fail] { color: var(--code-hi); }
 .lp-sum { margin-top: 2px !important; }
 .lp-bars { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .lp-bars li { display: grid; grid-template-columns: 128px 1fr 36px; gap: 10px; align-items: center; }
 .lp-bars span { color: var(--lp-dim); }
-.lp-bars i { display: block; width: var(--w); height: 6px; border-radius: 3px; background: #e0a43a; opacity: .75; animation: lp-grow .7s var(--lp-ease) both; transform-origin: 0 50%; }
+.lp-bars i { display: block; width: var(--w); height: 6px; border-radius: 3px; background: #e0a43a; opacity: .75; transform-origin: 0 50%; }
+.lp-layer[data-on] .lp-bars i { animation: lp-grow .7s var(--lp-ease) both; }
 @keyframes lp-grow { from { scale: 0 1; } }
 .lp-bars b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
 .lp-total { padding-top: 4px; border-top: 1px solid var(--code-line); }
@@ -119,17 +138,18 @@
 }
 @container lp (max-width: 620px) {
   .lp-rail { display: flex; gap: 2px; padding: 6px 6px 0; }
-  .lp-rail li { flex: none; }
-  .lp-rail li:has(> button[aria-current]) { flex: 1; min-width: 0; }
+  .lp-rail li { flex: 0 0 34px; min-width: 0; transition: flex-grow .55s var(--lp-ease); }
+  .lp-rail li:has(> button[aria-current]) { flex-grow: 1; }
+  .lp-rail li.lp-back { flex: 0 0 24px; }
   .lp-rail button { padding: 8px 6px 12px; }
-  .lp-rail button .lp-t { display: none; }
-  .lp-rail button[aria-current] .lp-t { display: flex; }
-  .lp-rail button[aria-current] .lp-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lp-back { width: 24px; }
+  .lp-rail button .lp-t { opacity: 0; transition: opacity .3s var(--lp-ease); }
+  .lp-rail button[aria-current] .lp-t { opacity: 1; transition-delay: .15s; }
+  .lp-rail button .lp-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lp-layer { grid-template-columns: 1fr; min-height: 0; }
   .lp-bars li { grid-template-columns: 110px 1fr 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lp-layer, .lp-tag, .lp-code-line, .lp-bars i, .lp-rogue { animation: none !important; }
-  .lp-screen, .lp-in, .lp-cards > i { transition: none; }
+  .lp-layer, .lp-layer *, .lp-tag, .lp-code-line, .lp-bars i, .lp-rogue { animation: none !important; }
+  .lp-pill, .lp-rail li { transition: none; }
+  .lp-screen, .lp-in, .lp-cards > i { transition: none; filter: none; }
 }

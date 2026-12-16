@@ -335,7 +335,9 @@ export default function Work() {
     <div ref={root}>
       {counting && (
         <div className={`intro-count${go ? ' is-done' : ''}`} aria-hidden>
-          {['3', '2', '1'].map((n, i) => <span key={n} style={{ '--n': i } as CSSProperties}>{n}</span>)}
+          <div className="intro-count-slot">
+            {['3', '2', '1'].map((n, i) => <span key={n} style={{ '--n': i } as CSSProperties}>{n}</span>)}
+          </div>
         </div>
       )}
       {HERO === 'about' ? (

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { RULES } from './guardRules'
 import './loop.css'
 
@@ -53,7 +53,7 @@ function Screen({ ground, rogue, old, label }: { ground: string; rogue?: 'bad' |
         </div>
         <div className="lp-box"><i className="lp-send" /></div>
       </div>
-      {label && <span className="lp-tag">{label}</span>}
+      {label && <span key={label} className="lp-tag">{label}</span>}
     </div>
   )
 }
@@ -65,11 +65,28 @@ const Swatch = ({ c }: { c: string }) => <i className="lp-sw" style={{ backgroun
 
 export default function LoopDemo() {
   const [step, setStep] = useState(0)
-  const [phase, setPhase] = useState(0)
+  // The beat belongs to the step it was set for, so a step always starts on its first beat (never a frame of the last)
+  const [beat, setBeat] = useState({ s: 0, p: 0 })
+  // The step being left: drawn as it last looked, under the new one, while the new one fades in over it
+  const [leaving, setLeaving] = useState<{ s: number; p: number } | null>(null)
   const [manual, setManual] = useState(false)
   const [visible, setVisible] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  const phase = reduced ? 2 : beat.s === step ? beat.p : 0
+  const now = useRef({ step, phase })
+  now.current = { step, phase }
+  const go = (n: number) => {
+    const { step: s, phase: p } = now.current
+    if (n === s) return
+    setLeaving({ s, p })
+    setStep(n)
+  }
+  useEffect(() => {
+    if (!leaving) return
+    const t = setTimeout(() => setLeaving(null), 750)
+    return () => clearTimeout(t)
+  }, [leaving])
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.35 })
@@ -79,22 +96,46 @@ export default function LoopDemo() {
 
   // Each step plays in three beats (what was, the change, what follows); reduced motion shows the last beat
   useEffect(() => {
-    if (reduced) { setPhase(2); return }
-    setPhase(0)
-    const a = setTimeout(() => setPhase(1), 1100)
-    const b = setTimeout(() => setPhase(2), 2900)
+    if (reduced) return
+    const a = setTimeout(() => setBeat({ s: step, p: 1 }), 1100)
+    const b = setTimeout(() => setBeat({ s: step, p: 2 }), 2900)
     return () => { clearTimeout(a); clearTimeout(b) }
   }, [step, reduced])
 
   // On to the next step, and from the last back to the first: it's a loop
   useEffect(() => {
     if (manual || !visible || reduced) return
-    const id = setTimeout(() => setStep(s => (s + 1) % STEPS.length), DWELL[step])
+    const id = setTimeout(() => go((step + 1) % STEPS.length), DWELL[step])
     return () => clearTimeout(id)
   }, [step, manual, visible, reduced])
 
-  const pick = (i: number) => { setManual(true); setStep(i) }
-  const replay = () => { setManual(false); setStep(0) }
+  const pick = (i: number) => { setManual(true); go(i) }
+  const replay = () => { setManual(false); go(0) }
+
+  // One highlight that slides from step to step. On a phone the current step also widens (flex-grow eases), so the
+  // highlight follows it frame by frame until it settles
+  const rail = useRef<HTMLOListElement>(null)
+  const pill = useRef<HTMLLIElement>(null)
+  useLayoutEffect(() => {
+    const r = rail.current, p = pill.current
+    if (!r || !p) return
+    const place = () => {
+      const b = r.querySelector<HTMLElement>('button[aria-current]')
+      if (!b) return
+      const rr = r.getBoundingClientRect(), br = b.getBoundingClientRect()
+      p.style.width = `${br.width}px`
+      p.style.height = `${br.height}px`
+      p.style.transform = `translate(${br.left - rr.left}px, ${br.top - rr.top}px)`
+    }
+    place()
+    let raf = 0
+    const until = performance.now() + 700
+    const follow = () => { place(); if (performance.now() < until) raf = requestAnimationFrame(follow) }
+    raf = requestAnimationFrame(follow)
+    const ro = new ResizeObserver(place)
+    ro.observe(r)
+    return () => { cancelAnimationFrame(raf); ro.disconnect() }
+  }, [step])
 
   // One step's screen and file at one beat. Every step is drawn, stacked in one place, and only the current one is
   // shown, so the demo is always as tall as its tallest step and the page under it never moves
@@ -112,7 +153,12 @@ export default function LoopDemo() {
     body = <>
       <Msg when="8 Dec">ECECED try this grey</Msg>
       <p className="lp-in" data-on={phase >= 1 || undefined}><span className="lp-dim">--mesa-ground</span> <Swatch c={OLD} />#F7F7F8 → <Swatch c={NEW} />#ECECED</p>
-      <p className="lp-in lp-dim" data-on={phase >= 2 || undefined}># The sidebar and the frame around the work panel are a clearer mid grey, so the white panel stands out.</p>
+      <div className="lp-in" data-on={phase >= 2 || undefined}>
+        <p><span className="lp-ps">web %</span>git commit</p>
+        <p>d068cdce · style(web): ground grey #ECECED</p>
+        <p className="lp-dim"># The sidebar and the frame around the work panel are a clearer mid grey, so the white panel stands out.</p>
+        <p className="lp-dim">1 file changed · tokens.css</p>
+      </div>
     </>
   } else if (step === 1) {
     file = 'tokens.css · MESA-DESIGN.md'
@@ -121,12 +167,15 @@ export default function LoopDemo() {
       <Msg when="23 Nov">when i keep design choices at the end of the night just put them in the design system doc</Msg>
       <div className="lp-in" data-on={phase >= 1 || undefined}>
         <p className="lp-file">tokens.css</p>
+        <p className="lp-dim">{'\u00a0\u00a0'}/* Ground and lines */</p>
         <p className="lp-del">-  --mesa-ground: #F7F7F8;</p>
         <p className="lp-add">+  --mesa-ground: #ECECED;</p>
+        <p className="lp-dim">{'\u00a0\u00a0'}--mesa-white: #FFFFFF;</p>
       </div>
       <div className="lp-in" data-on={phase >= 2 || undefined}>
         <p className="lp-file">MESA-DESIGN.md · Colour</p>
         <p>| Frame | --mesa-ground | #ECECED | The grey around the app's panels |</p>
+        <p className="lp-dim"># The code is still the truth: change tokens.css first, then the Figma variable of the same name.</p>
       </div>
     </>
   } else if (step === 2) {
@@ -184,7 +233,8 @@ export default function LoopDemo() {
 
   return (
     <div ref={root} className="lp">
-      <ol className="lp-rail" aria-label="The loop">
+      <ol ref={rail} className="lp-rail" aria-label="The loop">
+        <li ref={pill} className="lp-pill" aria-hidden />
         {STEPS.map((s, i) => (
           <li key={s.title}>
             <button type="button" aria-current={i === step ? 'step' : undefined} data-past={i < step || undefined} onClick={() => pick(i)}>
@@ -196,13 +246,15 @@ export default function LoopDemo() {
         ))}
         <li className="lp-back" aria-hidden><svg viewBox="0 0 20 20"><path d="M15.5 7.5A6.5 6.5 0 1 0 16 12" /><path d="M16 3.5v4.2h-4.2" /></svg></li>
       </ol>
-      <div className="lp-stage">
+      <div className="lp-stage" data-to={step}>
         {STEPS.map((_, i) => {
           const on = i === step
-          // the others are drawn at their tallest beat (the guard's step before its fix), only to hold the room
-          const c = render(i, on ? phase : i === 3 ? 0 : 2)
+          const out = !on && leaving?.s === i
+          // the step being left keeps the beat it was on; the rest wait on their first beat, which is also their
+          // tallest (the guard's step before its fix), so they hold the room and start clean when they come on
+          const c = render(i, on ? phase : out ? leaving!.p : 0)
           return (
-            <div key={on ? `on-${i}` : i} className="lp-layer" data-on={on || undefined} aria-hidden={!on || undefined} inert={!on || undefined}>
+            <div key={i} className="lp-layer" data-on={on || undefined} data-out={out || undefined} aria-hidden={!on || undefined} inert={!on || undefined}>
               <div className="lp-visual">{c.visual}</div>
               <div className="lp-pane">
                 <p className="lp-pane-head">{c.file}</p>
