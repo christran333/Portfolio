@@ -51,7 +51,7 @@ export type Block =
   | { kind: 'compare'; before: string; after: string; labels: [string, string]; ratio?: string; caption?: string; notes?: Note[] } // two versions of one picture under a divider you drag
   | { kind: 'prompt'; tool: string; date: string; text: string; mark?: string[]; caption?: string } // a prompt exactly as sent to an image model; `mark` phrases read brighter
 
-export type StageDemo = 'answer' | 'upload' | 'process' | 'hero' | 'guard' | 'corners' | 'motion' | 'micro' | 'night' | 'rules' | 'ratchet'
+export type StageDemo = 'answer' | 'upload' | 'process' | 'hero' | 'guard' | 'corners' | 'motion' | 'micro' | 'night' | 'rules' | 'ratchet' | 'loop'
 
 // `title` can be a full statement ("Volume isn't value"); `nav` is the short label for the side nav.
 // When `nav` is set the title renders as a sentence-case heading instead of a small label.
@@ -474,14 +474,15 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 
 
-  // Mesa's rebrand, one of its two stories (the other is the product and design system, 'mesa-product').
+  // Mesa's rebrand, one of its three stories (the others are the product, 'mesa-product', and its design system,
+  // 'mesa-system').
   // Sourced from ~/Portfolio/mesa-work-log/research/ (local.md, meetings.md, slack.md, figma.md): Chris's own words are
   // quoted as said or typed; teammates are paraphrased. Every picture is a real file: slides exported from the
   // "Rebranding Mesa" Figma file, Chris's Midjourney runs (prompts read from the files' own metadata), the 18 November
   // landing mocks re-rendered from their HTML, and the landing page itself (dev, 11 December) captured running.
   'mesa-brand': {
     group: 'Mesa',
-    siblings: ['mesa-product'],
+    siblings: ['mesa-product', 'mesa-system'],
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
     scope: ['Brand story and directions', 'Logo, color and type', 'Generated photography', 'Landing page, in code'],
@@ -756,7 +757,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   // meetings.md, slack.md). Chris's words are quoted as typed; teammates are paraphrased.
   'mesa-product': {
     group: 'Mesa',
-    siblings: ['mesa-brand'],
+    siblings: ['mesa-system', 'mesa-brand'],
     role: ['Founding Design Engineer', 'Mesa'],
     team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
     scope: ['Front end, in code', 'Landing page, in code', 'Design system', 'Interaction design'],
@@ -764,16 +765,15 @@ export const caseStudies: Record<string, CaseStudy> = {
     type: 'Document software for oil and gas land teams',
     hero: '',
     coverDemo: 'answer',
-    headline: "I designed Mesa's product and shipped it in code, then built the design system that stops AI from undoing it",
+    headline: "I designed Mesa's product and shipped it in code, with the proof behind every answer one click away",
     highlights: [
       { value: '1 click', label: 'from any claim in an answer to the page it came from' },
       { value: '71', label: "of my commits in the app's main branch, and 104 on the landing page" },
-      { value: '10', label: 'design rules a test can fail' },
-      { value: '1,897', label: 'old rule breaks, frozen so the count only goes down' },
+      { value: '104', label: "of the landing page's 298 commits, also mine" },
     ],
     overview: [
       "Mesa reads the leases, deeds and division orders that oil and gas land teams work from, and answers questions about them. I designed its front end and its landing page and shipped both in code: 71 of my commits are in the app's main branch, and 104 of the landing page's 298 are mine.",
-      "I cared about three things: whether people could trust an answer enough to act on it, whether the app felt careful in the half second after every click, and whether any of that would survive AI tools writing most of the code. The first half of this story is the product. The second half is the design system I built so the product would stay that way, with tests that fail when new code breaks a rule.",
+      "I cared about three things: whether people could trust an answer enough to act on it, whether the app felt careful in the half second after every click, and whether any of that would survive AI tools writing most of the code. This page is the first two. The third became a story of its own: the design system that keeps the product this way.",
     ],
     sections: [
       {
@@ -827,7 +827,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   --mesa-ease: cubic-bezier(0.15, 0.35, 0.05, 1);
   --mesa-t-fast: 120ms;  /* hover, press, colour, small toggles */
   --mesa-t-base: 200ms;  /* menus, popovers, chips, list items arriving */
-  --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Any other timing fails the design check, which the second half of this story covers.' },
+  --mesa-t-slow: 320ms;  /* panels, sheets, pages */`, caption: 'Any other timing fails the design guard, which is part of the design system story.' },
         ],
       },
       {
@@ -862,6 +862,58 @@ export const caseStudies: Record<string, CaseStudy> = {
           { kind: 'p', text: "Not every call went my way. On 30 November I argued in our marketing channel that Mesa should be sold as software, not as AI, and that one stuck. A week later I wanted a catchier hero headline, and Collin made the case for a plain one that says what Mesa does today. He was right, and I said so." },
         ],
       },
+      {
+        title: 'A design system keeps it this way',
+        nav: 'Design system',
+        blocks: [
+          { kind: 'p', text: "With AI writing most of the code, none of this would last on its own. So I built a design system that runs as a loop: I make a call on a real screen, an agent writes it into the system, one token carries it to every screen, and a test fails any new code that breaks a rule. The code that was already there is grandfathered, so its count of breaks can only go down." },
+          { kind: 'compare', before: '/work/mesa/app-light.jpg', after: '/work/mesa/app-dark.jpg', labels: ['Light', 'Dark'], ratio: '2546 / 1520', caption: "The newest app, one inbox in both themes. Dark mode is one block in `tokens.css` that gives the same token names new values. Sample data." },
+          { kind: 'link', href: '/work/mesa-system', label: 'Read the design system story' },
+        ],
+      },
+      {
+        title: 'Did it work?',
+        blocks: [
+          { kind: 'p', text: "Too early to say from the outside. Neither the app nor the landing page has launched, so no customer has used them yet. What I can show is what made it into the product. The clean-up from 8 and 9 December (the grey ground, one page header, the cover that folds, the sidebar rows, the menus) reached the app's main branch on 9 December. The upload controls and the design system followed on 14 December." },
+          { kind: 'p', text: "On 14 December Collin called the app basically done apart from small things like settings. The same day I wrote down what I still wanted from it: \"i wanna dial in some interactions and the software until its all good, ik the logo needs to be done, and the landing page showing the features better\"." },
+          { kind: 'p', text: "What isn't done: in a few places, mostly the inbox, you can open a document and still not see its scan, which breaks the whole promise of proof one click away." },
+          { kind: 'table', head: ['What', 'Count'], rows: [
+            ["My commits in the app's main branch", '71'],
+            ["My commits on the landing page's development branch", '104 of 298'],
+          ] },
+        ],
+      },
+      {
+        title: "What I'd tell another designer",
+        blocks: [
+          { kind: 'p', text: "Don't sell the AI. Land teams aren't buying a chatbot, they're buying something they can check. I said it in our marketing channel in November: \"they dont really sell it as ai they sell it as software\", because \"were dealing with not light paperwork / so like they really gotta trust and be able to see everything\"." },
+          { kind: 'p', text: "Chat bots \"ultimately always look the same no matter how hard you try\", so don't spend your design on the chat. Spend it around the chat: the proof under every answer, the first three steps, the half second after a click." },
+          { kind: 'p', text: "Keep a person in the loop. A lot of our competitors are setting up huge agent workflows, and as I put it on a call in December, \"there's no human loop at all\". Mesa's bet is the opposite: you see the page, you make the call." },
+          { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
+        ],
+      },
+    ],
+  },
+  // Mesa's design system, the third of its stories: the loop that keeps the rules current and the guard that holds them.
+  // Built from ~/Portfolio/mesa-work-log/ (research/design-system-local.md, design-system-sources.md, slack.md) and
+  // self-healing-design-system-brief.md, checked against the repo on 15 December. Chris's words are quoted as typed;
+  // teammates are paraphrased.
+  'mesa-system': {
+    group: 'Mesa',
+    siblings: ['mesa-product', 'mesa-brand'],
+    role: ['Founding Design Engineer', 'Mesa'],
+    team: ['Collin, Founder', 'Daniel, Co-Founder & COO', 'Tabi, Co-Founder & CTO'],
+    scope: ['Design system', 'Design rules as tests', 'Instructions for AI agents'],
+    date: 'Nov 2026 → Present',
+    type: 'A design system for a codebase AI writes most of',
+    hero: '',
+    coverDemo: 'loop',
+    headline: 'A design system that heals itself: I make the calls, agents write them in, and a test holds the line',
+    overview: [
+      "At Mesa the product changed every week, and AI tools wrote most of the code. A design system kept in one file couldn't keep up with either. It went stale, and the AI kept building from rules I'd already retired.",
+      "So I built one that runs as a loop. I make a design call on a real screen. Once it's settled, I tell an agent to write it into the system. One token carries it to every screen, a test stops new code from breaking it, and the old code is grandfathered, so its count of breaks can only go down. When I walked someone through it in December, they had a name for it before I did: self-healing.",
+    ],
+    sections: [
       {
         title: 'My taste lived in one markdown file, and for a while that worked',
         nav: 'One doc',
@@ -922,10 +974,26 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
       },
       {
+        title: 'The fix was a loop, not a better file',
+        nav: 'The loop',
+        blocks: [
+          { kind: 'p', text: "A doc only works when someone opens it at the right moment, and an AI doesn't know when that is. So I stopped treating the design system as a file and started treating it as a loop. The demo at the top of this page is that loop as it runs today, with one real call: the grey the whole app sits on. The values, files and counts in it are Mesa's own." },
+          { kind: 'list', title: 'The loop, step by step', items: [
+            'Decide on a real screen, not in the doc. On 8 December I looked at the app and typed "ECECED try this grey".',
+            'Once it\u2019s settled, an agent writes it in: the value in `tokens.css`, the rule in the doc, with the date and whose call it was. My standing instruction since 23 November: "when i keep design choices at the end of the night just put them in the design system doc".',
+            'The token carries it. The grey was one line in `tokens.css`, and on 14 December 34 places in 23 files read it.',
+            'The guard stops new drift. New code that breaks a rule fails the test, whoever or whatever wrote it.',
+            'Old code is grandfathered. Existing screens stay as they are until I decide to change one, and their count of breaks can only go down.',
+          ] },
+          { kind: 'p', text: "The agents do the carrying. The calls stay mine: an agent writes a rule in only when I say it's settled. This is how I put it to the team: \"liek when we make changes to software or landing page and its soldiified run the agent to update the design systen\". The doc says the same at the top of its open questions: \"Chris decides; nothing happens on its own.\"" },
+          { kind: 'p', text: "Half of the loop is older than the system. Before there was a guard, it was just me and a doc: \"this is the final logo, and this should be on the design system markdown too on git\" on 21 November, \"this is the new mos tupdated logo update it everywhere it needs to in design system doc, product, and landing page\" on 30 November. What was missing was the half that holds the line when I'm not looking." },
+        ],
+      },
+      {
         title: 'One evening, from a doc to a system',
         nav: 'The night',
         blocks: [
-          { kind: 'p', text: "One markdown file wasn't enough. This is that session, replayed from the transcript and the commits it made. My lines are as I typed them, with the swearing swapped out in brackets. The AI ran the audit and wrote the code. The design calls were mine." },
+          { kind: 'p', text: "The loop needed something in the code to land in, and I built it in one evening. This is that session, replayed from the transcript and the commits it made. My lines are as I typed them, with the swearing swapped out in brackets. The AI ran the audit and wrote the code. The design calls were mine." },
           { kind: 'stage', demo: 'night', caption: '11 December, 18:25 to 20:31', notes: [
             { text: 'jump to any moment', to: '.nd-rail button:nth-child(7)', side: 'bottom', at: 30 },
           ] },
@@ -936,11 +1004,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
       },
       {
-        title: 'Now the rules are a test that can fail',
-        nav: 'The guard',
+        title: 'New code follows the rules. Old code is grandfathered.',
+        nav: 'Grandfathering',
         blocks: [
-          { kind: 'p', text: "The system that works is three things in the code: one document that says the rules in plain words, one file that holds every value, and a test that fails when new code breaks a rule." },
-          { kind: 'compare', before: '/work/mesa/app-light.jpg', after: '/work/mesa/app-dark.jpg', labels: ['Light', 'Dark'], ratio: '2546 / 1520', caption: "The newest app, one inbox in both themes. Dark mode is one block in `tokens.css` that gives the same token names new values. Sample data." },
+          { kind: 'p', text: "The system is four things in the code: one document that says the rules in plain words, one file that holds every value, a test that fails when new code breaks a rule, and a list of the breaks that were already there. The repo's instructions for AI send every session to the document before any UI work, so nobody has to remember to open it." },
           { kind: 'p', text: "The guard has ten rules. Nine are patterns, and they're running below, copied from `designGuard.test.ts`: it types four lines a designer or an AI might write, and you can click in and write your own. The tenth asks Tailwind's own compiler whether a class exists, so it needs the real build." },
           { kind: 'stage', demo: 'guard', caption: "Nine of the guard's ten rules, live, as they're written in the test file", notes: [
             { text: 'click in and type your own', to: '.gd-input', x: 40, at: 62 },
@@ -955,6 +1022,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           { kind: 'stage', demo: 'ratchet', caption: "`designGuard.baseline.json`, as committed on 11 December. The update only ever lowers a number. A real exception is raised by hand, and it's my call.", notes: [
             { text: 'try the second one', to: '.cs-tray button:nth-of-type(2)', side: 'bottom', at: 34 },
           ] },
+          { kind: 'p', text: "The first real test of that came the same night. Collin's portfolio dashboard had landed hours before the guard, with its own chart colors and hand-typed text sizes, and the guard failed it. Restyling it would have changed how it looked, so I grandfathered it as it stood, in its own commit, and wrote down whether charts get their own palette as a decision for later." },
           { kind: 'p', text: "Right after that night I tried to break it. I asked for a throwaway page built only from the shared parts: \"can we test lik emake a random page and apply our design system\". It passed all 66 guard and contrast tests, and added nothing to the baseline. A second throwaway on the landing page, which has no guard yet, was checked against its doc instead." },
           { kind: 'p', text: "What mattered more was what they exposed: no shared table, summary card or page header yet, so those still get built by hand; one motion constant at 150 ms where the doc says 120; three different chip styles in the landing page's product drawings. Each is now written down as a decision for later." },
           { kind: 'p', text: "Back in late November, I hadn't known what a token was. I'd asked to be taught from whatever I built each day, and wrote my own definitions back to check them: \"A token is like how the code keeps track of consistent things like corner radius, color not like how a component is an entire card that has all of these things thats repeated.\" The night I wrote that, I also admitted \"i feel scared to be conssidered even a design engineer but lmao im legit doing it rn\". On 11 December, watching the guard catch seven out of seven planted mistakes, I asked: \"is this what design engineers are doing?\"" },
@@ -963,27 +1031,26 @@ export const caseStudies: Record<string, CaseStudy> = {
       {
         title: 'Did it work?',
         blocks: [
-          { kind: 'p', text: "Too early to say from the outside. Neither the app nor the landing page has launched, so no customer has used them yet. What I can show is what made it into the product. The clean-up from 8 and 9 December (the grey ground, one page header, the cover that folds, the sidebar rows, the menus) reached the app's main branch on 9 December. The upload controls and the design system followed on 14 December." },
-          { kind: 'p', text: "Mesa's company spec, which Collin keeps, lists the design system and its guard under my name, and tells every AI agent to run the guard before merging. Its real test came two days after that night, when the next big feature, a map, tripped the guard on its style names. The fix was to teach the guard those names, not to switch it off, and no number in the baseline has gone up since." },
-          { kind: 'p', text: "On 14 December Collin called the app basically done apart from small things like settings. The same day I wrote down what I still wanted from it: \"i wanna dial in some interactions and the software until its all good, ik the logo needs to be done, and the landing page showing the features better\"." },
-          { kind: 'p', text: "What isn't done: in a few places, mostly the inbox, you can open a document and still not see its scan, which breaks the whole promise of proof one click away. Collin's original motion still runs at timings outside the three speeds; the guard lets those stay until someone moves them, and stops any new ones. And the guard still runs by hand, not on every pull request, so on 14 December one hand-typed white slipped in. Running it on every pull request was the first thing I asked for, and it's still open." },
+          { kind: 'p', text: "So far, very well. Two days after that night, the next big feature, a map, tripped the guard on its style names. Collin taught the guard those names instead of switching it off, and no number in the baseline has gone up since." },
+          { kind: 'p', text: "Since 15 December the guard runs on every pull request, the first thing I asked for in my handoff that night, and Collin wired it in. Mesa's company spec lists the design system and its guard under my name, and tells every AI agent to run the guard before merging." },
+          { kind: 'p', text: "What it doesn't cover yet: the landing page has its own doc but no guard, and lowering the baseline is still a command someone runs after a clean-up, not something that happens by itself." },
           { kind: 'table', head: ['What', 'Count'], rows: [
-            ["My commits in the app's main branch", '71'],
-            ["My commits on the landing page's development branch", '104 of 298'],
+            ['Design rules a test can fail', '10'],
+            ['Old breaks grandfathered on 11 December', '1,897 across 108 files'],
             ['Color contrast pairs checked, light and dark', '54, three still short'],
             ['Sample screens under pixel and accessibility checks', '12'],
-            ['Figma component variants', '73'],
+            ['Figma component variants, mirroring the code', '73'],
           ] },
         ],
       },
       {
         title: "What I'd tell another designer",
         blocks: [
-          { kind: 'p', text: "Don't sell the AI. Land teams aren't buying a chatbot, they're buying something they can check. I said it in our marketing channel in November: \"they dont really sell it as ai they sell it as software\", because \"were dealing with not light paperwork / so like they really gotta trust and be able to see everything\"." },
-          { kind: 'p', text: "Chat bots \"ultimately always look the same no matter how hard you try\", so don't spend your design on the chat. Spend it around the chat: the proof under every answer, the first three steps, the half second after a click." },
-          { kind: 'p', text: "Keep a person in the loop. A lot of our competitors are setting up huge agent workflows, and as I put it on a call in December, \"there's no human loop at all\". Mesa's bet is the opposite: you see the page, you make the call." },
-          { kind: 'p', text: "If AI is building your product, it will build from whatever it can find, including everything you already decided against. Deleting the old files was as much design work as making the new ones. Write each decision down the night you make it, with the date and the reason, then put it somewhere a test can read it, because a doc only works when someone opens it." },
+          { kind: 'p', text: "If AI is building your product, design the system it follows, not just the screens. It will build from whatever it can find, including everything you already decided against, so deleting the old files is as much design work as making the new ones." },
+          { kind: 'p', text: "Don't tear down to comply. Grandfather what's there, make the count only go down, and let new work follow the rules. Nobody had to restyle a screen the founders liked for this to work." },
+          { kind: 'p', text: "Let agents carry a decision through 23 files, but decide yourself when an experiment becomes a rule. Mine write one in only when I say it's settled. Write each decision down with the date and the reason, then put it somewhere a test can read it, because a doc only works when someone opens it." },
           { kind: 'p', text: "And take the AI's recommendations seriously, but not automatically. Of the eight it gave me that night, the one I overruled, keeping each surface's own icons, is the call I'd defend hardest." },
+          { kind: 'link', href: '/work/mesa-product', label: 'The product this system keeps consistent' },
           { kind: 'link', href: 'https://x.com/mesaenergyai', label: 'Follow Mesa on X' },
         ],
       },

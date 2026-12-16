@@ -1,0 +1,139 @@
+/* The loop demo: the portfolio's own surface (site tokens, so it follows the light and dark themes) around a small
+   Mesa screen drawn in Mesa's real values (tokens.css: white #FFFFFF, line #E4E4E7, stone #F4F4F5 / #E9E9EC, Oxide
+   #8F4139, corners 3 / 6 / 10 px). The frame's grey is --g, the one value the loop changes. */
+.lp { --lp-ease: cubic-bezier(.15, .35, .05, 1); --lp-in-r: max(calc(var(--radius, 12px) - 8px), 4px); --lp-dim: color-mix(in srgb, var(--code-fg) 66%, var(--code-bg)); container: lp / inline-size; width: 100%; display: flex; flex-direction: column; border-radius: var(--radius, 12px); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-family: var(--sans); overflow: hidden; }
+
+/* The demo sizes itself off its own width (a container), so whatever holds it has to give it one: the page cover is
+   inline-block on phones */
+.cs-cover:has(> .lp) { display: block; width: 100%; }
+
+/* The steps, in a row, ending in the arrow back to the first */
+.lp-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 28px; gap: 4px; margin: 0; padding: 8px 8px 0; list-style: none; }
+.lp-rail button { position: relative; display: flex; gap: 10px; align-items: flex-start; width: 100%; height: 100%; padding: 10px 10px 14px; border: 0; border-radius: var(--lp-in-r); background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: background-color .2s, color .2s; }
+.lp-rail button[aria-current] { background: var(--raised); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+.lp-n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-variant-numeric: tabular-nums; transition: background-color .2s, color .2s, box-shadow .2s; }
+.lp-rail button[data-past] .lp-n { box-shadow: inset 0 0 0 1px var(--muted); }
+.lp-rail button[aria-current] .lp-n { background: #8F4139; color: #fff; box-shadow: none; }
+.lp-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lp-t b { font-weight: 500; font-size: 14px; line-height: 1.3; }
+.lp-t span { font-weight: 350; font-size: 14px; line-height: 1.3; color: var(--muted); }
+/* how long until the next step */
+.lp-prog { position: absolute; left: 10px; right: 10px; bottom: 6px; height: 2px; border-radius: 1px; background: #8F4139; transform-origin: 0 50%; animation: lp-prog linear both; }
+@keyframes lp-prog { from { scale: 0 1; } }
+.lp-back { display: grid; place-items: center; color: var(--muted); }
+.lp-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.lp-rail button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .lp-rail button:not([aria-current]):hover { color: var(--fg); background: rgb(127 127 127 / .06); } }
+
+/* The stage: the screen on the left, the file on the right */
+.lp-stage { display: grid; padding: 8px; }
+.lp-layer { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 8px; min-height: 360px; visibility: hidden; }
+.lp-layer[data-on] { visibility: visible; animation: lp-in .4s var(--lp-ease) both; }
+@keyframes lp-in { from { opacity: 0; translate: 0 6px; } }
+.lp-visual { display: grid; place-items: center; padding: clamp(14px, 2.4vw, 28px); border-radius: var(--lp-in-r); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* The small Mesa screen */
+.lp-screen { position: relative; display: grid; grid-template-columns: 26% 1fr; gap: 6px; width: 100%; max-width: 440px; aspect-ratio: 16 / 11; padding: 6px; border-radius: 10px; background: var(--g); box-shadow: 0 30px 60px -24px rgb(0 0 0 / .45); transition: background-color .7s var(--lp-ease); }
+.lp-side { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px; }
+.lp-side i { display: block; height: 7px; border-radius: 3px; background: rgb(17 17 19 / .09); }
+.lp-side .lp-mark { width: 14px; height: 14px; margin-bottom: 6px; border-radius: 3px; background: #8F4139; }
+.lp-side .lp-row:nth-child(3) { width: 78%; } .lp-side .lp-row:nth-child(4) { width: 64%; } .lp-side .lp-row:nth-child(5) { width: 84%; }
+.lp-side .lp-row[data-on] { height: 14px; margin: -3px -3px; background: rgb(17 17 19 / .1); }
+.lp-panel { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 0 0 1px #E4E4E7, 0 1px 2px rgb(0 0 0 / .04), 0 6px 20px -8px rgb(0 0 0 / .09); }
+.lp-h { display: block; width: 40%; height: 9px; border-radius: 3px; background: #111113; opacity: .85; }
+.lp-cards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+.lp-cards > i { position: relative; display: block; border-radius: 6px; background: #F4F4F5; box-shadow: inset 0 0 0 1px #E4E4E7; transition: background-color .5s var(--lp-ease), box-shadow .3s; }
+.lp-cards > i:first-child { grid-row: span 2; }
+.lp-cards b { position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 3px; font: 500 10px/1.4 var(--sans); white-space: nowrap; }
+/* an old screen's card, left as it was */
+.lp-cards > i[data-old] { border-radius: 12px; background: #FAF8F6; box-shadow: inset 0 0 0 1px #E7E1DA, 0 0 0 2px rgb(240 178 58 / .55); }
+.lp-cards > i[data-old] b { background: #F0B23A; color: #2a1f05; }
+/* new code: in the old grey and hand-set corners until the guard sends it back, then on the tokens */
+.lp-rogue[data-state='bad'] { border-radius: 12px !important; background: #F7F7F8 !important; box-shadow: 0 0 0 2px #e2554a !important; animation: lp-shake .4s var(--lp-ease) .2s both; }
+.lp-rogue[data-state='bad'] b { background: #e2554a; color: #fff; }
+.lp-rogue[data-state='good'] { background: #ECECED !important; box-shadow: 0 0 0 2px rgb(74 222 128 / .8) !important; }
+.lp-rogue[data-state='good'] b { background: #1f7a43; color: #fff; }
+@keyframes lp-shake { 25% { translate: -3px 0; } 50% { translate: 3px 0; } 75% { translate: -2px 0; } }
+.lp-box { display: flex; justify-content: flex-end; align-items: flex-end; height: 26px; padding: 4px; border-radius: 6px; box-shadow: inset 0 0 0 1px #D4D4D8; }
+.lp-send { display: block; width: 16px; height: 16px; border-radius: 3px; background: #8F4139; }
+.lp-tag { position: absolute; right: 8px; top: -12px; padding: 4px 8px; border-radius: 6px; background: #111113; color: #fff; font: 500 11.5px/1.2 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 4px 12px rgb(0 0 0 / .2); animation: lp-in .3s var(--lp-ease) both; }
+
+/* Step 3: four screens that all read the token */
+.lp-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; width: 100%; max-width: 440px; }
+.lp-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lp-tile .lp-screen { gap: 3px; padding: 3px; border-radius: 6px; box-shadow: 0 14px 30px -16px rgb(0 0 0 / .45); transition-delay: var(--d); }
+.lp-tile .lp-panel { gap: 4px; padding: 5px; border-radius: 5px; }
+.lp-tile .lp-side { gap: 3px; padding: 3px 2px; }
+.lp-tile .lp-side i { height: 4px; }
+.lp-tile .lp-side .lp-mark { width: 8px; height: 8px; margin-bottom: 2px; }
+.lp-tile .lp-side .lp-row[data-on] { height: 7px; margin: -1px -1px; }
+.lp-tile .lp-h { height: 5px; }
+.lp-tile .lp-cards { gap: 3px; }
+.lp-tile .lp-cards > i { border-radius: 3px; }
+.lp-tile .lp-box { height: 12px; padding: 2px; border-radius: 3px; }
+.lp-tile .lp-send { width: 7px; height: 7px; border-radius: 2px; }
+.lp-tile > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 13px/1.3 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--muted); }
+
+/* The file pane, on the site's code panel */
+.lp-pane { display: flex; flex-direction: column; min-width: 0; border-radius: var(--lp-in-r); background: var(--code-bg); color: var(--code-fg); overflow: hidden; }
+.lp-pane-head { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--code-line); font: 350 14px var(--sans); color: var(--lp-dim); }
+.lp-pane-body { display: flex; flex-direction: column; gap: 8px; padding: 14px; font: 13px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; font-variant-ligatures: none; overflow-wrap: anywhere; }
+.lp-pane-body p { margin: 0; }
+.lp-dim { color: var(--lp-dim); }
+.lp-good { color: var(--tk-s, #4ade80); }
+.lp-bad { color: var(--tk-bad, #f08a80); }
+.lp-warn { color: #e0a43a; }
+.lp-ps { margin-right: .6em; }
+.lp-in { opacity: 0; translate: 0 4px; transition: opacity .35s var(--lp-ease) var(--d, 0ms), translate .35s var(--lp-ease) var(--d, 0ms); }
+.lp-in[data-on] { opacity: 1; translate: 0 0; }
+.lp-msg { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.lp-who { font: 350 13px var(--sans); color: var(--lp-dim); }
+.lp-who em { font-style: normal; margin-left: 4px; }
+.lp-msg p { max-width: 92%; padding: 8px 12px; border-radius: 12px 12px 4px 12px; background: #8F4139; color: #fff; font: 350 14px/1.45 var(--sans); }
+.lp-sw { display: inline-block; width: 11px; height: 11px; margin: 0 5px 0 2px; border-radius: 3px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
+.lp-file { color: var(--lp-dim); font-family: var(--sans); font-size: 13px; }
+.lp-del, .lp-add { padding: 0 6px; border-radius: 3px; }
+.lp-del { background: rgb(240 138 128 / .12); color: var(--tk-bad, #f08a80); }
+.lp-add { background: rgb(74 222 128 / .12); color: var(--tk-s, #4ade80); }
+.lp-count { font-family: var(--sans); font-size: 15px; }
+.lp-count b, .lp-total b { font-weight: 500; color: var(--code-hi); font-variant-numeric: tabular-nums; }
+.lp-files { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.lp-code-line { padding: 6px 8px; border-radius: 4px; background: rgb(127 127 127 / .1); color: var(--code-hi); animation: lp-type .5s steps(24) both; }
+@keyframes lp-type { from { clip-path: inset(0 100% 0 0); } }
+.lp-check[data-fail] { color: var(--code-hi); }
+.lp-sum { margin-top: 2px !important; }
+.lp-bars { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lp-bars li { display: grid; grid-template-columns: 128px 1fr 36px; gap: 10px; align-items: center; }
+.lp-bars span { color: var(--lp-dim); }
+.lp-bars i { display: block; width: var(--w); height: 6px; border-radius: 3px; background: #e0a43a; opacity: .75; animation: lp-grow .7s var(--lp-ease) both; transform-origin: 0 50%; }
+@keyframes lp-grow { from { scale: 0 1; } }
+.lp-bars b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+.lp-total { padding-top: 4px; border-top: 1px solid var(--code-line); }
+
+.lp-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 16px 10px; font: 350 14px var(--sans); color: var(--muted); }
+.lp-foot button { padding: 6px 10px; border: 0; border-radius: var(--lp-in-r); background: none; color: var(--fg); font: 350 14px var(--sans); cursor: pointer; }
+.lp-foot button:focus-visible { outline: 2px solid var(--accent); }
+@media (hover: hover) and (pointer: fine) { .lp-foot button:hover { background: rgb(127 127 127 / .1); } }
+
+/* Measured on the demo itself (a container), so it fits the column it's in, not the window. Middling: the steps lose
+   their second line. Narrow: they become numbers, the current one named in the room the others leave, and the screen
+   sits above the file */
+@container lp (max-width: 860px) {
+  .lp-t span { display: none; }
+}
+@container lp (max-width: 620px) {
+  .lp-rail { display: flex; gap: 2px; padding: 6px 6px 0; }
+  .lp-rail li { flex: none; }
+  .lp-rail li:has(> button[aria-current]) { flex: 1; min-width: 0; }
+  .lp-rail button { padding: 8px 6px 12px; }
+  .lp-rail button .lp-t { display: none; }
+  .lp-rail button[aria-current] .lp-t { display: flex; }
+  .lp-rail button[aria-current] .lp-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lp-back { width: 24px; }
+  .lp-layer { grid-template-columns: 1fr; min-height: 0; }
+  .lp-bars li { grid-template-columns: 110px 1fr 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-layer, .lp-tag, .lp-code-line, .lp-bars i, .lp-rogue { animation: none !important; }
+  .lp-screen, .lp-in, .lp-cards > i { transition: none; }
+}

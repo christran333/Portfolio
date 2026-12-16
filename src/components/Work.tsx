@@ -29,14 +29,14 @@ const can3D = (() => {
 // there's no site). Hidden projects (school work) stay off the list; their pages still work
 const visible = projects.filter(p => !p.hidden)
 const byId = (id: string) => visible.find(p => p.id === id)!
-// Mesa's two stories are cards of their own: the product and design system (design engineering, shipped in code) and
-// the rebrand (branding)
-const DESIGN_ENG = ['mesa-product', 'fit-check', 'toolkit', 'tactile']
+// Mesa's three stories are cards of their own: the product and its design system (design engineering, shipped in
+// code) and the rebrand (branding)
+const DESIGN_ENG = ['mesa-product', 'mesa-system', 'fit-check', 'toolkit', 'tactile']
 const BRAND_CASES = ['mesa-brand']
 // Strongest first: the order a hiring manager should meet the work in, everywhere it's listed. Mesa leads (the
 // founding role, shipped in code, the deepest story), then the live client app, then the rest by depth. Anything not
 // named keeps its place after these
-const RANK = ['mesa-product', 'mesa-brand', 'fit-check', 'scout', 'cosign', 'tactile', 'backtrack', 'toolkit']
+const RANK = ['mesa-product', 'mesa-system', 'mesa-brand', 'fit-check', 'scout', 'cosign', 'tactile', 'backtrack', 'toolkit']
 const rank = (p: Project) => { const i = RANK.indexOf(p.id); return i < 0 ? RANK.length : i }
 const byRank = (list: Project[]) => list.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(x => x.p)
 const BY_KIND = [
