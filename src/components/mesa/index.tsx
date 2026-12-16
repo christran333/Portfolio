@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, type CSSProperties } from 'react'
 import type { StageDemo } from '../../caseStudies'
 
 // The Mesa demos load only on the page that shows them (each is its own chunk, with the Stageshow kit and Inter)
@@ -22,7 +22,7 @@ const HOLD: Record<StageDemo, string> = { answer: '880 / 540', upload: '880 / 52
 export default function StageView({ demo }: { demo: StageDemo }) {
   const Demo = DEMOS[demo]
   return (
-    <Suspense fallback={<div className="stage-hold" style={{ aspectRatio: HOLD[demo] }} />}>
+    <Suspense fallback={<div className={`stage-hold is-${demo}`} style={{ '--hold': HOLD[demo] } as CSSProperties} />}>
       <Demo />
     </Suspense>
   )

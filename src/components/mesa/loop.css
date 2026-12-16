@@ -3,10 +3,6 @@
    #8F4139, corners 3 / 6 / 10 px). The frame's grey is --g, the one value the loop changes. */
 .lp { --lp-ease: cubic-bezier(.15, .35, .05, 1); --lp-in-r: max(calc(var(--radius, 12px) - 8px), 4px); --lp-dim: color-mix(in srgb, var(--code-fg) 66%, var(--code-bg)); container: lp / inline-size; width: 100%; display: flex; flex-direction: column; border-radius: var(--radius, 12px); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-family: var(--sans); overflow: hidden; }
 
-/* The demo sizes itself off its own width (a container), so whatever holds it has to give it one: the page cover is
-   inline-block on phones */
-.cs-cover:has(> .lp) { display: block; width: 100%; }
-
 /* The steps, in a row, ending in the arrow back to the first */
 .lp-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 28px; gap: 4px; margin: 0; padding: 8px 8px 0; list-style: none; }
 .lp-rail button { position: relative; display: flex; gap: 10px; align-items: flex-start; width: 100%; height: 100%; padding: 10px 10px 14px; border: 0; border-radius: var(--lp-in-r); background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: background-color .2s, color .2s; }

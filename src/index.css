@@ -128,6 +128,8 @@ ul { list-style: none; }
 /* Text on the left, photo on the right; the photo drops below the text on narrow screens */
 .intro-about { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
 .polaroid.rise, .polaroid.hero-in { display: block; }
+/* a page cover is a block, so a live demo (and the room held while it loads) gets the full column, not its own width */
+.cs-cover.rise { display: block; }
 
 /* ───────── Instant-film print (hero photo) ───────── */
 /* The button is just the slot in the layout (and the 3D stage); .polaroid-card is the paper */
@@ -1130,7 +1132,9 @@ button.tile-cover:hover .tile-media :is(img, video) { scale: 1.03; transition-du
 
 /* ---- Case study lab: live demos, code and gaps to fill (Mesa) ---- */
 .cs-cover.is-demo { aspect-ratio: auto; overflow: visible; background: none; }
-.stage-hold { width: 100%; border-radius: var(--radius); background: var(--surface); }
+.stage-hold { width: 100%; aspect-ratio: var(--hold, 16 / 9); border-radius: var(--radius); background: var(--surface); }
+/* the loop demo stacks its screen over its file on phones, so it holds a tall room there */
+@media (max-width: 700px) { .stage-hold.is-loop { aspect-ratio: 350 / 740; } }
 /* ───────── Code: one surface for every excerpt, prompt and terminal on the site ─────────
    A soft panel a step off the page, no border, a slim header (what it is, where it's from, a copy button), then
    monospace. Code gets line numbers. Syntax colours are quiet: purple keywords, green strings, teal numbers, amber
